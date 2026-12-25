@@ -1,0 +1,26 @@
+{
+  "skills": {
+    "alchemy-ai": {
+      "commit": "06c177dc828fb85995b1c682dd35c66d392c6150",
+      "computedHash": "5e80b8f13b4e728dd0e1679b04e3fa1b410b423f1eea1314d1c14086700f285c",
+      "skillPath": "packages/ai/skills/alchemy-ai/SKILL.md",
+      "source": "alchemy-run/alchemy",
+      "sourceType": "github"
+    },
+    "alchemy-domain": {
+      "commit": "06c177dc828fb85995b1c682dd35c66d392c6150",
+      "computedHash": "1b4953d6c929f6bbaf96d1668518c62753bb8c309eb153c8f88e1ad985c97795",
+      "skillPath": "packages/domain/skills/alchemy-domain/SKILL.md",
+      "source": "alchemy-run/alchemy",
+      "sourceType": "github"
+    },
+    "effect-ts": {
+      "commit": "155c50c911f9c99c294ef8a4461981c5bbe6453e",
+      "computedHash": "0e5d926566561f7fe206f5f60c1c53e21d1519fd6de8408a7e3c9934d55ad04f",
+      "skillPath": "skills/effect-ts/SKILL.md",
+      "source": "Effect-TS/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

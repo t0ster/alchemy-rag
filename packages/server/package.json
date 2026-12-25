@@ -1,0 +1,10 @@
+{
+  "name": "@lad2/server",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": { "./*": "./src/*.ts" },
+  "scripts": { "test": "vitest run" },
+  "dependencies": { "@lad2/domain": "workspace:*", "@alchemy.run/cloudflare": "2.0.0-beta.88", "@alchemy.run/domain": "2.0.0-beta.88", "alchemy": "2.0.0-beta.88", "effect": "4.2.2" },
+  "devDependencies": { "@effect/platform-node": "4.2.2", "@effect/vitest": "4.2.2", "vitest": "^4" }
+}

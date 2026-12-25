@@ -1,0 +1,20 @@
+import * as Domain from "@alchemy.run/domain";
+import { expect, it } from "@effect/vitest";
+import { CounterId } from "@lad2/domain/Counter/Counter.id";
+import { Lad2 } from "@lad2/domain/Lad2.model";
+import { Lad2Api } from "@lad2/domain/Lad2Api.api";
+import * as Effect from "effect/Effect";
+import * as Layer from "effect/Layer";
+
+const World = Lad2.layer(Layer.empty).pipe(Layer.provide(Domain.InMemory));
+
+it.live("a client counts, and reads its own write", () =>
+  Effect.gen(function* () {
+    const lad2 = yield* Lad2Api.clientInProcess;
+    const counterId = CounterId.make("c-1");
+    const receipt = yield* lad2.IncrementCounter({ counterId });
+    expect(receipt.reply.count).toBe(1);
+    const total = yield* lad2.CounterTotal.get(counterId, { atLeast: { stream: receipt.stream, version: receipt.version } });
+    expect(total?.count).toBe(1);
+  }).pipe(Effect.scoped, Effect.provide(World)),
+);

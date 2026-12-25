@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      const saved = localStorage.getItem("theme");
+      const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.classList.toggle("dark", dark);
+      // A preview follows the theme of the page around it.
+      if (self !== top)
+        addEventListener("storage", ({ key, newValue }) => {
+          if (key === "theme") document.documentElement.classList.toggle("dark", newValue === "dark");
+        });
+    </script>
+    <title>lad2</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/entry.ts"></script>
+  </body>
+</html>
