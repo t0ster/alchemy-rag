@@ -10,7 +10,7 @@ import { entries, sections } from "../src/gallery/registry.ts";
 
 const examples = Object.values(sections).flatMap(({ entries, title }) =>
   entries.flatMap(([name, { examples }]) =>
-    examples.map(({ demo, name: example }) => [`${title === "Components" ? "" : title === "Blocks" ? "blocks/" : "ai/"}${name}: ${example}`, demo] as const),
+    examples.map(({ demo, name: example, step }) => [`${title === "Components" ? "" : title === "AI Elements" ? "ai/" : `${title.toLowerCase()}/`}${name}${step ? `/${step}` : ""}: ${example}`, demo] as const),
   ),
 );
 const example = (label: string) => examples.find(([key]) => key === label)![1];
@@ -27,9 +27,9 @@ it("shows every AI element", () => {
   expect(sections["ai-elements"].entries.map(([name]) => name)).toEqual(files.sort());
 });
 
-it("gives each state of a block its own address", () => {
-  for (const [, { examples }] of sections.blocks.entries) {
-    expect(new Set(examples.map(({ name }) => slug(name))).size).toBe(examples.length);
+it("gives each state of a screen or block its own address", () => {
+  for (const [, { examples }] of [...sections.screens.entries, ...sections.blocks.entries]) {
+    expect(new Set(examples.map(({ name, step = "" }) => `${slug(step)}/${slug(name)}`)).size).toBe(examples.length);
   }
 });
 
@@ -84,10 +84,20 @@ it.effect("restores a checkpoint", () =>
   }).pipe(Effect.scoped, Effect.provide(TestHost.layer())),
 );
 
-it.effect("logs in, and says why it failed", () =>
+it.effect("doesn't send a code to half an address", () =>
   Effect.gen(function* () {
-    const play = yield* HtmlPlay.make(example("blocks/login-03: Wrong password"), {});
-    yield* play.expect(HtmlLocator.role("alert")).toHaveText("The email or password is wrong.");
+    const play = yield* HtmlPlay.make(example("screens/log-in/Start: Default"), {});
+    yield* play.click(button("Continue with email"));
+    yield* play.expect(HtmlLocator.role("alert")).toHaveText("Enter a full email address, such as name@example.com.");
+  }).pipe(Effect.scoped, Effect.provide(TestHost.layer())),
+);
+
+it.effect("goes back from the code to the address", () =>
+  Effect.gen(function* () {
+    const play = yield* HtmlPlay.make(example("screens/log-in/Code: Wrong code"), {});
+    yield* play.expect(HtmlLocator.role("alert")).toHaveText("That code isn't right. Check it and try again.");
+    yield* play.click(button("Use another email"));
+    yield* play.expect(button("Continue with email")).toExist();
   }).pipe(Effect.scoped, Effect.provide(TestHost.layer())),
 );
 

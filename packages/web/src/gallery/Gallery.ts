@@ -10,8 +10,8 @@ import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarInput, SidebarInset,
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarState, sidebarStart, SidebarTrigger,
 } from "../components/ui/sidebar.ts";
-import { BlockViewer } from "./BlockViewer.ts";
 import type { Entry } from "./demo.ts";
+import { Preview } from "./Preview.ts";
 import { sections } from "./registry.ts";
 
 const GalleryMessage = UiSchema.TaggedEnum({
@@ -35,7 +35,7 @@ const SetTheme = Command.make("SetTheme", { args: { dark: Schema.Boolean } }, ({
 
 export const Gallery = Html.component({
   name: "Gallery",
-  props: Schema.Struct({ section: Schema.Literals(["blocks", "components", "ai-elements"]), name: Schema.NullOr(Schema.String) }),
+  props: Schema.Struct({ section: Schema.Literals(["screens", "blocks", "components", "ai-elements"]), name: Schema.NullOr(Schema.String) }),
   model: Schema.Struct({ sidebar: SidebarState, filter: Schema.String, dark: Schema.Boolean }),
   message: GalleryMessage,
 }).make({
@@ -77,7 +77,7 @@ export const Gallery = Html.component({
           }).attr("aria-label", "Filter components"),
         ),
         SidebarContent(h).children(
-          (["blocks", "ai-elements", "components"] as const).map((group) => SidebarGroup(h).key(group).children(
+          (["screens", "blocks", "ai-elements", "components"] as const).map((group) => SidebarGroup(h).key(group).children(
             SidebarGroupLabel(h, { element: h.a.attr("href", sections[group].index) }).children(sections[group].title),
             SidebarGroupContent(h).children(
               SidebarMenu(h, { class: "gap-0.5" }).children(
@@ -115,10 +115,10 @@ export const Gallery = Html.component({
               .children(Icon(h, model.dark ? Sun : Moon)),
           ),
         ),
-        section === "blocks" && (name === null || entry !== undefined)
-          ? h.div.key(`blocks/${name}`).class("flex w-full flex-col gap-12 p-4 md:p-8").children(
+        (section === "screens" || section === "blocks") && (name === null || entry !== undefined)
+          ? h.div.key(`${section}/${name}`).class("flex w-full flex-col gap-12 p-4 md:p-8").children(
               name === null && heading(h, title, description),
-              (entry === undefined ? shown : [entry]).map(([block]) => BlockViewer(h, { key: block, props: { name: block } })),
+              (entry === undefined ? shown : [entry]).map(([name]) => Preview(h, { key: name, props: { section, name } })),
             )
           : name === null
           ? h.div.class("mx-auto w-full max-w-7xl p-4 md:p-8").children(

@@ -14,15 +14,17 @@ Commands: `bun run dev`, `bun run test`, `bun run check`, `bun run smoke`.
 
 The gallery at `/ui` is where screens are designed before they are wired to the model.
 
-- `packages/web/src/components/ui` has the components, `components/ai-elements` the parts of an agent's chat, and
-  `components/blocks` the sections and whole screens made of them. Build a screen from these. Use the colors, radii
-  and fonts of `src/style.css`, never a raw color. If a part is missing, add it to the right folder first.
-- A block is a function of plain data that sends the caller's messages. It loads nothing itself, so the gallery and
-  the app draw the same block.
-- List a new block in `src/gallery/screens.ts` with each state it can be in: the usual one, loading,
-  empty, failed, and any other that the data brings about. Leave out what a click in the preview shows, such as a closed
-  sidebar. A test mounts every state.
-- Look at each state at phone, tablet and desktop width, in both themes. `/view/<block>/<state>` shows one alone.
+- `packages/web/src/components/ui` has the components, `components/ai-elements` the parts of an agent's chat,
+  `components/blocks` larger sections and shadcn's sample pages, and `components/screens` the product's own pages.
+  Build a screen from the first three. Use the colors, radii and fonts of `src/style.css`, never a raw color. If a part
+  is missing, add it to the right folder first.
+- A screen is a function of plain data that sends the caller's messages. It loads nothing itself, so the gallery and
+  the app draw the same screen.
+- List a new screen in `src/gallery/screens.ts`, a flow as one entry whose states name their `step`. Give each step every
+  state it can be in: the usual one, loading, empty, failed, and any other that the data brings about. Leave out what a
+  click in the preview shows, such as a closed sidebar. A test mounts every state.
+- Look at each state at phone, tablet and desktop width, in both themes. `/screens/<screen>/<step>/<state>`
+  shows one alone.
 
 # Learning more about Effect
 

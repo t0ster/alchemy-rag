@@ -11,7 +11,7 @@ import { AppRoute } from "./routes.ts";
 const Gallery = Component.lazy("Gallery", () => import("./gallery/Gallery.ts").then((module) => module.Gallery));
 
 // Alone, so that a preview loads as little as it can.
-const BlockView = Component.lazy("BlockView", () => import("./gallery/BlockView.ts").then((module) => module.BlockView));
+const FullSize = Component.lazy("FullSize", () => import("./gallery/FullSize.ts").then((module) => module.FullSize));
 
 const AppMessage = UiSchema.TaggedEnum({ ChangedRoute: { route: AppRoute } });
 
@@ -38,8 +38,11 @@ export const App = Html.component({
         Component: ({ params }) => gallery(h, "components", params.name),
         Blocks: () => gallery(h, "blocks", null),
         Block: ({ params }) => gallery(h, "blocks", params.name),
-        View: ({ params }) =>
-          BlockView(h, { key: `view-${params.name}-${params.state}`, props: params, fallback: (result) => loading(h, result._tag) }),
+        BlockFullSize: ({ params }) => fullSize(h, { section: "blocks", ...params }),
+        Screens: () => gallery(h, "screens", null),
+        Screen: ({ params }) => gallery(h, "screens", params.name),
+        ScreenFullSize: ({ params }) => fullSize(h, { section: "screens", ...params }),
+        StepFullSize: ({ params }) => fullSize(h, { section: "screens", ...params }),
         AiElements: () => gallery(h, "ai-elements", null),
         AiElement: ({ params }) => gallery(h, "ai-elements", params.name),
         NotFound: () =>
@@ -57,8 +60,13 @@ export const App = Html.component({
 });
 
 // One key for every gallery page keeps the menu's filter and scroll.
-const gallery = <M>(h: Html.H<M>, section: "blocks" | "components" | "ai-elements", name: string | null) =>
+const gallery = <M>(h: Html.H<M>, section: "screens" | "blocks" | "components" | "ai-elements", name: string | null) =>
   Gallery(h, { key: "gallery", props: { section, name }, fallback: (result) => loading(h, result._tag) });
+
+const fullSize = <M>(
+  h: Html.H<M>,
+  props: { readonly section: "screens" | "blocks"; readonly name: string; readonly step?: string; readonly state: string },
+) => FullSize(h, { key: Object.values(props).join("/"), props, fallback: (result) => loading(h, result._tag) });
 
 const loading = <M>(h: Html.H<M>, state: string) =>
   h.p

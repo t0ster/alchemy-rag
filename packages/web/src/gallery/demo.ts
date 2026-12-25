@@ -45,9 +45,11 @@ export const slug = (name: string) => name.toLowerCase().replaceAll(/[^a-z0-9]+/
 export interface Entry {
   readonly title: string;
   readonly description: string;
-  /** Of a component its examples, of a block its states. */
+  /** Of a component its examples, of a screen or block its states. */
   readonly examples: ReadonlyArray<{
     readonly name: string;
+    /** Of a flow, the step this is a state of. The steps show in the order they come in. */
+    readonly step?: string;
     readonly demo: Demo;
     /** Drops the frame's padding, for a demo that fills it. */
     readonly flush?: boolean;
