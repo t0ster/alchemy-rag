@@ -1,6 +1,6 @@
 import type { Html } from "effect/ui/html";
 import type { IconNode } from "lucide";
-import { Icon, type Slot } from "../../lib/ui.ts";
+import { Icon, type Slot } from "../ui/lib/ui.ts";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarMenuItem,
   SidebarMenuSkeleton, SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubItem, SidebarProvider, SidebarRail,

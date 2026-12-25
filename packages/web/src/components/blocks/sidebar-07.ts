@@ -2,7 +2,7 @@ import type { Html } from "effect/ui/html";
 import {
   ArrowRight, BadgeCheck, Bell, ChevronRight, ChevronsUpDown, CreditCard, Folder, type IconNode, Plus, Sparkles, Trash2,
 } from "lucide";
-import { Icon, type Slot } from "../../lib/ui.ts";
+import { Icon, type Slot } from "../ui/lib/ui.ts";
 import { Collapsible, CollapsibleContent } from "../ui/collapsible.ts";
 import {
   DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuShortcut,

@@ -2,7 +2,7 @@ import { Schema } from "effect";
 import { UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Check } from "lucide";
-import { cn, Icon, type Styled, styled } from "../../lib/ui.ts";
+import { cn, Icon, type Styled, styled } from "./lib/ui.ts";
 import { Button, type ButtonOptions } from "./button.ts";
 
 const QuestionnaireRoot = styled("form", "questionnaire", "flex w-full min-w-0 flex-col gap-4");

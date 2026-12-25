@@ -2,7 +2,7 @@ import { ChevronDown, ChevronLeft, ChevronRight } from "lucide";
 import * as DateTime from "effect/DateTime";
 import type { Html } from "effect/ui/html";
 import type { Calendar as KitCalendar, RangeCalendar } from "effect/ui/kit";
-import { cn, Icon, type Parts, type Styled } from "../../lib/ui.ts";
+import { cn, Icon, type Parts, type Styled } from "./lib/ui.ts";
 import { Button, type ButtonOptions, buttonVariants } from "./button.ts";
 
 export { Calendar, RangeCalendar } from "effect/ui/kit";

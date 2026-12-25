@@ -1,7 +1,7 @@
 import { Effect, Queue, Schema, Stream } from "effect";
 import { Mount } from "effect/ui";
 import type { Html } from "effect/ui/html";
-import { cn, type Styled } from "../../lib/ui.ts";
+import { cn, type Styled } from "./lib/ui.ts";
 
 /** Percentages that add up to 100, one for each panel. The caller keeps them. */
 export interface ResizableControl<M> {

@@ -1,6 +1,6 @@
 import type { Html } from "effect/ui/html";
 import type { RadioGroup as KitRadioGroup } from "effect/ui/kit";
-import { cn, type Parts, type Styled } from "../../lib/ui.ts";
+import { cn, type Parts, type Styled } from "./lib/ui.ts";
 
 export { RadioGroup } from "effect/ui/kit";
 

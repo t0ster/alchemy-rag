@@ -1,7 +1,7 @@
 import { ChevronRight } from "lucide";
 import type { Html } from "effect/ui/html";
 import type { Collapsible } from "effect/ui/kit";
-import { cn, Icon, type Parts, type Styled, styled } from "../../lib/ui.ts";
+import { cn, Icon, type Parts, type Styled, styled } from "./lib/ui.ts";
 import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from "./collapsible.ts";
 
 export { Collapsible as TraceCollapsible } from "effect/ui/kit";

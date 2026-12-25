@@ -1,6 +1,6 @@
 import type { Html } from "effect/ui/html";
 import { CircleAlert, CirclePlus, EllipsisVertical, Folder, type IconNode, Mail, Share, Trash2 } from "lucide";
-import { Icon } from "../../lib/ui.ts";
+import { Icon } from "../ui/lib/ui.ts";
 import { Button } from "../ui/button.ts";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty.ts";
 import { Separator } from "../ui/separator.ts";

@@ -3,10 +3,10 @@ import * as Effect from "effect/Effect";
 import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing";
 import { TestHost } from "effect/ui/testing";
 import { readdirSync } from "node:fs";
-import { resize } from "../src/components/ui/resizable.ts";
-import { Chat, messageText } from "../src/lib/chat.ts";
-import { slug } from "../src/gallery/demo.ts";
-import { entries, sections } from "../src/gallery/registry.ts";
+import { resize } from "#components/ui/resizable";
+import { Chat, messageText } from "#components/ui/lib/chat";
+import { slug } from "#gallery/demo";
+import { entries, sections } from "#gallery/registry";
 
 const examples = Object.values(sections).flatMap(({ entries, title }) =>
   entries.flatMap(([name, { examples }]) =>
@@ -17,13 +17,13 @@ const example = (label: string) => examples.find(([key]) => key === label)![1];
 const button = (name: string) => HtmlLocator.role("button", { name });
 
 it("shows every component", () => {
-  const files = readdirSync(new URL("../src/components/ui", import.meta.url)).map((file) => file.replace(".ts", ""));
+  const files = readdirSync(new URL("../src/components/ui", import.meta.url)).filter((file) => file.endsWith(".ts")).map((file) => file.replace(".ts", ""));
   // The date picker is a recipe of two components, without a file of its own.
   expect(entries.map(([name]) => name).filter((name) => name !== "date-picker").sort()).toEqual(files.sort());
 });
 
 it("shows every AI element", () => {
-  const files = readdirSync(new URL("../src/components/ai-elements", import.meta.url)).map((file) => file.replace(".ts", ""));
+  const files = readdirSync(new URL("../src/components/ui/ai-elements", import.meta.url)).map((file) => file.replace(".ts", ""));
   expect(sections["ai-elements"].entries.map(([name]) => name)).toEqual(files.sort());
 });
 

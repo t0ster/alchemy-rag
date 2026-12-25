@@ -2,9 +2,9 @@ import { Effect, Schema } from "effect";
 import { Mount, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Fullscreen, Monitor, RotateCw, Smartphone, Tablet } from "lucide";
-import { Icon } from "../lib/ui.ts";
-import { Button, ButtonLink } from "../components/ui/button.ts";
-import { ToggleGroup, ToggleGroupItem, ToggleGroupRoot } from "../components/ui/toggle-group.ts";
+import { Icon } from "#components/ui/lib/ui";
+import { Button, ButtonLink } from "#components/ui/button";
+import { ToggleGroup, ToggleGroupItem, ToggleGroupRoot } from "#components/ui/toggle-group";
 import { slug } from "./demo.ts";
 import { viewed } from "./viewed.ts";
 

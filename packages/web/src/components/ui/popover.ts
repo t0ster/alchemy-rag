@@ -1,6 +1,6 @@
 import type { Html } from "effect/ui/html";
 import type { Popover as KitPopover } from "effect/ui/kit";
-import { cn, type El, type Parts, type Styled, styled } from "../../lib/ui.ts";
+import { cn, type El, type Parts, type Styled, styled } from "./lib/ui.ts";
 
 export { Popover } from "effect/ui/kit";
 

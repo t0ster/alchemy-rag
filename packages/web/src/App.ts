@@ -2,16 +2,16 @@ import { CounterId } from "@lad2/domain/Counter/Counter.id";
 import { Schema } from "effect";
 import { Component, Head, Router, UiSchema } from "effect/ui";
 import { Html, HtmlHead } from "effect/ui/html";
-import { ButtonLink } from "./components/ui/button.ts";
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "./components/ui/empty.ts";
-import { CounterPage } from "./CounterPage.ts";
+import { ButtonLink } from "#components/ui/button";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "#components/ui/empty";
+import { CounterPage } from "#pages/Counter";
 import { AppRoute } from "./routes.ts";
 
 // The gallery draws every component, so the counter's visitors don't load it.
-const Gallery = Component.lazy("Gallery", () => import("./gallery/Gallery.ts").then((module) => module.Gallery));
+const Gallery = Component.lazy("Gallery", () => import("#gallery/Gallery").then((module) => module.Gallery));
 
 // Alone, so that a preview loads as little as it can.
-const FullSize = Component.lazy("FullSize", () => import("./gallery/FullSize.ts").then((module) => module.FullSize));
+const FullSize = Component.lazy("FullSize", () => import("#gallery/FullSize").then((module) => module.FullSize));
 
 const AppMessage = UiSchema.TaggedEnum({ ChangedRoute: { route: AppRoute } });
 

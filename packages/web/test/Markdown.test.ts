@@ -4,7 +4,7 @@ import { Schema } from "effect";
 import { Html } from "effect/ui/html";
 import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing";
 import { Locator, TestHost } from "effect/ui/testing";
-import { Markdown } from "../src/components/markdown.ts";
+import { Markdown } from "#components/ui/lib/markdown";
 
 const page = (text: string) =>
   Html.component({ name: "MarkdownPage", model: Schema.Null, message: Schema.Never }).make({

@@ -1,7 +1,7 @@
 import { X } from "lucide";
 import type { Html } from "effect/ui/html";
 import type { Dialog as KitDialog } from "effect/ui/kit";
-import { cn, type El, Icon, type Parts, type Styled, styled } from "../../lib/ui.ts";
+import { cn, type El, Icon, type Parts, type Styled, styled } from "./lib/ui.ts";
 import { Button } from "./button.ts";
 
 export { Dialog } from "effect/ui/kit";

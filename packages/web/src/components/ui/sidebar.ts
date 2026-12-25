@@ -3,7 +3,7 @@ import { Effect, Queue, Schema, Stream } from "effect";
 import { Mount, type View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 import { PanelLeft } from "lucide";
-import { type AnyEl, cn, type El, Icon, type Styled, styled } from "../../lib/ui.ts";
+import { type AnyEl, cn, type El, Icon, type Styled, styled } from "./lib/ui.ts";
 import { Button, type ButtonOptions } from "./button.ts";
 import { Input, type InputOptions } from "./input.ts";
 import { Separator } from "./separator.ts";

@@ -1,7 +1,7 @@
 import type { VariantProps } from "class-variance-authority";
 import type { Html } from "effect/ui/html";
 import type { ToggleGroup as KitToggleGroup } from "effect/ui/kit";
-import { cn, type Parts, type Styled } from "../../lib/ui.ts";
+import { cn, type Parts, type Styled } from "./lib/ui.ts";
 import { toggleVariants } from "./toggle.ts";
 
 export { ToggleGroup } from "effect/ui/kit";

@@ -1,7 +1,7 @@
 import { ChevronDown, ChevronUp } from "lucide";
 import type { Html } from "effect/ui/html";
 import type { AccordionItem as KitAccordionItem, Accordion as KitAccordion } from "effect/ui/kit";
-import { cn, Icon, type Parts, type Styled } from "../../lib/ui.ts";
+import { cn, Icon, type Parts, type Styled } from "./lib/ui.ts";
 
 export { Accordion, AccordionItem } from "effect/ui/kit";
 

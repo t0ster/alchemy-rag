@@ -3,7 +3,7 @@ import type { Html } from "effect/ui/html";
 import type { ToastItem, ToastProvider as KitToastProvider } from "effect/ui/kit";
 import { ToastProvider } from "effect/ui/kit";
 import type { View } from "effect/ui";
-import { cn, Icon, type Parts, type Styled } from "../../lib/ui.ts";
+import { cn, Icon, type Parts, type Styled } from "./lib/ui.ts";
 import { Button } from "./button.ts";
 
 export { ToastProvider } from "effect/ui/kit";

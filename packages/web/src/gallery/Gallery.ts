@@ -2,14 +2,14 @@ import { Effect, Schema } from "effect";
 import { Command, Head, Mount, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { ChevronLeft, ChevronRight, House, Moon, Sun } from "lucide";
-import { cn, Icon } from "../lib/ui.ts";
-import { AppRoute } from "../routes.ts";
-import { Button, ButtonLink } from "../components/ui/button.ts";
-import { Separator } from "../components/ui/separator.ts";
+import { cn, Icon } from "#components/ui/lib/ui";
+import { AppRoute } from "#routes";
+import { Button, ButtonLink } from "#components/ui/button";
+import { Separator } from "#components/ui/separator";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarInput, SidebarInset,
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarState, sidebarStart, SidebarTrigger,
-} from "../components/ui/sidebar.ts";
+} from "#components/ui/sidebar";
 import type { Entry } from "./demo.ts";
 import { Preview } from "./Preview.ts";
 import { sections } from "./registry.ts";

@@ -2,7 +2,7 @@ import { cva } from "class-variance-authority";
 import { ChevronDown } from "lucide";
 import type { Html } from "effect/ui/html";
 import type { NavigationMenu as KitNavigationMenu } from "effect/ui/kit";
-import { cn, type El, Icon, type Parts, type Styled } from "../../lib/ui.ts";
+import { cn, type El, Icon, type Parts, type Styled } from "./lib/ui.ts";
 
 export { NavigationMenu } from "effect/ui/kit";
 

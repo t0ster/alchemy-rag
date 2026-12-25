@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import type { Html } from "effect/ui/html";
-import { type AnyEl, cn, type El, type Styled, styled } from "../../lib/ui.ts";
+import { type AnyEl, cn, type El, type Styled, styled } from "./lib/ui.ts";
 
 export const BubbleGroup = styled("div", "bubble-group", "flex min-w-0 flex-col gap-2");
 

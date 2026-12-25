@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import type { Html } from "effect/ui/html";
-import { cn, type Styled, styled } from "../../lib/ui.ts";
+import { cn, type Styled, styled } from "./lib/ui.ts";
 
 export const Empty = styled("div", "empty", "flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-4 rounded-xl border-dashed p-6 text-center text-balance");
 export const EmptyHeader = styled("div", "empty-header", "flex max-w-sm flex-col items-center gap-2");

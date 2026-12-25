@@ -1,6 +1,6 @@
 import { ChevronDown } from "lucide";
 import type { Html } from "effect/ui/html";
-import { cn, type El, Icon, type Styled, styled } from "../../lib/ui.ts";
+import { cn, type El, Icon, type Styled, styled } from "./lib/ui.ts";
 
 /** The children, chained on the result, go in the `<select>`. */
 export const NativeSelect = <M>(

@@ -1,6 +1,6 @@
 import type { Html } from "effect/ui/html";
 import type { Progress as KitProgress } from "effect/ui/kit";
-import { cn, type Parts, type Styled } from "../../lib/ui.ts";
+import { cn, type Parts, type Styled } from "./lib/ui.ts";
 
 export { Progress } from "effect/ui/kit";
 

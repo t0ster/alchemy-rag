@@ -1,16 +1,16 @@
-import { AppRoute } from "../routes.ts";
-import { aiElements } from "./ai-elements.ts";
-import { basics } from "./basics.ts";
-import { blocks } from "./blocks.ts";
+import { AppRoute } from "#routes";
+import { aiElements } from "./examples/ai-elements.ts";
+import { basics } from "./examples/basics.ts";
+import { largerComponents } from "./examples/larger-components.ts";
 import type { Entry } from "./demo.ts";
-import { forms } from "./forms.ts";
-import { overlays } from "./overlays.ts";
+import { forms } from "./examples/forms.ts";
+import { overlays } from "./examples/overlays.ts";
 import { viewed } from "./viewed.ts";
 
 /** Every component's page, by its name in the URL, in the order of the menu. */
 export const entries: ReadonlyArray<readonly [name: string, entry: Entry]> = Object.entries<Entry>({
   ...basics,
-  ...blocks,
+  ...largerComponents,
   ...forms,
   ...overlays,
 }).sort(([a], [b]) => a.localeCompare(b));

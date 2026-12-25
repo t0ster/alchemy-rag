@@ -1,7 +1,7 @@
 import type { Html } from "effect/ui/html";
 import type { ContextMenuParts } from "effect/ui/kit";
-import { menuFamily } from "../../lib/menu.ts";
-import { cn, type Styled } from "../../lib/ui.ts";
+import { menuFamily } from "./lib/menu.ts";
+import { cn, type Styled } from "./lib/ui.ts";
 
 /** A submenu is a `Menu` with `parentItem`, as in the kit. */
 export { ContextMenu, Menu as ContextMenuSub } from "effect/ui/kit";

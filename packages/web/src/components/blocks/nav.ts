@@ -1,8 +1,8 @@
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 import { Bell, CircleUserRound, CreditCard, Ellipsis, type IconNode, LogOut } from "lucide";
-import type { Rows } from "../../lib/trace-rows.ts";
-import { cn, Icon, menuEvents, type Parts, type Slot, type Styled } from "../../lib/ui.ts";
+import type { Rows } from "../ui/lib/trace-rows.ts";
+import { cn, Icon, menuEvents, type Parts, type Slot, type Styled } from "../ui/lib/ui.ts";
 import { Avatar, AvatarFallback, AvatarImage, AvatarRoot } from "../ui/avatar.ts";
 import {
   Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator,

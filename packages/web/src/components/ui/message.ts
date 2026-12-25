@@ -1,5 +1,5 @@
 import type { Html } from "effect/ui/html";
-import { cn, type Styled, styled } from "../../lib/ui.ts";
+import { cn, type Styled, styled } from "./lib/ui.ts";
 
 export const MessageGroup = styled("div", "message-group", "flex min-w-0 flex-col gap-2");
 

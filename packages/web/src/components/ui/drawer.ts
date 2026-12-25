@@ -1,6 +1,6 @@
 import type { Html } from "effect/ui/html";
 import type { Drawer as KitDrawer } from "effect/ui/kit";
-import { cn, type El, type Parts, type Styled, styled } from "../../lib/ui.ts";
+import { cn, type El, type Parts, type Styled, styled } from "./lib/ui.ts";
 
 export { Drawer } from "effect/ui/kit";
 

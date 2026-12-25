@@ -1,7 +1,7 @@
 import { Minus } from "lucide";
 import type { Html } from "effect/ui/html";
 import type { OTPField } from "effect/ui/kit";
-import { cn, Icon, type Parts, type Styled, styled } from "../../lib/ui.ts";
+import { cn, Icon, type Parts, type Styled, styled } from "./lib/ui.ts";
 
 /**
  * input-otp draws the slots over one hidden input. The kit's `OTPField` gives

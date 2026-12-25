@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import type { Html } from "effect/ui/html";
-import { cn, type Styled, styled } from "../../lib/ui.ts";
+import { cn, type Styled, styled } from "./lib/ui.ts";
 import { Button, type ButtonOptions } from "./button.ts";
 import { Input, type InputOptions } from "./input.ts";
 import { Textarea, type TextareaOptions } from "./textarea.ts";

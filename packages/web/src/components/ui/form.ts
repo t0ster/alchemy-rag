@@ -1,6 +1,6 @@
 import type { Html } from "effect/ui/html";
 import type { Field } from "effect/ui/kit";
-import { cn, type Parts, type Styled } from "../../lib/ui.ts";
+import { cn, type Parts, type Styled } from "./lib/ui.ts";
 import { Label } from "./label.ts";
 
 /**

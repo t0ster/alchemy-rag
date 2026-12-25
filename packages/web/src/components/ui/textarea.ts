@@ -1,5 +1,5 @@
 import type { Html } from "effect/ui/html";
-import { cn, type Styled } from "../../lib/ui.ts";
+import { cn, type Styled } from "./lib/ui.ts";
 
 type TextareaElement<M> = Html.VoidElement<M, never, Html.EventsOf<"textarea">, HTMLTextAreaElement, "textarea">;
 

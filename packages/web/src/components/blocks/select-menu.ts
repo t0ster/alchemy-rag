@@ -1,5 +1,5 @@
 import type { Html } from "effect/ui/html";
-import { popupEvents, type Styled } from "../../lib/ui.ts";
+import { popupEvents, type Styled } from "../ui/lib/ui.ts";
 import { Select, SelectContent, SelectGroup, SelectItem, selectProps, SelectTrigger, SelectValue } from "../ui/select.ts";
 
 export interface SelectMenuOptions<M> extends Styled {

@@ -1,6 +1,6 @@
 import type { Html } from "effect/ui/html";
 import type { PreviewCard } from "effect/ui/kit";
-import { cn, type El, type Parts, type Styled } from "../../lib/ui.ts";
+import { cn, type El, type Parts, type Styled } from "./lib/ui.ts";
 
 export { PreviewCard as HoverCard } from "effect/ui/kit";
 

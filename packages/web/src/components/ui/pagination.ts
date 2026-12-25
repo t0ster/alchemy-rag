@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight, Ellipsis } from "lucide";
 import type { Html } from "effect/ui/html";
-import { cn, Icon, type Styled, styled } from "../../lib/ui.ts";
+import { cn, Icon, type Styled, styled } from "./lib/ui.ts";
 import { ButtonLink, type ButtonOptions } from "./button.ts";
 
 export const Pagination = styled("nav", "pagination", "mx-auto flex w-full justify-center", { "aria-label": "pagination" });

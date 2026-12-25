@@ -3,7 +3,7 @@ import { Effect, Schema } from "effect";
 import { Command, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Check, Copy } from "lucide";
-import { cn, Icon, type Styled, styled } from "../../lib/ui.ts";
+import { cn, Icon, type Styled, styled } from "./lib/ui.ts";
 import { Button } from "./button.ts";
 
 const codeBlockVariants = cva("group/code-block relative flex w-full min-w-0 flex-col overflow-hidden rounded-lg text-sm has-[>[data-slot=code-block-content]:focus-visible]:ring-3 has-[>[data-slot=code-block-content]:focus-visible]:ring-ring/50 data-[size=sm]:text-xs", {

@@ -1,7 +1,7 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import type { Html } from "effect/ui/html";
 import type { Tabs as KitTabs } from "effect/ui/kit";
-import { cn, type Parts, type Styled } from "../../lib/ui.ts";
+import { cn, type Parts, type Styled } from "./lib/ui.ts";
 
 export { Tabs } from "effect/ui/kit";
 

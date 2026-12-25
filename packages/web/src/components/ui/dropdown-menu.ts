@@ -1,7 +1,7 @@
 import type { Html } from "effect/ui/html";
 import type { Menu } from "effect/ui/kit";
-import { menuFamily } from "../../lib/menu.ts";
-import type { El, Parts } from "../../lib/ui.ts";
+import { menuFamily } from "./lib/menu.ts";
+import type { El, Parts } from "./lib/ui.ts";
 
 export { Menu as DropdownMenu } from "effect/ui/kit";
 

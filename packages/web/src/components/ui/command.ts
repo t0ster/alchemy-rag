@@ -1,7 +1,7 @@
 import { Check, Search } from "lucide";
 import type { Html } from "effect/ui/html";
 import type { Autocomplete } from "effect/ui/kit";
-import { cn, Icon, type Parts, type Styled, styled } from "../../lib/ui.ts";
+import { cn, Icon, type Parts, type Styled, styled } from "./lib/ui.ts";
 import type { Dialog as DialogRoot } from "./dialog.ts";
 import { DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./dialog.ts";
 import { InputGroup, InputGroupAddon } from "./input-group.ts";

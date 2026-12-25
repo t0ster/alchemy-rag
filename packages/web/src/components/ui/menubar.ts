@@ -1,7 +1,7 @@
 import type { Html } from "effect/ui/html";
 import type { Menu, Menubar as KitMenubar } from "effect/ui/kit";
-import { menuFamily } from "../../lib/menu.ts";
-import { cn, type Parts, type Styled } from "../../lib/ui.ts";
+import { menuFamily } from "./lib/menu.ts";
+import { cn, type Parts, type Styled } from "./lib/ui.ts";
 
 export { Menu as MenubarMenu, Menubar } from "effect/ui/kit";
 

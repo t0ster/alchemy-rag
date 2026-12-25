@@ -1,6 +1,6 @@
 import type { Html } from "effect/ui/html";
 import { TrendingDown, TrendingUp } from "lucide";
-import { Icon } from "../../lib/ui.ts";
+import { Icon } from "../ui/lib/ui.ts";
 import { Badge } from "../ui/badge.ts";
 import { Card, CardAction, CardDescription, CardFooter, CardHeader, CardTitle } from "../ui/card.ts";
 import { Skeleton } from "../ui/skeleton.ts";

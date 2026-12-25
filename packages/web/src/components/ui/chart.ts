@@ -14,7 +14,7 @@ import {
 import { Effect, Queue, Schema, Stream } from "effect";
 import { Mount, UiSchema, type View } from "effect/ui";
 import { Html } from "effect/ui/html";
-import { cn, type Styled } from "../../lib/ui.ts";
+import { cn, type Styled } from "./lib/ui.ts";
 
 const Theme = Schema.Struct({ light: Schema.String, dark: Schema.String });
 

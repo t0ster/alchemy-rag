@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import type { Html } from "effect/ui/html";
-import { cn, type Styled, styled } from "../../lib/ui.ts";
+import { cn, type Styled, styled } from "./lib/ui.ts";
 import { Label } from "./label.ts";
 import { Separator } from "./separator.ts";
 

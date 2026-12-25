@@ -2,7 +2,7 @@ import { CircleCheck, Info, LoaderCircle, OctagonX, TriangleAlert } from "lucide
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 import { ToastProvider } from "effect/ui/kit";
-import { Icon } from "../../lib/ui.ts";
+import { Icon } from "./lib/ui.ts";
 import type { ToastActions } from "./toast.ts";
 
 export { ToastProvider } from "effect/ui/kit";

@@ -6,7 +6,7 @@ import {
   ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, CircleCheck, Columns3, EllipsisVertical, GripVertical,
   Loader, Plus, TrendingUp,
 } from "lucide";
-import { Icon, menuEvents, popupEvents } from "../../lib/ui.ts";
+import { Icon, menuEvents, popupEvents } from "../ui/lib/ui.ts";
 import { Badge } from "../ui/badge.ts";
 import { Button } from "../ui/button.ts";
 import { Chart } from "../ui/chart.ts";

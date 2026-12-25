@@ -2,6 +2,7 @@
   "name": "@lad2/web",
   "private": true,
   "type": "module",
+  "imports": { "#*": "./src/*.ts" },
   "scripts": {
     "build": "vite build",
     "test": "vitest run"

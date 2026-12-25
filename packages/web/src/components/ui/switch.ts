@@ -1,6 +1,6 @@
 import type { Html } from "effect/ui/html";
 import { Switch as KitSwitch, type SwitchProps } from "effect/ui/kit";
-import { cn, type El, type Styled } from "../../lib/ui.ts";
+import { cn, type El, type Styled } from "./lib/ui.ts";
 
 /** Pass a `Field`'s `field.control(h.button)` as `element` to name it with the field's label. */
 export const Switch = <M>(

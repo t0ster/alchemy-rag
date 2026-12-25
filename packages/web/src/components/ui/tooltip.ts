@@ -1,6 +1,6 @@
 import type { Html } from "effect/ui/html";
 import type { Tooltip as KitTooltip } from "effect/ui/kit";
-import { cn, type El, type Parts, type Styled } from "../../lib/ui.ts";
+import { cn, type El, type Parts, type Styled } from "./lib/ui.ts";
 
 export { Tooltip, TooltipProvider } from "effect/ui/kit";
 

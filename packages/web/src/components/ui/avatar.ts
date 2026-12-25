@@ -1,6 +1,6 @@
 import type { Html } from "effect/ui/html";
 import type { Avatar as KitAvatar } from "effect/ui/kit";
-import { cn, type Parts, type Styled, styled } from "../../lib/ui.ts";
+import { cn, type Parts, type Styled, styled } from "./lib/ui.ts";
 
 export { Avatar } from "effect/ui/kit";
 

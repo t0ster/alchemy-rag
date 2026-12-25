@@ -1,6 +1,6 @@
 import type { Html } from "effect/ui/html";
 import { Input as KitInput } from "effect/ui/kit";
-import { cn, type Styled } from "../../lib/ui.ts";
+import { cn, type Styled } from "./lib/ui.ts";
 
 type InputElement<M> = Html.VoidElement<M, never, Html.EventsOf<"input">, HTMLInputElement, "input">;
 

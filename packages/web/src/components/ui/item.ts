@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import type { Html } from "effect/ui/html";
-import { type AnyEl, cn, type El, type Styled, styled } from "../../lib/ui.ts";
+import { type AnyEl, cn, type El, type Styled, styled } from "./lib/ui.ts";
 import { Separator } from "./separator.ts";
 
 export const ItemGroup = styled("div", "item-group", "group/item-group flex w-full flex-col gap-4 has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-2", { role: "list" });

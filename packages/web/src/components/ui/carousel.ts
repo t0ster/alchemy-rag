@@ -3,7 +3,7 @@ import { Effect, Queue, Schema, Stream } from "effect";
 import { Mount } from "effect/ui";
 import type { Html } from "effect/ui/html";
 import { ChevronLeft, ChevronRight } from "lucide";
-import { cn, Icon, type Styled, styled } from "../../lib/ui.ts";
+import { cn, Icon, type Styled, styled } from "./lib/ui.ts";
 import { Button, type ButtonOptions } from "./button.ts";
 
 export const CarouselState = Schema.Struct({

@@ -1,6 +1,6 @@
 import { ChevronRight, Ellipsis } from "lucide";
 import type { Html } from "effect/ui/html";
-import { type AnyEl, cn, type El, Icon, type Styled, styled } from "../../lib/ui.ts";
+import { type AnyEl, cn, type El, Icon, type Styled, styled } from "./lib/ui.ts";
 
 export const Breadcrumb = styled("nav", "breadcrumb", "", { "aria-label": "breadcrumb" });
 export const BreadcrumbList = styled("ol", "breadcrumb-list", "flex flex-wrap items-center gap-1.5 text-sm wrap-break-word text-muted-foreground");

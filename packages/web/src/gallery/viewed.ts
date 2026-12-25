@@ -1,6 +1,6 @@
-import { AppRoute } from "../routes.ts";
+import { AppRoute } from "#routes";
 import { screens } from "./screens.ts";
-import { shadcnBlocks } from "./shadcn-blocks.ts";
+import { shadcnBlocks } from "./examples/shadcn-blocks.ts";
 
 /** The sections whose entries fill a page, so each state is framed at the size of a device. */
 export const viewed = {

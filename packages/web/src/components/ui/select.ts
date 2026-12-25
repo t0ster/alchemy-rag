@@ -1,7 +1,7 @@
 import { Check, ChevronDown, ChevronUp } from "lucide";
 import type { Html } from "effect/ui/html";
 import type { Select as KitSelect } from "effect/ui/kit";
-import { cn, type El, Icon, type Parts, type Styled } from "../../lib/ui.ts";
+import { cn, type El, Icon, type Parts, type Styled } from "./lib/ui.ts";
 
 export { Select } from "effect/ui/kit";
 

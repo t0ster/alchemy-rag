@@ -1,5 +1,5 @@
 import type { Html } from "effect/ui/html";
-import { cn, type Styled, styled } from "../../lib/ui.ts";
+import { cn, type Styled, styled } from "./lib/ui.ts";
 
 export const Table = <M>(h: Html.H<M>, options: Styled = {}) =>
   h.table

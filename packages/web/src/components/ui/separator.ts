@@ -1,6 +1,6 @@
 import type { Html } from "effect/ui/html";
 import { Separator as KitSeparator } from "effect/ui/kit";
-import { cn, type Styled } from "../../lib/ui.ts";
+import { cn, type Styled } from "./lib/ui.ts";
 
 export const Separator = <M>(
   h: Html.H<M>,

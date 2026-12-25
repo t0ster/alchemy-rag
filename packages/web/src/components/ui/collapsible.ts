@@ -1,6 +1,6 @@
 import type { Html } from "effect/ui/html";
 import type { Collapsible as KitCollapsible } from "effect/ui/kit";
-import { cn, type El, type Parts, type Styled } from "../../lib/ui.ts";
+import { cn, type El, type Parts, type Styled } from "./lib/ui.ts";
 
 export { Collapsible } from "effect/ui/kit";
 

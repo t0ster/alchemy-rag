@@ -1,7 +1,7 @@
 import { Check } from "lucide";
 import type { Html } from "effect/ui/html";
 import type { Checkbox as KitCheckbox } from "effect/ui/kit";
-import { cn, type El, Icon, type Parts, type Styled } from "../../lib/ui.ts";
+import { cn, type El, Icon, type Parts, type Styled } from "./lib/ui.ts";
 
 export { Checkbox } from "effect/ui/kit";
 
