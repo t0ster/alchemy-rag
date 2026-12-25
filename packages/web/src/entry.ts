@@ -15,15 +15,6 @@ const Connection = Lad2Api.layerClient.pipe(
   Layer.provide(Layer.merge(FetchHttpClient.layer, Socket.layerWebSocketConstructorGlobal)),
 );
 
-// A tab opened before a deploy asks for files that are gone. Reload it to get
-// the new ones, at most once a minute in case that isn't the reason.
-window.addEventListener("vite:preloadError", () => {
-  const last = Number(sessionStorage.getItem("reloadedAt"));
-  if (Date.now() - last < 60_000) return;
-  sessionStorage.setItem("reloadedAt", String(Date.now()));
-  location.reload();
-});
-
 BrowserHost.mount(App, Router.props(AppRoute), document.getElementById("app")!).pipe(
   Layer.provide([BrowserRouter.layer({ routes: AppRoute }), Connection]),
   Layer.launch,
