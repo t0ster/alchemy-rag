@@ -65,7 +65,7 @@ const site = (url: string, answers: Record<string, { readonly status?: number; r
   return { answers, asked, history, layer };
 };
 
-const open = HtmlPlay.make(App, Router.props(AppRoute));
+const open = HtmlPlay.make(App, Effect.map(Router.props(AppRoute), ({ route }) => ({ route, language: "en" as const })));
 
 /** Asks for a code, which leads to the page that takes it. */
 const openWithCodeSent = Effect.gen(function* () {

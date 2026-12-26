@@ -1,5 +1,5 @@
 import { CounterId } from "@lad2/domain/Counter/Counter.id";
-import { t } from "@lad2/texts/texts";
+import { textsIn } from "@lad2/texts/texts";
 import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Schema from "effect/Schema";
@@ -8,6 +8,7 @@ import { Html } from "effect/ui/html";
 import { Alert, AlertAction, AlertTitle } from "#components/ui/alert";
 import { Button, ButtonLink } from "#components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "#components/ui/card";
+import { Language } from "#language/components/Language";
 import { Lad2UI } from "#Lad2UI";
 import { AppRoute } from "#routes";
 
@@ -47,6 +48,7 @@ export const CounterPageNoDeps = Html.component({
   props: Schema.Struct({ counterId: CounterId }),
   model: Schema.Struct({ problem: Schema.NullOr(Problem) }),
   message: CounterMessage,
+  reads: { language: Language },
   queries: {
     total: { query: Lad2UI.CounterTotal, args: ({ props }) => ({ key: props.counterId }) },
   },
@@ -60,8 +62,9 @@ export const CounterPageNoDeps = Html.component({
     SucceededChange: ($) => $.evolve({ problem: null }),
     FailedChange: ($, { problem }) => $.evolve({ problem }),
   },
-  head: ({ props }) => [Head.title(t("counter.title", { id: props.counterId }))],
+  head: ({ props, reads }) => [Head.title(textsIn(reads.language)("counter.title", { id: props.counterId }))],
   view: (h, model) => {
+    const t = textsIn(h.reads.language);
     const total = h.queries.total;
     // A counter nobody has touched has no view state yet: it reads as zero.
     const count = Option.map(AsyncResult.value(total), ({ state }) =>

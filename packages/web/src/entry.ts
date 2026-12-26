@@ -1,5 +1,6 @@
 import * as Domain from "@alchemy.run/domain";
 import { Lad2Api } from "@lad2/domain/Lad2Api.api";
+import { pickLanguage } from "@lad2/texts/Language";
 import * as Effect from "effect/Effect";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as Layer from "effect/Layer";
@@ -19,7 +20,13 @@ const Connection = Lad2Api.layerClient.pipe(
 // Kept until the tab is closed, also over a reload.
 const TabStorage = KeyValueStore.layerStorage(() => sessionStorage);
 
-BrowserHost.mount(App, Router.props(AppRoute), document.getElementById("app")!).pipe(
+// The language the visitor chose before, or else the one their browser asks for.
+const props = Effect.map(Router.props(AppRoute), ({ route }) => ({
+  route,
+  language: pickLanguage(document.cookie, navigator.languages),
+}));
+
+BrowserHost.mount(App, props, document.getElementById("app")!).pipe(
   Layer.provide([BrowserRouter.layer({ routes: AppRoute }), Connection, TabStorage]),
   Layer.launch,
   Effect.runFork,

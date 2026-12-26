@@ -1,9 +1,10 @@
-import { t } from "@lad2/texts/texts";
+import { textsIn } from "@lad2/texts/texts";
 import { Effect, Layer, Redacted, Schema } from "effect";
 import { Command, Component, Head, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { GalleryVerticalEnd } from "lucide";
 import { AuthCode } from "#components/LogIn";
+import { Language } from "#language/components/Language";
 import { AppNavigation } from "#routes";
 import { CurrentUser } from "#session/queries/CurrentUser";
 import { Auth, authClient, AuthProblem, Reason } from "#session/services/Auth";
@@ -112,6 +113,7 @@ export const LogInCodePage = Html.component({
     resent: Schema.Boolean,
   }),
   message: LogInCodeMessage,
+  reads: { language: Language },
 }).make({
   init: ($) => $.set({ email: "", code: noCode, problem: null, needsNewCode: false, resent: false }).run(findEmail),
   update: {
@@ -128,11 +130,13 @@ export const LogInCodePage = Html.component({
     FailedSendCode: ($, { problem }) => $.evolve({ problem }),
     ClickedAnotherEmail: ($) => $.run(AppNavigation.LogIn.push({ search: { next: $.props.next } }).pipe(Command.asNoop)),
   },
-  head: () => [Head.title(t("logInCode.title"))],
-  view: (h, { code, email, needsNewCode, problem, resent }) =>
-    email === ""
+  head: ({ reads }) => [Head.title(textsIn(reads.language)("logInCode.title"))],
+  view: (h, { code, email, needsNewCode, problem, resent }) => {
+    const t = textsIn(h.reads.language);
+    return email === ""
       ? h.main.key("looking")
       : AuthCode(h, {
+          t,
           logo: GalleryVerticalEnd,
           company: "lad2",
           focus: true,
@@ -146,5 +150,6 @@ export const LogInCodePage = Html.component({
           onComplete: (code) => LogInCodeMessage.CompletedCode({ code }),
           onResend: LogInCodeMessage.ClickedNewCode(),
           onBack: LogInCodeMessage.ClickedAnotherEmail(),
-        }),
+        });
+  },
 }).pipe(Component.provide(Layer.mergeAll(CodeSentTo.layer, LogInWithCode.layer, SendCode.layer).pipe(Layer.provide(Auth.layer))));

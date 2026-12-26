@@ -1,4 +1,4 @@
-import { t } from "@lad2/texts/texts";
+import type { Texts } from "@lad2/texts/texts";
 import { Effect, Redacted } from "effect";
 import { Component, Mount, type View } from "effect/ui";
 import type { Html } from "effect/ui/html";
@@ -16,6 +16,8 @@ import { Spinner } from "./ui/spinner.ts";
 export const codeLength = 6;
 
 export interface AuthPage {
+  /** The texts, in the page's language. */
+  readonly t: Texts;
   readonly logo: IconNode;
   readonly company: string;
   /**
@@ -62,8 +64,8 @@ const Page = <M>(
   );
 };
 
-/** A spinner that a screen reader announces in the app's words. */
-const LoadingSpinner = <M>(h: Html.H<M>) => Spinner(h, { label: t("app.loading") });
+/** A spinner that a screen reader announces in the page's language. */
+const LoadingSpinner = <M>(h: Html.H<M>, t: Texts) => Spinner(h, { label: t("app.loading") });
 
 const errorsOf = (error: string | undefined) => (error === undefined ? [] : [error]);
 
@@ -129,7 +131,7 @@ export interface AuthStartOptions<M> extends AuthPage {
 
 /** The first step, the same for a new person and for one with an account. */
 export const AuthStart = <M>(h: Html.H<M>, options: AuthStartOptions<M>) => {
-  const { busy, company } = options;
+  const { busy, company, t } = options;
   return Page(h, options, {
     key: "start",
     title: t("logIn.heading"),
@@ -138,7 +140,7 @@ export const AuthStart = <M>(h: Html.H<M>, options: AuthStartOptions<M>) => {
       FieldGroup(h).children(
         Field(h).children(
           Button(h, { variant: "outline", size: "lg", type: "button", disabled: busy !== undefined, onPress: options.onGoogle }).children(
-            busy === "google" ? LoadingSpinner(h) : GoogleLogo(h),
+            busy === "google" ? LoadingSpinner(h, t) : GoogleLogo(h),
             t("logIn.google"),
           ),
           FieldError(h, { errors: errorsOf(options.googleError), class: "text-center text-balance" }),
@@ -156,7 +158,7 @@ export const AuthStart = <M>(h: Html.H<M>, options: AuthStartOptions<M>) => {
           disabled: busy !== undefined,
         }),
         Button(h, { type: "submit", size: "lg", disabled: busy !== undefined }).children(
-          busy === "email" && LoadingSpinner(h),
+          busy === "email" && LoadingSpinner(h, t),
           t("logIn.submit"),
         ),
         FieldDescription(h, { class: "text-center text-xs text-balance" }).children(
@@ -190,7 +192,7 @@ export interface AuthCodeOptions<M> extends AuthPage {
 
 /** The code from the email. */
 export const AuthCode = <M>(h: Html.H<M>, options: AuthCodeOptions<M>) => {
-  const { busy, error, needsNewCode } = options;
+  const { busy, error, needsNewCode, t } = options;
   return Page(h, options, {
     key: "code",
     title: t("logInCode.title"),
@@ -228,7 +230,7 @@ export const AuthCode = <M>(h: Html.H<M>, options: AuthCodeOptions<M>) => {
         // The line keeps its height, so nothing below moves as it changes.
         h.div.class("flex min-h-5 items-center justify-center gap-2 text-center text-sm text-muted-foreground").attr("aria-live", "polite").children(
           busy === "checking"
-            ? [LoadingSpinner(h), t("logInCode.checking")]
+            ? [LoadingSpinner(h, t), t("logInCode.checking")]
             : error !== undefined
               ? FieldError(h, { errors: errorsOf(error), id: "code-error" })
               : options.resent
@@ -243,7 +245,7 @@ export const AuthCode = <M>(h: Html.H<M>, options: AuthCodeOptions<M>) => {
           class: needsNewCode ? "mb-1 w-full" : "text-muted-foreground",
           disabled: busy !== undefined,
           onPress: options.onResend,
-        }).children(busy === "sending" && LoadingSpinner(h), needsNewCode ? t("logInCode.resend") : t("logInCode.notReceived")),
+        }).children(busy === "sending" && LoadingSpinner(h, t), needsNewCode ? t("logInCode.resend") : t("logInCode.notReceived")),
         Button(h, { variant: "link", size: "lg", class: "text-muted-foreground", disabled: busy !== undefined, onPress: options.onBack }).children(
           t("logInCode.back"),
         ),
@@ -262,8 +264,9 @@ export interface AuthNameOptions<M> extends AuthPage {
 }
 
 /** The last step for someone new. The address shows which account this makes. */
-export const AuthName = <M>(h: Html.H<M>, options: AuthNameOptions<M>) =>
-  Page(h, options, {
+export const AuthName = <M>(h: Html.H<M>, options: AuthNameOptions<M>) => {
+  const { t } = options;
+  return Page(h, options, {
     key: "name",
     title: t("logInName.title"),
     description: [t("logInName.account"), h.span.class("font-medium text-foreground").children(options.email)],
@@ -279,7 +282,8 @@ export const AuthName = <M>(h: Html.H<M>, options: AuthNameOptions<M>) =>
           error: options.error,
           disabled: options.busy === true,
         }),
-        Button(h, { type: "submit", size: "lg", disabled: options.busy === true }).children(options.busy && LoadingSpinner(h), t("logInName.submit")),
+        Button(h, { type: "submit", size: "lg", disabled: options.busy === true }).children(options.busy && LoadingSpinner(h, t), t("logInName.submit")),
       ),
     ),
   });
+};

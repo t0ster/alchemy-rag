@@ -27,6 +27,3 @@ const texts = { en: i18n.getFixedT("en"), uk: i18n.getFixedT("uk") };
 /** The app's texts in one language. */
 export const textsIn = (language: Language) => texts[language];
 export type Texts = ReturnType<typeof textsIn>;
-
-/** The app's texts, in English. */
-export const t = textsIn("en");

@@ -1,9 +1,10 @@
-import { t } from "@lad2/texts/texts";
+import { textsIn } from "@lad2/texts/texts";
 import { Effect, Schema } from "effect";
 import { Command, Component, Head, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { GalleryVerticalEnd } from "lucide";
 import { AuthName } from "#components/LogIn";
+import { Language } from "#language/components/Language";
 import { CurrentUser } from "#session/queries/CurrentUser";
 import { authClient, AuthProblem, Reason } from "#session/services/Auth";
 
@@ -45,6 +46,7 @@ export const LogInNamePage = Html.component({
   props: Schema.Struct({ email: Schema.String }),
   model: Schema.Struct({ name: Schema.String, problem: Schema.NullOr(Reason) }),
   message: LogInNameMessage,
+  reads: { language: Language },
 }).make({
   init: () => ({ name: "", problem: null }),
   update: {
@@ -55,9 +57,11 @@ export const LogInNamePage = Html.component({
     },
     FailedSaveName: ($, { problem }) => $.evolve({ problem }),
   },
-  head: () => [Head.title(t("logInName.title"))],
-  view: (h, { name, problem }) =>
-    AuthName(h, {
+  head: ({ reads }) => [Head.title(textsIn(reads.language)("logInName.title"))],
+  view: (h, { name, problem }) => {
+    const t = textsIn(h.reads.language);
+    return AuthName(h, {
+      t,
       logo: GalleryVerticalEnd,
       company: "lad2",
       focus: true,
@@ -67,5 +71,6 @@ export const LogInNamePage = Html.component({
       busy: h.isRunning(SaveName),
       onName: (name) => LogInNameMessage.ChangedName({ name }),
       onSubmit: LogInNameMessage.SubmittedName(),
-    }),
+    });
+  },
 }).pipe(Component.provide(SaveName.layer));

@@ -1,9 +1,10 @@
-import { t } from "@lad2/texts/texts";
+import { textsIn } from "@lad2/texts/texts";
 import { Effect, Layer, Schema } from "effect";
 import { Command, Component, Head, Router, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { GalleryVerticalEnd } from "lucide";
 import { AuthStart } from "#components/LogIn";
+import { Language } from "#language/components/Language";
 import { AppNavigation } from "#routes";
 import { Auth, authClient, AuthProblem, Reason } from "#session/services/Auth";
 
@@ -81,6 +82,7 @@ export const LogInPage = Html.component({
     googleProblem: Schema.NullOr(Reason),
   }),
   message: LogInMessage,
+  reads: { language: Language },
 }).make({
   init: ($) => ({
     email: "",
@@ -104,9 +106,11 @@ export const LogInPage = Html.component({
     SucceededStartGoogle: ($, { url }) => $.run(Router.Load.make({ href: url }).pipe(Command.asNoop)),
     FailedStartGoogle: ($, { problem }) => $.evolve({ googleProblem: problem }),
   },
-  head: () => [Head.title(t("logIn.title"))],
-  view: (h, { email, emailProblem, googleProblem }) =>
-    AuthStart(h, {
+  head: ({ reads }) => [Head.title(textsIn(reads.language)("logIn.title"))],
+  view: (h, { email, emailProblem, googleProblem }) => {
+    const t = textsIn(h.reads.language);
+    return AuthStart(h, {
+      t,
       logo: GalleryVerticalEnd,
       company: "lad2",
       focus: true,
@@ -117,5 +121,6 @@ export const LogInPage = Html.component({
       onEmail: (email) => LogInMessage.ChangedEmail({ email }),
       onSubmit: LogInMessage.SubmittedEmail(),
       onGoogle: LogInMessage.ClickedGoogle(),
-    }),
+    });
+  },
 }).pipe(Component.provide(Layer.merge(SendCode.layer, StartGoogle.layer).pipe(Layer.provide(Auth.layer))));

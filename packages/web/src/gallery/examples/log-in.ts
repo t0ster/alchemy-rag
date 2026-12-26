@@ -1,3 +1,4 @@
+import { textsIn } from "@lad2/texts/texts";
 import { Redacted } from "effect";
 import { CircleCheck, GalleryVerticalEnd } from "lucide";
 import { AuthCode, type AuthCodeOptions, AuthName, AuthStart, type AuthStartOptions } from "#components/LogIn";
@@ -43,7 +44,7 @@ const wrongCode = "That code isn't right. Check it and try again.";
 
 const authFlow = (from: Partial<AuthModel>) =>
   demo<AuthModel>("Auth", { ...start, ...from }, (h, model, set) => {
-    const page = { logo: GalleryVerticalEnd, company: "Acme Inc.", focus: model.moved };
+    const page = { t: textsIn("en"), logo: GalleryVerticalEnd, company: "Acme Inc.", focus: model.moved };
     const { busy, email } = model;
     switch (model.step) {
       case "start":

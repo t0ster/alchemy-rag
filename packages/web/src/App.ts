@@ -1,11 +1,13 @@
 import { CounterId } from "@lad2/domain/Counter/Counter.id";
-import { t } from "@lad2/texts/texts";
+import { Language as LanguageCode } from "@lad2/texts/Language";
+import { textsIn, type Texts } from "@lad2/texts/texts";
 import { Effect, Layer, Option, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
 import { Command, Component, Head, type Query, Router, UiSchema } from "effect/ui";
 import { Html, HtmlHead } from "effect/ui/html";
 import { Button, ButtonLink } from "#components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "#components/ui/empty";
+import { Language } from "#language/components/Language";
 import { CounterPage } from "#pages/Counter";
 import { LogInPage } from "#pages/LogIn";
 import { LogInCodePage } from "#pages/LogInCode";
@@ -58,11 +60,12 @@ const moveOn = (route: AppRoute, user: User | null | undefined) => {
   return page === undefined ? [] : [Router.replace(AppRoute, page).pipe(Command.asNoop)];
 };
 
-export const App = Html.component({
+const AppNoDeps = Html.component({
   name: "App",
-  props: Schema.Struct({ route: AppRoute }),
+  props: Schema.Struct({ route: AppRoute, language: LanguageCode }),
   model: Schema.Struct({ route: AppRoute, logOutProblem: Schema.NullOr(Reason) }),
   message: AppMessage,
+  reads: { language: Language },
   queries: { user: { query: CurrentUser, args: () => ({}), onChange: () => AppMessage.ChangedUser() } },
 }).make({
   init: ($) => ({ route: $.props.route, logOutProblem: null }),
@@ -75,8 +78,9 @@ export const App = Html.component({
   subscriptions: ({ model }) => [
     Router.subscription(AppRoute, model.route, (route) => AppMessage.ChangedRoute({ route })),
   ],
-  head: () => [Head.titleTemplate((title) => `${title} · lad2`), HtmlHead.lang("en")],
+  head: ({ reads }) => [Head.titleTemplate((title) => `${title} · lad2`), HtmlHead.lang(reads.language)],
   view: (h, { logOutProblem, route }) => {
+    const t = textsIn(h.reads.language);
     const user = known(h.queries.user);
     // Nothing yet, or on the way to another page: a page that needs a login never shows without one.
     if (user === undefined || redirect(route, user) !== undefined) {
@@ -88,7 +92,7 @@ export const App = Html.component({
         Counter: ({ search }) => {
           const counterId = CounterId.make(search.counter?.trim() || "main");
           return [
-            account(h, { name: user?.name, busy: h.isRunning(LogOut), problem: logOutProblem }),
+            account(h, t, { name: user?.name, busy: h.isRunning(LogOut), problem: logOutProblem }),
             CounterPage(h, { key: `counter-${counterId}`, props: { counterId } }),
           ];
         },
@@ -120,11 +124,18 @@ export const App = Html.component({
       }),
     );
   },
-}).pipe(Component.provide(Layer.merge(CurrentUser.layer, LogOut.layer)));
+});
+
+/** The app, with the language the visitor starts in and the services it needs. */
+export const App = Component.provide(AppNoDeps, [
+  { provider: Language, props: (props) => ({ initial: props.language }) },
+  Layer.merge(CurrentUser.layer, LogOut.layer),
+]);
 
 /** Who is logged in and the way out, in the corner of the page. */
 const account = (
   h: Html.H<AppMessage>,
+  t: Texts,
   options: { readonly name: string | undefined; readonly busy: boolean; readonly problem: Reason | null },
 ) =>
   h.header.key("account").class("absolute top-0 right-0 flex items-center gap-3 p-4 text-sm text-muted-foreground").children(
