@@ -1,3 +1,4 @@
+import { textsIn } from "@lad2/texts/texts";
 import {
   AudioLines, BookOpen, Bot, ChartColumn, ChartPie, CircleQuestionMark, Command, Database, File, FileChartColumn, Folder, Frame,
   GalleryVerticalEnd, LayoutDashboard, List, Map, Search, Settings2, SquareTerminal, Terminal, Users,
@@ -10,6 +11,9 @@ import { type SidebarState, sidebarStart } from "#components/ui/sidebar";
 import { documents, visitors } from "./dashboard-data.ts";
 import { demo, type DemoMessage, type Entry, type Set } from "../demo.ts";
 import { portrait } from "./pictures.ts";
+
+// The gallery is in English.
+const t = textsIn("en");
 
 // Each block here is a function of plain data. A state is that function with
 // other data, so what you see here is what the app draws.
@@ -25,6 +29,7 @@ interface NavModel {
 const navStart: NavModel = { sidebar: sidebarStart, menu: null, sections: {} };
 
 const navOf = (model: NavModel, set: Set<NavModel>): NavControl<DemoMessage> => ({
+  t,
   sidebar: { state: model.sidebar, onChange: (sidebar) => set({ sidebar }) },
   menu: model.menu,
   onMenu: (menu) => set({ menu }),

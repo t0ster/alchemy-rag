@@ -1,3 +1,4 @@
+import type { Texts } from "@lad2/texts/texts";
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 import { Bell, CircleUserRound, CreditCard, Ellipsis, type IconNode, LogOut } from "lucide";
@@ -19,6 +20,8 @@ import {
 
 /** What the caller keeps for a page with a sidebar. */
 export interface NavControl<M> {
+  /** The texts, in the page's language. */
+  readonly t: Texts;
   readonly sidebar: SidebarControl<M>;
   /** The open menu, by its id. One is open at a time. */
   readonly menu: string | null;
@@ -201,7 +204,7 @@ export const PageHeader = <M>(
 ) =>
   h.header.class(cn("flex h-16 shrink-0 items-center gap-2", options.class)).children(
     h.div.class(cn("flex items-center gap-2 px-4", options.innerClass)).children(
-      SidebarTrigger(h, nav.sidebar, { class: options.triggerClass }),
+      SidebarTrigger(h, nav.sidebar, { class: options.triggerClass, t: nav.t }),
       Separator(h, { orientation: "vertical", class: "mr-2 data-vertical:h-4 data-vertical:self-auto" }),
       Breadcrumb(h).children(
         BreadcrumbList(h).children(

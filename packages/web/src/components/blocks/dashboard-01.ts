@@ -39,7 +39,7 @@ export const Dashboard01 = <M>(h: Html.H<M>, options: Dashboard01Options<M>) => 
   return SidebarProvider(h, nav.sidebar)
     .style({ "--sidebar-width": "calc(var(--spacing) * 72)", "--header-height": "calc(var(--spacing) * 12)" })
     .children(
-      Sidebar(h, nav.sidebar, { variant: "inset", collapsible: "offcanvas" }).children(
+      Sidebar(h, nav.sidebar, { variant: "inset", collapsible: "offcanvas", t: nav.t }).children(
         SidebarHeader(h).children(
           SidebarMenu(h).children(
             SidebarMenuItem(h).children(
@@ -139,7 +139,7 @@ const NavMain = <M>(h: Html.H<M>, nav: NavControl<M>, items: ReadonlyArray<NavIc
 const SiteHeader = <M>(h: Html.H<M>, nav: NavControl<M>, title: string) =>
   h.header.class("flex h-(--header-height) shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)").children(
     h.div.class("flex w-full items-center gap-1 px-4 lg:gap-2 lg:px-6").children(
-      SidebarTrigger(h, nav.sidebar, { class: "-ml-1" }),
+      SidebarTrigger(h, nav.sidebar, { class: "-ml-1", t: nav.t }),
       Separator(h, { orientation: "vertical", class: "mx-2 h-4 data-vertical:self-auto" }),
       h.h1.class("text-base font-medium").children(title),
     ),

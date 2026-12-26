@@ -1,15 +1,20 @@
+import type { Texts } from "@lad2/texts/texts";
 import type { Html } from "effect/ui/html";
-import { ArrowUp, FileText, Plus, X } from "lucide";
+import { ArrowUp, FileText, Plus, Square, X } from "lucide";
 import { Icon, type Slot } from "../lib/ui.ts";
 import { Attachment, AttachmentAction, AttachmentActions, AttachmentContent, AttachmentMedia, AttachmentTitle } from "../attachment.ts";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from "../input-group.ts";
 
 export interface PromptInputOptions<M> {
+  /** The texts, in the page's language. */
+  readonly t: Texts;
   readonly value: string;
   readonly onUpdate: (value: string) => M;
   /** Sent by the button, and by Enter without Shift. */
   readonly onSubmit: M;
   readonly canSend: boolean;
+  /** While the agent answers, the send button stops it instead. */
+  readonly onStop?: M;
   readonly placeholder?: string;
   readonly onAttach?: M;
   readonly files?: ReadonlyArray<{ readonly id: string; readonly name: string }>;
@@ -25,21 +30,21 @@ export const promptGroupClass = "has-disabled:[&:not(:has([popover]_:disabled))]
 /** Enter submits, Shift+Enter starts a line, and Enter that picks an input method's word does neither. */
 export const promptTextarea = <M>(
   h: Html.H<M>,
-  options: Pick<PromptInputOptions<M>, "value" | "onUpdate" | "onSubmit" | "placeholder"> & { readonly class?: string },
+  options: Pick<PromptInputOptions<M>, "t" | "value" | "onUpdate" | "onSubmit" | "placeholder"> & { readonly class?: string },
 ) =>
   InputGroupTextarea(h, {
     value: options.value,
-    placeholder: options.placeholder ?? "Ask the agent to change your code...",
+    placeholder: options.placeholder ?? options.t("ui.prompt.placeholder"),
     class: options.class ?? "p-3",
     onUpdate: options.onUpdate,
   })
-    .attr("aria-label", "Message")
+    .attr("aria-label", options.t("ui.prompt.message"))
     .on("keydown", ({ composing, key, shift }) => (key === "Enter" && !shift && !composing ? options.onSubmit : undefined), {
       preventDefault: true,
     });
 
 export const PromptInput = <M>(h: Html.H<M>, options: PromptInputOptions<M>) => {
-  const { files = [], onRemove } = options;
+  const { files = [], onRemove, t } = options;
   return h.form.on("submit", options.onSubmit).children(
     InputGroup(h, { class: promptGroupClass }).children(
       files.length > 0 &&
@@ -50,7 +55,7 @@ export const PromptInput = <M>(h: Html.H<M>, options: PromptInputOptions<M>) => 
               AttachmentContent(h).children(AttachmentTitle(h).children(file.name)),
               AttachmentActions(h).children(
                 AttachmentAction(h, { type: "button", onPress: onRemove?.(file.id) })
-                  .attr("aria-label", `Remove ${file.name}`)
+                  .attr("aria-label", t("ui.prompt.remove", { name: file.name }))
                   .children(Icon(h, X)),
               ),
             ),
@@ -59,18 +64,22 @@ export const PromptInput = <M>(h: Html.H<M>, options: PromptInputOptions<M>) => 
       promptTextarea(h, options),
       InputGroupAddon(h, { align: "block-end" }).children(
         InputGroupButton(h, { type: "button", size: "icon-sm", variant: "outline", class: "rounded-full", onPress: options.onAttach })
-          .attr("aria-label", "Attach files")
+          .attr("aria-label", t("ui.prompt.attach"))
           .children(Icon(h, Plus)),
         options.children,
-        InputGroupButton(h, {
-          type: "submit",
-          size: "icon-sm",
-          variant: "default",
-          class: `rounded-full ${options.sendClass ?? ""}`,
-          disabled: !options.canSend,
-        })
-          .attr("aria-label", "Send")
-          .children(Icon(h, ArrowUp)),
+        options.onStop === undefined
+          ? InputGroupButton(h, {
+              type: "submit",
+              size: "icon-sm",
+              variant: "default",
+              class: `rounded-full ${options.sendClass ?? ""}`,
+              disabled: !options.canSend,
+            })
+              .attr("aria-label", t("ui.prompt.send"))
+              .children(Icon(h, ArrowUp))
+          : InputGroupButton(h, { type: "button", size: "icon-sm", variant: "default", class: `rounded-full ${options.sendClass ?? ""}`, onPress: options.onStop })
+              .attr("aria-label", t("ui.prompt.stop"))
+              .children(Icon(h, Square, { class: "fill-current" })),
       ),
     ),
   );

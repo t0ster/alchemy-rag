@@ -1,3 +1,4 @@
+import { textsIn } from "@lad2/texts/texts";
 import { Effect, Schema } from "effect";
 import { Command, Head, Mount, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
@@ -13,6 +14,9 @@ import {
 import type { Entry } from "./demo.ts";
 import { Preview } from "./Preview.ts";
 import { sections } from "./registry.ts";
+
+// The gallery is in English.
+const t = textsIn("en");
 
 const GalleryMessage = UiSchema.TaggedEnum({
   ChangedSidebar: { sidebar: SidebarState },
@@ -67,7 +71,7 @@ export const Gallery = Html.component({
     const at = entries.findIndex(([key]) => key === name);
     const entry = entries[at];
     return SidebarProvider(h, sidebar).children(
-      Sidebar(h, sidebar).children(
+      Sidebar(h, sidebar, { t }).children(
         SidebarHeader(h).children(
           h.a.attr("href", AppRoute.Gallery.href()).class("px-2 py-1 font-semibold").children("lad2 / ui"),
           SidebarInput(h, {
@@ -102,7 +106,7 @@ export const Gallery = Html.component({
       ),
       SidebarInset(h, { class: "min-w-0" }).children(
         h.header.class("sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b bg-background/90 px-4 backdrop-blur").children(
-          SidebarTrigger(h, sidebar, { class: "-ml-1" }),
+          SidebarTrigger(h, sidebar, { class: "-ml-1", t }),
           Separator(h, { orientation: "vertical", class: "mr-1 data-vertical:h-4 data-vertical:self-center" }),
           h.span.class("truncate text-sm font-medium").children(entry?.[1].title ?? title),
           h.div.class("ml-auto flex items-center gap-1").children(

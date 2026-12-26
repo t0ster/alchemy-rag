@@ -37,3 +37,26 @@ it.effect("shows HTML in a reply as text", () =>
   }).pipe(Effect.scoped, Effect.provide(TestHost.layer())),
 );
 
+
+const twoBlocks = "```bash\npnpm build\n```\n\n```bash\npnpm test\n```";
+
+it.effect("shows two code blocks of one text", () =>
+  Effect.gen(function* () {
+    const s = yield* play(twoBlocks);
+    yield* s.expect(HtmlLocator.role("button", { name: "Copy" })).toHaveCount(2);
+  }).pipe(Effect.scoped, Effect.provide(TestHost.layer())),
+);
+
+const thread = (texts: ReadonlyArray<string>) =>
+  Html.component({ name: "MarkdownThread", model: Schema.Null, message: Schema.Never }).make({
+    init: () => null,
+    update: ($) => $.model,
+    view: (h) => h.div.children(texts.map((text, index) => Markdown(h, { text, id: `reply-${index}` }))),
+  });
+
+it.effect("shows the same code block in two texts of one view", () =>
+  Effect.gen(function* () {
+    const s = yield* HtmlPlay.make(thread([twoBlocks, twoBlocks]), {});
+    yield* s.expect(HtmlLocator.role("button", { name: "Copy" })).toHaveCount(4);
+  }).pipe(Effect.scoped, Effect.provide(TestHost.layer())),
+);

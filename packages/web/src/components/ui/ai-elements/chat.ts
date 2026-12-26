@@ -1,3 +1,4 @@
+import type { Texts } from "@lad2/texts/texts";
 import type { Html } from "effect/ui/html";
 import { MessageCircleDashed } from "lucide";
 import type { ChatMessage, ToolPart } from "../lib/chat.ts";
@@ -15,14 +16,17 @@ import { Reasoning } from "./reasoning.ts";
 import { Tool } from "./tool.ts";
 
 /** The agent's thinking and its tool calls, in the order they came. */
-export const Steps = <M>(h: Html.H<M>, options: { readonly message: ChatMessage; readonly streaming: boolean; readonly rows: Rows<M> }) => {
-  const { message, rows, streaming } = options;
+export const Steps = <M>(
+  h: Html.H<M>,
+  options: { readonly t: Texts; readonly message: ChatMessage; readonly streaming: boolean; readonly rows: Rows<M> },
+) => {
+  const { message, rows, streaming, t } = options;
   const steps = message.parts.flatMap((part, index) => {
     const id = `${message.id}/${index}`;
     return part.type === "reasoning"
-      ? [Reasoning(h, { id, text: part.text, running: streaming && part.state === "streaming", rows })]
+      ? [Reasoning(h, { t, id, text: part.text, running: streaming && part.state === "streaming", rows })]
       : part.type === "tool"
-        ? [Tool(h, { id, part: part as ToolPart, streaming, rows })]
+        ? [Tool(h, { t, id, part: part as ToolPart, streaming, rows })]
         : [];
   });
   return steps.length > 0 && Trace(h).children(steps);
@@ -32,6 +36,8 @@ export const Steps = <M>(h: Html.H<M>, options: { readonly message: ChatMessage;
 export const Chat = <M>(
   h: Html.H<M>,
   options: {
+    /** The texts, in the page's language. */
+    readonly t: Texts;
     readonly messages: ReadonlyArray<ChatMessage>;
     readonly busy: boolean;
     readonly streaming: (message: ChatMessage) => boolean;
@@ -39,7 +45,7 @@ export const Chat = <M>(
     readonly scroller: MessageScrollerControl<M>;
   },
 ) => {
-  const { busy, messages, rows, scroller } = options;
+  const { busy, messages, rows, scroller, t } = options;
   if (messages.length === 0) {
     return Empty(h, { class: "h-full" }).key("empty").children(
       EmptyHeader(h).children(
@@ -50,7 +56,7 @@ export const Chat = <M>(
     );
   }
   return MessageScroller(h, scroller).key("thread").children(
-    MessageScrollerViewport(h).children(
+    MessageScrollerViewport(h).attr("aria-label", t("ui.scroller.messages")).children(
       MessageScrollerContent(h, { class: "gap-6 px-8 py-0" }).attr("aria-busy", busy ? "true" : "false").children(
         messages.map((message) => {
           const text = messageText(message);
@@ -62,12 +68,12 @@ export const Chat = <M>(
             : MessageScrollerItem(h).key(message.id).children(
                 AssistantMessage(h, {
                   class: "gap-3",
-                  children: [Steps(h, { message, streaming: options.streaming(message), rows }), text && Markdown(h, { text })],
+                  children: [Steps(h, { t, message, streaming: options.streaming(message), rows }), text && Markdown(h, { text, id: message.id })],
                 }),
               );
         }),
       ),
     ),
-    MessageScrollerButton(h, scroller),
+    MessageScrollerButton(h, scroller, { t }),
   );
 };

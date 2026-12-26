@@ -1,0 +1,500 @@
+import { textsIn } from "@lad2/texts/texts";
+import { Effect, Schema } from "effect";
+import { Command, UiSchema } from "effect/ui";
+import { Html, HtmlFiles } from "effect/ui/html";
+import { AiChat } from "#components/AiChat";
+import { type ModelProvider, ModelSelector } from "#components/ui/ai-elements/model-selector";
+import { Chat, type ChatMessage, type ChatPart, dataParts, messageText } from "#components/ui/lib/chat";
+import { MessageScrollerState } from "#components/ui/message-scroller";
+import { SidebarState, sidebarStart } from "#components/ui/sidebar";
+import type { Demo, Entry } from "../demo.ts";
+
+// The gallery is in English.
+const t = textsIn("en");
+
+// The agent is a script that plays in your browser. Each `Chat` below is a
+// task it knows, as a conversation. A real page sends your message to a
+// server and shows the reply as it comes.
+
+const buildPasses = `▲ Next.js 16.0.0
+
+✓ Compiled successfully in 3.8s
+✓ Linting and checking validity of types
+✓ Generating static pages (9/9)`;
+
+const failingBuild = new Chat()
+  .user("Fix the failing build")
+  .sleep(600)
+  .assistant(({ writer }) => {
+    writer.reasoning("I should run the build first and read the error.");
+    writer.sleep(300);
+    writer.tool("runCommand", { input: { command: "pnpm build" } }).sleep(1400).output({
+      stdout: `▲ Next.js 16.0.0
+
+Failed to compile.
+
+./app/blog/[slug]/page.tsx:14:44
+Type error: Property 'publishedAt' does not exist on type 'Post'.`,
+    });
+    writer.reasoning("The Post type calls the field date now, and the blog page still reads publishedAt. I should check that nothing else does.");
+    writer.sleep(300);
+    writer
+      .tool("runCommand", { input: { command: "rg -n publishedAt app lib" } })
+      .sleep(700)
+      .output({ stdout: "app/blog/[slug]/page.tsx:14:  const published = formatDate(post.publishedAt)" });
+    writer.tool("runCommand", { input: { command: "sed -i 's/post.publishedAt/post.date/' 'app/blog/[slug]/page.tsx'" } }).sleep(400).output({ stdout: "" });
+    writer.tool("runCommand", { input: { command: "pnpm build" } }).sleep(1400).output({ stdout: buildPasses });
+    writer.sleep(400).text(`The build failed on a renamed field. \`Post\` calls it \`date\` now, but the blog page still read \`publishedAt\`.
+
+- Changed \`post.publishedAt\` to \`post.date\` in \`app/blog/[slug]/page.tsx\`.
+- Ran \`pnpm build\` again, and it passes.`);
+  })
+  .user("Add a test so it doesn't break again")
+  .sleep(600)
+  .assistant(({ writer }) => {
+    writer.tool("runCommand", { input: { command: "pnpm vitest run app/blog" } }).sleep(1200).output({
+      stdout: "✓ app/blog/[slug]/page.test.tsx (2 tests) 41ms\n\n Test Files  1 passed (1)\n      Tests  2 passed (2)",
+    });
+    writer.sleep(400).text("Added `app/blog/[slug]/page.test.tsx`. It renders a post and checks that its date shows, so a renamed field fails the test before it breaks the build. Both tests pass.");
+  });
+
+const unusedDependencies = new Chat()
+  .user("Find unused dependencies")
+  .sleep(600)
+  .assistant(({ writer }) => {
+    writer.tool("runCommand", { input: { command: "npx knip --dependencies" } }).sleep(1600).output({
+      stdout: "Unused dependencies (3)\nclassnames  package.json:12:6\nlodash      package.json:18:6\nmoment      package.json:21:6",
+    });
+    writer.sleep(400).text(`Three packages are not imported anywhere:
+
+- \`classnames\`
+- \`lodash\`
+- \`moment\`
+
+Should I remove them?`);
+  })
+  .user("Yes, remove them")
+  .sleep(600)
+  .assistant(({ writer }) => {
+    writer.tool("runCommand", { input: { command: "pnpm remove classnames lodash moment" } }).sleep(1400).output({
+      stdout: "Packages: -3\n\ndependencies:\n- classnames 2.5.1\n- lodash 4.17.21\n- moment 2.30.1\n\nDone in 1.9s",
+    });
+    writer.tool("runCommand", { input: { command: "pnpm build" } }).sleep(1400).output({ stdout: buildPasses });
+    writer.sleep(400).text("Removed all three, and the build still passes.");
+  });
+
+const darkMode = new Chat()
+  .user("Add a dark mode toggle to the settings page")
+  .sleep(600)
+  .assistant(({ writer }) => {
+    writer.reasoning("I need to know how themes are set up before I add a toggle. If next-themes is already in the layout, the toggle only has to call setTheme.");
+    writer.sleep(400);
+    writer.tool("runCommand", { input: { command: "rg -l ThemeProvider app" } }).sleep(800).output({ stdout: "app/layout.tsx" });
+    writer.sleep(500).text(`next-themes is already set up in \`app/layout.tsx\`, so the toggle only has to call \`setTheme\`.
+
+**Changes**
+
+- Added \`components/mode-toggle.tsx\` with a Light and a Dark option.
+- Put \`<ModeToggle />\` next to the Appearance heading in \`app/settings/page.tsx\`.
+
+\`\`\`tsx
+const { setTheme } = useTheme()
+\`\`\``);
+  })
+  .user("Make it follow the system setting by default")
+  .sleep(600)
+  .assistant(({ writer }) => {
+    writer.reasoning("The default theme lives on the ThemeProvider. I should check what it is set to now.");
+    writer.sleep(400);
+    writer
+      .tool("runCommand", { input: { command: "rg -n defaultTheme app/layout.tsx" } })
+      .sleep(800)
+      .output({ stdout: '12:  <ThemeProvider attribute="class" defaultTheme="light">' });
+    writer.sleep(500).text(`It was set to \`light\`. I changed the \`ThemeProvider\` in \`app/layout.tsx\`:
+
+\`\`\`tsx
+<ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+\`\`\`
+
+New visitors now get the theme of their system. The toggle also has a **System** option, so anyone who picked Light or Dark can switch back.`);
+  })
+  .user("Run the build before I ship it")
+  .sleep(600)
+  .assistant(({ writer }) => {
+    writer.tool("runCommand", { input: { command: "pnpm build" } }).sleep(1600).output({
+      stdout: "▲ Next.js 16.0.0\n\n✓ Compiled successfully in 4.2s\n✓ Linting and checking validity of types\n✓ Generating static pages (12/12)",
+    });
+    writer.sleep(500).text(`The build passes, so it is ready to ship.
+
+- Compiled in **4.2s**.
+- No lint or type errors.
+- Generated all **12** static pages.`);
+  });
+
+const signupTests = new Chat()
+  .user("Write tests for the signup form")
+  .sleep(600)
+  .assistant(({ writer }) => {
+    writer.reasoning("I need to see what the form checks before I test it.");
+    writer.sleep(300);
+    writer.tool("runCommand", { input: { command: "rg -n setError components/signup-form.tsx" } }).sleep(800).output({
+      stdout: '24:      setError("email", "Enter a valid email address.")\n28:      setError("password", "Use at least 8 characters.")',
+    });
+    writer.tool("runCommand", { input: { command: "pnpm vitest run components/signup-form.test.tsx" } }).sleep(1400).output({
+      stdout: "✓ components/signup-form.test.tsx (4 tests) 62ms\n\n Test Files  1 passed (1)\n      Tests  4 passed (4)",
+    });
+    writer.sleep(400).text(`Added four tests in \`components/signup-form.test.tsx\`:
+
+- An empty form shows both errors.
+- A bad email shows the email error.
+- A short password shows the password error.
+- A valid form calls \`onSubmit\`.
+
+All four pass.`);
+  });
+
+/** The tasks the agent knows. A new chat offers the first message of each. */
+const scripts = [failingBuild, unusedDependencies, darkMode, signupTests];
+
+/** The reply to a message that is in no script. */
+const unknown = new Chat()
+  .user("")
+  .sleep(500)
+  .assistant(({ writer }) => writer.text("This demo only plays the suggested tasks. Pick a suggestion, or start a new chat to see them all."));
+
+const providers: ReadonlyArray<ModelProvider> = [
+  { name: "OpenAI", models: [{ id: "gpt-5", name: "GPT-5" }, { id: "gpt-5-mini", name: "GPT-5 mini" }] },
+  { name: "Anthropic", models: [{ id: "claude-sonnet-4-5", name: "Claude Sonnet 4.5" }, { id: "claude-haiku-4-5", name: "Claude Haiku 4.5" }] },
+];
+const efforts = [{ id: "low", name: "Low" }, { id: "medium", name: "Medium" }, { id: "high", name: "High" }];
+
+/** A reply as it plays: frame `at` of `script`'s turn `turn` comes next. `token` tells this reply from one that was dropped. */
+const Run = Schema.Struct({ script: Schema.Number, turn: Schema.Number, at: Schema.Number, id: Schema.String, token: Schema.Number });
+type Run = typeof Run.Type;
+
+const AiChatMessage = UiSchema.TaggedEnum({
+  UpdatedDraft: { draft: Schema.String },
+  Sent: { text: Schema.String },
+  AdvancedReply: { chat: Schema.String, token: Schema.Number },
+  ClickedStop: {},
+  ClickedNewChat: {},
+  ClickedChat: { id: Schema.String },
+  ChangedSidebar: { sidebar: SidebarState },
+  ClickedAttach: {},
+  PickedFiles: { names: Schema.Array(Schema.String) },
+  RemovedFile: { id: Schema.String },
+  ChangedMenu: { menu: Schema.NullOr(Schema.Literals(["model", "effort"])) },
+  PickedModel: { model: Schema.optional(Schema.String), effort: Schema.optional(Schema.String) },
+  Scrolled: { scroll: MessageScrollerState },
+  ToggledRow: { id: Schema.String, open: Schema.Boolean },
+  ChangedTip: { tip: Schema.NullOr(Schema.String) },
+  ClickedCopy: { id: Schema.String, text: Schema.String },
+  SettledCopy: { id: Schema.String, copied: Schema.Boolean },
+  ElapsedCopied: { id: Schema.String },
+  ClickedRetry: {},
+  ClickedEdit: { id: Schema.String },
+  UpdatedEdit: { text: Schema.String },
+  CanceledEdit: {},
+  SentEdit: {},
+});
+
+/** One chat. Its reply plays on while another chat is open. */
+const ChatSession = Schema.Struct({
+  id: Schema.String,
+  /** The task the chat follows, -1 for none. */
+  script: Schema.Number,
+  messages: Schema.Any,
+  /** The reply being written. */
+  run: Schema.NullOr(Run),
+});
+type ChatSession = typeof ChatSession.Type;
+
+const Model = Schema.Struct({
+  /** Your chats, newest first. */
+  chats: Schema.Array(ChatSession),
+  /** The open chat, null for a new one. */
+  current: Schema.NullOr(Schema.String),
+  /** How many chats have been started. It names the next. */
+  started: Schema.Number,
+  /** How many replies have started. It names the next. */
+  runs: Schema.Number,
+  sidebar: SidebarState,
+  draft: Schema.String,
+  files: Schema.Array(Schema.Struct({ id: Schema.String, name: Schema.String })),
+  /** How many files have been attached. It names the next. */
+  picked: Schema.Number,
+  model: Schema.String,
+  effort: Schema.String,
+  menu: Schema.NullOr(Schema.Literals(["model", "effort"])),
+  scroll: MessageScrollerState,
+  // What is kept of a message is under its chat's id and its own, as `chat:message`.
+  /** The agent's steps you opened or closed. */
+  open: Schema.Record(Schema.String, Schema.Boolean),
+  // These are of the open chat.
+  tip: Schema.NullOr(Schema.String),
+  copied: Schema.NullOr(Schema.String),
+  editing: Schema.NullOr(Schema.Struct({ id: Schema.String, text: Schema.String })),
+});
+type Model = typeof Model.Type;
+
+const messagesOf = (chat: ChatSession | undefined): ReadonlyArray<ChatMessage> => chat?.messages ?? [];
+const openChat = (model: Model) => model.chats.find((chat) => chat.id === model.current);
+/** Puts `chat` in place of the one with its id, or on top for a new chat. */
+const put = (chats: ReadonlyArray<ChatSession>, chat: ChatSession) =>
+  chats.some((old) => old.id === chat.id) ? chats.map((old) => (old.id === chat.id ? chat : old)) : [chat, ...chats];
+const noScroll = { start: false, end: false };
+
+const framesOf = (run: Run) => (run.script === -1 ? unknown : scripts[run.script]!).frames(run.turn, true);
+
+const PlayReply = Command.make(
+  "PlayAgentReply",
+  { args: { ms: Schema.Number, chat: Schema.String, token: Schema.Number } },
+  ({ chat, ms, token }) => Effect.as(Effect.sleep(ms), AiChatMessage.AdvancedReply({ chat, token })),
+);
+const wait = (chat: string, run: Run) => PlayReply.make({ ms: framesOf(run)[run.at]?.after ?? 0, chat, token: run.token });
+
+const CopyText = Command.make("CopyChatText", { args: { id: Schema.String, text: Schema.String } }, ({ id, text }) =>
+  Effect.tryPromise(() => navigator.clipboard.writeText(text)).pipe(
+    Effect.match({
+      onSuccess: () => AiChatMessage.SettledCopy({ id, copied: true }),
+      onFailure: () => AiChatMessage.SettledCopy({ id, copied: false }),
+    }),
+  ),
+);
+/** "Copied" shows for a moment. */
+const ShowCopied = Command.make("ShowChatCopied", { args: { id: Schema.String } }, ({ id }) =>
+  Effect.as(Effect.sleep("2 seconds"), AiChatMessage.ElapsedCopied({ id })),
+);
+
+/** Ignores case and a full stop at the end, as people type. */
+const plain = (text: string) => text.trim().toLowerCase().replace(/[.!]$/, "");
+
+/** The scripted message `text` is: in a new chat the first of any task, later the next one of the chat's task. */
+const scripted = (text: string, script: number, messages: ReadonlyArray<ChatMessage>) => {
+  const offered = messages.length === 0
+    ? scripts.map((chat, index) => ({ script: index, message: chat.get(1)[0] }))
+    : [{ script, message: scripts[script]?.next(messages) }];
+  return offered.find((option): option is { script: number; message: ChatMessage } =>
+    option.message !== undefined && plain(messageText(option.message)) === plain(text),
+  );
+};
+
+/** Your message of `text` and `files` after `before`, and the task the chat follows with it. */
+const compose = (text: string, files: ReadonlyArray<ChatPart>, before: ReadonlyArray<ChatMessage>, script: number) => {
+  const match = scripted(text, script, before);
+  const message: ChatMessage = { id: match?.message.id ?? `typed-${before.length}`, role: "user", parts: [{ type: "text", text: text.trim() }, ...files] };
+  return { message, script: match?.script ?? (before.length === 0 ? -1 : script) };
+};
+
+/** Plays the reply to `message`. */
+const replyTo = (message: ChatMessage, script: number, token: number): Run => {
+  const turn = scripts[0]!.turnOf(message.id);
+  return turn === -1 || script === -1
+    ? { script: -1, turn: 1, at: 0, id: `${message.id}-reply`, token }
+    : { script, turn: turn + 1, at: 0, id: scripts[script]!.answerId(turn + 1), token };
+};
+
+/** `chat` with `message` after `before`, and the reply to it that starts. */
+const asking = (model: Model, chat: ChatSession, before: ReadonlyArray<ChatMessage>, message: ChatMessage, script: number) => {
+  const run = replyTo(message, script, model.runs);
+  const asked = { ...chat, script, messages: [...before, message], run };
+  return { run: wait(asked.id, run), fields: { chats: put(model.chats, asked), current: asked.id, runs: model.runs + 1, editing: null } };
+};
+
+const isFile = (part: ChatPart) => part.type === "data" && part.name === "file";
+
+/**
+ * The chat up to `script`'s turn `turn`, with that turn's reply as it stood when
+ * `upTo` first held, and `end` after it: how it was stopped or failed.
+ */
+const cut = (script: Chat, turn: number, upTo: (parts: ReadonlyArray<ChatPart>) => boolean, end: ChatPart): ReadonlyArray<ChatMessage> => {
+  const frames = script.frames(turn, true);
+  const parts = (frames.find((frame) => upTo(frame.parts)) ?? frames.at(-1))?.parts ?? [];
+  return [...script.get(turn), { id: script.answerId(turn), role: "assistant", parts: [...parts, end] }];
+};
+
+/** A command is running: `count` have been started. */
+const runningCommand = (count: number) => (parts: ReadonlyArray<ChatPart>) =>
+  parts.filter((part) => part.type === "tool").length === count && parts.some((part) => part.type === "tool" && part.state === "input-available");
+
+const stopped: ChatPart = { type: "data", name: "stopped", id: "stopped", data: {} };
+const failed: ChatPart = { type: "data", name: "error", id: "error", data: { message: "The agent lost its connection before it finished. What it did so far is above." } };
+
+/** The chat as it was when you finished the task. */
+const finished = (script: number): ChatSession => ({ id: `chat-${script + 1}`, script, messages: scripts[script]!.get(), run: null });
+
+/** The open chat: its task and messages. The other tasks' chats are under it, finished. */
+interface Start {
+  readonly script: number;
+  readonly messages: ReadonlyArray<ChatMessage>;
+  /** The reply to the last message plays on open. */
+  readonly answering?: boolean;
+}
+
+const aiChatDemo = (name: string, start?: Start) => {
+  const last = start?.messages.at(-1);
+  const run = start?.answering && last !== undefined ? replyTo(last, start.script, 0) : null;
+  const open: ReadonlyArray<ChatSession> = start === undefined ? [] : [{ id: "chat-0", script: start.script, messages: start.messages, run }];
+  const others = start === undefined ? [] : scripts.flatMap((_, script) => (script === start.script ? [] : [finished(script)]));
+  return Html.component({ name: `AiChat${name}Demo`, model: Model, message: AiChatMessage }).make({
+    init: ($) => {
+      const step = $.set({
+        chats: [...open, ...others], current: open[0]?.id ?? null, started: scripts.length + 1, runs: run === null ? 0 : 1,
+        sidebar: sidebarStart, draft: "", files: [], picked: 0, model: "gpt-5", effort: "medium", menu: null, scroll: noScroll,
+        open: {}, tip: null, copied: null, editing: null,
+      });
+      return run === null ? step : step.run(wait("chat-0", run));
+    },
+    update: {
+      UpdatedDraft: ($, { draft }) => $.evolve({ draft }),
+      // From a new chat it starts one, on top of the others.
+      Sent: ($, { text }) => {
+        const chat = openChat($.model) ?? { id: `chat-${$.model.started}`, script: -1, messages: [], run: null };
+        if (text.trim() === "" || chat.run !== null) return $.model;
+        const files = $.model.files.map((file): ChatPart => ({ type: "data", name: "file", id: file.id, data: { name: file.name } }));
+        const { message, script } = compose(text, files, messagesOf(chat), chat.script);
+        const { fields, run } = asking($.model, chat, messagesOf(chat), message, script);
+        return $.evolve({ ...fields, started: $.model.current === null ? $.model.started + 1 : $.model.started, draft: "", files: [] }).run(run);
+      },
+      AdvancedReply: ($, { chat: id, token }) => {
+        const chat = $.model.chats.find((chat) => chat.id === id);
+        const run = chat?.run;
+        if (chat === undefined || run === null || run === undefined || run.token !== token) return $.model;
+        const frames = framesOf(run);
+        const reply: ChatMessage = { id: run.id, role: "assistant", parts: frames[run.at]?.parts ?? [] };
+        const messages = [...messagesOf(chat).filter((message) => message.id !== run.id), reply];
+        const next = { ...run, at: run.at + 1 };
+        return next.at < frames.length
+          ? $.evolve({ chats: put($.model.chats, { ...chat, messages, run: next }) }).run(wait(id, next))
+          : $.evolve({ chats: put($.model.chats, { ...chat, messages, run: null }) });
+      },
+      // The reply keeps what it has, and the wait for its next part comes to nothing.
+      ClickedStop: ($) => {
+        const chat = openChat($.model);
+        const run = chat?.run;
+        if (chat === undefined || run === null || run === undefined) return $.model;
+        const messages = messagesOf(chat);
+        const reply = messages.find((message) => message.id === run.id) ?? { id: run.id, role: "assistant", parts: [] };
+        const stopped: ChatMessage = { ...reply, parts: [...reply.parts, { type: "data", name: "stopped", id: "stopped", data: {} }] };
+        return $.evolve({ chats: put($.model.chats, { ...chat, messages: [...messages.filter((message) => message.id !== run.id), stopped], run: null }) });
+      },
+      ClickedNewChat: ($) => $.evolve({ current: null, sidebar: { ...$.model.sidebar, openMobile: false }, scroll: noScroll, tip: null, copied: null, editing: null }),
+      ClickedChat: ($, { id }) => $.evolve({ current: id, sidebar: { ...$.model.sidebar, openMobile: false }, scroll: noScroll, tip: null, copied: null, editing: null }),
+      ChangedSidebar: ($, { sidebar }) => $.evolve({ sidebar }),
+      ClickedAttach: ($) =>
+        $.run(HtmlFiles.pick(({ files }) => AiChatMessage.PickedFiles({ names: files.map((file) => file.name) }), { multiple: true })),
+      PickedFiles: ($, { names }) =>
+        $.evolve({
+          files: [...$.model.files, ...names.map((name, index) => ({ id: `file-${$.model.picked + index}`, name }))],
+          picked: $.model.picked + names.length,
+        }),
+      RemovedFile: ($, { id }) => $.evolve({ files: $.model.files.filter((file) => file.id !== id) }),
+      ChangedMenu: ($, { menu }) => $.evolve({ menu }),
+      PickedModel: ($, { effort, model }) => $.evolve({ model: model ?? $.model.model, effort: effort ?? $.model.effort, menu: null }),
+      Scrolled: ($, { scroll }) => $.evolve({ scroll }),
+      ToggledRow: ($, { id, open }) => $.evolve({ open: { ...$.model.open, [id]: open } }),
+      ChangedTip: ($, { tip }) => $.evolve({ tip }),
+      ClickedCopy: ($, { id, text }) => $.run(CopyText.make({ id, text })),
+      SettledCopy: ($, { copied, id }) => (copied ? $.evolve({ copied: id }).run(ShowCopied.make({ id })) : $.model),
+      // A later copy shows on.
+      ElapsedCopied: ($, { id }) => ($.model.copied === id ? $.evolve({ copied: null }) : $.model),
+      ClickedRetry: ($) => {
+        const chat = openChat($.model);
+        const messages = messagesOf(chat);
+        const at = messages.findLastIndex((message) => message.role === "user");
+        const message = messages[at];
+        if (chat === undefined || message === undefined) return $.model;
+        const { fields, run } = asking($.model, chat, messages.slice(0, at), message, chat.script);
+        return $.evolve(fields).run(run);
+      },
+      ClickedEdit: ($, { id }) => {
+        const message = messagesOf(openChat($.model)).find((message) => message.id === id);
+        return message === undefined ? $.model : $.evolve({ editing: { id, text: messageText(message) } });
+      },
+      UpdatedEdit: ($, { text }) => ($.model.editing === null ? $.model : $.evolve({ editing: { ...$.model.editing, text } })),
+      CanceledEdit: ($) => $.evolve({ editing: null }),
+      // Your changed message takes the old one's place, and the messages after it go.
+      SentEdit: ($) => {
+        const { editing } = $.model;
+        const chat = openChat($.model);
+        const messages = messagesOf(chat);
+        const at = messages.findIndex((message) => message.id === editing?.id);
+        const old = messages[at];
+        if (chat === undefined || editing === null || old === undefined || editing.text.trim() === "") return $.model;
+        const before = messages.slice(0, at);
+        const { message, script } = compose(editing.text, old.parts.filter(isFile), before, chat.script);
+        const { fields, run } = asking($.model, chat, before, message, script);
+        return $.evolve(fields).run(run);
+      },
+    },
+    view: (h, model) => {
+      const chat = openChat(model);
+      const messages = messagesOf(chat);
+      const last = messages.at(-1);
+      // The task goes on once a reply has come to its end, not when it stopped or failed.
+      const done = last?.role === "assistant" && dataParts(last, "stopped").length === 0 && dataParts(last, "error").length === 0;
+      const next = done ? scripts[chat?.script ?? -1]?.next(messages) : undefined;
+      const key = (id: string) => `${model.current}:${id}`;
+      return AiChat(h, {
+        t,
+        sidebar: { state: model.sidebar, onChange: (sidebar) => AiChatMessage.ChangedSidebar({ sidebar }) },
+        chats: model.chats.map((chat) => ({ id: chat.id, title: messageText(messagesOf(chat)[0] ?? { id: "", role: "user", parts: [] }), answering: chat.run !== null })),
+        current: model.current,
+        onOpenChat: (id) => AiChatMessage.ClickedChat({ id }),
+        title: messages[0] === undefined ? "New chat" : messageText(messages[0]),
+        messages,
+        answering: chat?.run != null,
+        streaming: (message) => chat?.run?.id === message.id,
+        rows: {
+          isOpen: (id, initial) => model.open[key(id)] ?? initial,
+          toggle: (id, open) => AiChatMessage.ToggledRow({ id: key(id), open }),
+        },
+        actions: {
+          tip: model.tip,
+          onTip: (tip) => AiChatMessage.ChangedTip({ tip }),
+          copied: model.copied,
+          onCopy: (message) => AiChatMessage.ClickedCopy({ id: message.id, text: messageText(message) }),
+          onRetry: AiChatMessage.ClickedRetry(),
+          editing: model.editing,
+          onEdit: (message) => AiChatMessage.ClickedEdit({ id: message.id }),
+          onEditText: (text) => AiChatMessage.UpdatedEdit({ text }),
+          onCancelEdit: AiChatMessage.CanceledEdit(),
+          onSendEdit: AiChatMessage.SentEdit(),
+        },
+        scroller: { state: model.scroll, onChange: (scroll) => AiChatMessage.Scrolled({ scroll }), autoScroll: true },
+        suggestions: chat === undefined ? scripts.map((script) => messageText(script.get(1)[0]!)) : next === undefined ? [] : [messageText(next)],
+        onSuggestion: (text) => AiChatMessage.Sent({ text }),
+        onNewChat: AiChatMessage.ClickedNewChat(),
+        draft: model.draft,
+        onDraft: (draft) => AiChatMessage.UpdatedDraft({ draft }),
+        onSend: AiChatMessage.Sent({ text: model.draft }),
+        onStop: AiChatMessage.ClickedStop(),
+        files: model.files,
+        onAttach: AiChatMessage.ClickedAttach(),
+        onRemove: (id) => AiChatMessage.RemovedFile({ id }),
+        models: ModelSelector(h, {
+          t,
+          providers, efforts, model: model.model, effort: model.effort, open: model.menu,
+          onOpenChange: (menu) => AiChatMessage.ChangedMenu({ menu }),
+          onChange: (picked) => AiChatMessage.PickedModel(picked),
+        }),
+      });
+    },
+  }) as unknown as Demo;
+};
+
+export const aiChat: Entry = {
+  title: "AI chat",
+  description: "Ask a coding agent to change your code, in chats you switch between. The agent is a script that plays in your browser.",
+  examples: [
+    // Your first visit: no chats yet.
+    { name: "New chat", demo: aiChatDemo("NewChat") },
+    { name: "Answering", demo: aiChatDemo("Answering", { script: 0, messages: failingBuild.get(1), answering: true }) },
+    { name: "Answered", demo: aiChatDemo("Answered", { script: 1, messages: unusedDependencies.get(2) }) },
+    // You stopped it during the second build.
+    { name: "Stopped", demo: aiChatDemo("Stopped", { script: 0, messages: cut(failingBuild, 1, runningCommand(4), stopped) }) },
+    // It failed while the tests ran.
+    { name: "Failed", demo: aiChatDemo("Failed", { script: 3, messages: cut(signupTests, 1, runningCommand(2), failed) }) },
+    { name: "Long chat", demo: aiChatDemo("LongChat", { script: 2, messages: darkMode.get() }) },
+  ],
+};

@@ -1,7 +1,8 @@
 import { expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
+import { TestClock } from "effect/testing";
 import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing";
-import { TestHost } from "effect/ui/testing";
+import { Locator, TestHost } from "effect/ui/testing";
 import { readdirSync } from "node:fs";
 import { resize } from "#components/ui/resizable";
 import { Chat, messageText } from "#components/ui/lib/chat";
@@ -98,6 +99,142 @@ it.effect("goes back from the code to the address", () =>
     yield* play.expect(HtmlLocator.role("alert")).toHaveText("That code isn't right. Check it and try again.");
     yield* play.click(button("Use another email"));
     yield* play.expect(button("Continue with email")).toExist();
+  }).pipe(Effect.scoped, Effect.provide(TestHost.layer())),
+);
+
+it.effect("sends only once there is more than spaces in the box", () =>
+  Effect.gen(function* () {
+    const play = yield* HtmlPlay.make(example("screens/ai-chat: New chat"), {});
+    const box = HtmlLocator.role("textbox", { name: "Message" });
+    yield* play.expect(button("Send")).toBeDisabled();
+    yield* play.type(box, "   ");
+    yield* play.expect(button("Send")).toBeDisabled();
+    yield* play.type(box, "Add a dark mode toggle.");
+    yield* play.expect(button("Send")).toBeEnabled();
+  }).pipe(Effect.scoped, Effect.provide(TestHost.layer())),
+);
+
+it.effect("shows your message at once, then the agent's reply as it comes", () =>
+  Effect.gen(function* () {
+    const play = yield* HtmlPlay.make(example("screens/ai-chat: New chat"), {});
+    const thread = HtmlLocator.role("log");
+    yield* play.click(button("Find unused dependencies"));
+    yield* play.expect(Locator.inside(thread, Locator.text("Find unused dependencies"))).toExist();
+    yield* play.expect(Locator.inside(thread, Locator.text("Working"))).toExist();
+    yield* play.expect(button("Stop")).toExist();
+    yield* TestClock.adjust("10 seconds");
+    yield* play.expect(Locator.inside(thread, Locator.text("Should I remove them?"))).toExist();
+    // The task's next message, offered once the reply is done.
+    yield* play.click(button("Yes, remove them"));
+    yield* TestClock.adjust("10 seconds");
+    yield* play.expect(Locator.inside(thread, Locator.text("Removed all three, and the build still passes."))).toExist();
+  }).pipe(Effect.scoped, Effect.provide(TestHost.layer())),
+);
+
+it.effect("opens a command the agent ran on its output", () =>
+  Effect.gen(function* () {
+    const play = yield* HtmlPlay.make(example("screens/ai-chat: Answered"), {});
+    const output = Locator.text("Unused dependencies (3)", { exact: false });
+    yield* play.expect(output).toBeAbsent();
+    yield* play.click(button("Ran npx knip --dependencies"));
+    yield* play.expect(output).toExist();
+  }).pipe(Effect.scoped, Effect.provide(TestHost.layer())),
+);
+
+it.effect("writes the last reply again", () =>
+  Effect.gen(function* () {
+    const play = yield* HtmlPlay.make(example("screens/ai-chat: Answered"), {});
+    const thread = HtmlLocator.role("log");
+    yield* play.click(button("Retry"));
+    yield* play.expect(Locator.inside(thread, Locator.text("Should I remove them?"))).toBeAbsent();
+    yield* TestClock.adjust("10 seconds");
+    yield* play.expect(Locator.inside(thread, Locator.text("Should I remove them?"))).toExist();
+  }).pipe(Effect.scoped, Effect.provide(TestHost.layer())),
+);
+
+it.effect("sends your changed message in place of the old one", () =>
+  Effect.gen(function* () {
+    const play = yield* HtmlPlay.make(example("screens/ai-chat: Answered"), {});
+    const thread = HtmlLocator.role("log");
+    yield* play.click(button("Edit"));
+    yield* play.type(HtmlLocator.role("textbox", { name: "Your message" }), "Fix the failing build");
+    yield* play.click(Locator.inside(thread, button("Send")));
+    yield* TestClock.adjust("10 seconds");
+    yield* play.expect(Locator.inside(thread, Locator.text("Find unused dependencies"))).toBeAbsent();
+    yield* play.expect(Locator.inside(thread, Locator.text("Should I remove them?"))).toBeAbsent();
+    yield* play.expect(Locator.inside(thread, Locator.text("Fix the failing build"))).toExist();
+    yield* play.expect(button("Add a test so it doesn't break again")).toExist();
+  }).pipe(Effect.scoped, Effect.provide(TestHost.layer())),
+);
+
+it.effect("stops the reply and keeps what the agent did", () =>
+  Effect.gen(function* () {
+    const play = yield* HtmlPlay.make(example("screens/ai-chat: Answering"), {});
+    yield* play.expect(button("Send")).toBeAbsent();
+    // The first build runs from about 1.1 to 2.5 seconds.
+    yield* TestClock.adjust("2 seconds");
+    yield* play.click(button("Stop"));
+    yield* play.expect(Locator.text("Stopped pnpm build")).toExist();
+    yield* play.expect(Locator.text("You stopped this reply.")).toExist();
+    yield* play.expect(button("Send")).toExist();
+    // The task didn't finish, so its next step isn't offered.
+    yield* play.expect(button("Add a test so it doesn't break again")).toBeAbsent();
+    yield* TestClock.adjust("10 seconds");
+    yield* play.expect(Locator.text("Ran rg -n publishedAt app lib")).toBeAbsent();
+  }).pipe(Effect.scoped, Effect.provide(TestHost.layer())),
+);
+
+it.effect("tries a failed reply again", () =>
+  Effect.gen(function* () {
+    const play = yield* HtmlPlay.make(example("screens/ai-chat: Failed"), {});
+    yield* play.expect(HtmlLocator.role("alert")).toExist();
+    yield* play.expect(button("Retry")).toBeAbsent();
+    yield* play.click(button("Try again"));
+    yield* play.expect(HtmlLocator.role("alert")).toBeAbsent();
+    yield* TestClock.adjust("10 seconds");
+    yield* play.expect(Locator.text("All four pass.")).toExist();
+  }).pipe(Effect.scoped, Effect.provide(TestHost.layer())),
+);
+
+it.effect("opens another chat from the sidebar", () =>
+  Effect.gen(function* () {
+    const play = yield* HtmlPlay.make(example("screens/ai-chat: Long chat"), {});
+    const thread = HtmlLocator.role("log");
+    yield* play.expect(button("Add a dark mode toggle to the settings page")).toHaveAttribute("aria-current", "true");
+    yield* play.click(button("Find unused dependencies"));
+    yield* play.expect(button("Find unused dependencies")).toHaveAttribute("aria-current", "true");
+    yield* play.expect(HtmlLocator.role("heading", { name: "Find unused dependencies" })).toExist();
+    yield* play.expect(Locator.inside(thread, Locator.text("Removed all three, and the build still passes."))).toExist();
+    yield* play.expect(Locator.inside(thread, Locator.text("Run the build before I ship it"))).toBeAbsent();
+  }).pipe(Effect.scoped, Effect.provide(TestHost.layer())),
+);
+
+it.effect("goes on with a reply while another chat is open", () =>
+  Effect.gen(function* () {
+    const play = yield* HtmlPlay.make(example("screens/ai-chat: Answering"), {});
+    const answering = HtmlLocator.role("status", { name: "Answering" });
+    yield* play.expect(answering).toExist();
+    yield* play.click(button("Write tests for the signup form"));
+    yield* play.expect(button("Send")).toExist();
+    yield* TestClock.adjust("10 seconds");
+    yield* play.expect(answering).toBeAbsent();
+    yield* play.click(button("Fix the failing build"));
+    yield* play.expect(Locator.text("The build failed on a renamed field.", { exact: false })).toExist();
+  }).pipe(Effect.scoped, Effect.provide(TestHost.layer())),
+);
+
+it.effect("starts a new chat on top of the others", () =>
+  Effect.gen(function* () {
+    const play = yield* HtmlPlay.make(example("screens/ai-chat: Long chat"), {});
+    yield* play.click(button("New chat"));
+    yield* play.expect(Locator.text("What should we build?")).toExist();
+    yield* play.type(HtmlLocator.role("textbox", { name: "Message" }), "Rename the button component");
+    yield* play.click(button("Send"));
+    yield* play.expect(button("Rename the button component")).toHaveAttribute("aria-current", "true");
+    // New chat, the four chats there were, and this one.
+    yield* play.expect(HtmlLocator.role("listitem")).toHaveCount(6);
+    yield* TestClock.adjust("10 seconds");
+    yield* play.expect(Locator.text("This demo only plays the suggested tasks.", { exact: false })).toExist();
   }).pipe(Effect.scoped, Effect.provide(TestHost.layer())),
 );
 

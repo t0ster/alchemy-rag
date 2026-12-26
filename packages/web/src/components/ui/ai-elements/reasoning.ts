@@ -1,3 +1,4 @@
+import type { Texts } from "@lad2/texts/texts";
 import type { Html } from "effect/ui/html";
 import { CircleCheck, LoaderCircle } from "lucide";
 import { collapsibleRow, row, type Rows } from "../lib/trace-rows.ts";
@@ -6,6 +7,7 @@ import { collapsibleRow, row, type Rows } from "../lib/trace-rows.ts";
 export const Reasoning = <M>(
   h: Html.H<M>,
   options: {
+    readonly t: Texts;
     readonly id: string;
     readonly text: string;
     readonly running: boolean;
@@ -16,10 +18,10 @@ export const Reasoning = <M>(
     readonly description?: string;
   },
 ) => {
-  const { running, text } = options;
+  const { running, t, text } = options;
   const line = row(h, {
     status: running ? "running" : undefined,
-    title: running ? "Thinking" : (options.title ?? "Thought"),
+    title: running ? t("ui.reasoning.thinking") : (options.title ?? t("ui.reasoning.thought")),
     ...(options.icon === false ? {} : { icon: running ? LoaderCircle : CircleCheck }),
     ...(options.description === undefined ? {} : { description: options.description }),
   });

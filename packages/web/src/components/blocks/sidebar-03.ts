@@ -21,7 +21,7 @@ export interface Sidebar03Options<M> {
 /** A sidebar with submenus. */
 export const Sidebar03 = <M>(h: Html.H<M>, { children, icon, items, nav, path, subtitle, title }: Sidebar03Options<M>) =>
   SidebarProvider(h, nav.sidebar).children(
-    Sidebar(h, nav.sidebar).children(
+    Sidebar(h, nav.sidebar, { t: nav.t }).children(
       SidebarHeader(h).children(
         SidebarMenu(h).children(
           SidebarMenuItem(h).children(

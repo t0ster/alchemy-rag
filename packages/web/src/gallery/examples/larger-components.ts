@@ -1,3 +1,4 @@
+import { textsIn } from "@lad2/texts/texts";
 import { Schema } from "effect";
 import { UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
@@ -43,6 +44,9 @@ import {
   TraceLine, TraceTitle,
 } from "#components/ui/trace";
 import { type Demo, demo, type Entry } from "../demo.ts";
+
+// The gallery is in English.
+const t = textsIn("en");
 
 const visitors = [
   { month: "January", desktop: 186, mobile: 80 },
@@ -461,7 +465,7 @@ export const largerComponents = {
                     ),
                   ),
                 ),
-                MessageScrollerButton(h, scroller),
+                MessageScrollerButton(h, scroller, { t }),
               ),
             ),
             h.form.class("border-t p-3").on("submit", send).children(
@@ -540,7 +544,7 @@ export const largerComponents = {
           const sidebar = { state, onChange: (state: typeof sidebarStart) => set({ state }) };
           // The transform keeps shadcn's fixed panel inside the frame.
           return SidebarProvider(h, sidebar, { class: "relative h-[420px] min-h-0 w-full transform-gpu overflow-hidden rounded-[inherit]" }).children(
-            Sidebar(h, sidebar, { collapsible: "icon", class: "h-full" }).children(
+            Sidebar(h, sidebar, { collapsible: "icon", class: "h-full", t }).children(
               SidebarHeader(h).children(
                 SidebarMenu(h).children(
                   SidebarMenuItem(h).children(
@@ -597,7 +601,7 @@ export const largerComponents = {
             ),
             SidebarInset(h).children(
               h.header.class("flex h-12 items-center gap-2 border-b px-4").children(
-                SidebarTrigger(h, sidebar, { class: "-ml-1" }),
+                SidebarTrigger(h, sidebar, { class: "-ml-1", t }),
                 h.span.class("text-sm font-medium").children(active),
               ),
               h.div.class("grid flex-1 auto-rows-min gap-4 p-4 md:grid-cols-2").children(

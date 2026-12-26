@@ -38,7 +38,7 @@ export interface Sidebar07Options<M> {
 export const Sidebar07 = <M>(h: Html.H<M>, options: Sidebar07Options<M>) => {
   const { nav } = options;
   return SidebarProvider(h, nav.sidebar).children(
-    Sidebar(h, nav.sidebar, { collapsible: "icon" }).children(
+    Sidebar(h, nav.sidebar, { collapsible: "icon", t: nav.t }).children(
       SidebarHeader(h).children(TeamSwitcher(h, options)),
       SidebarContent(h).children(
         NavMain(h, nav, options.items),

@@ -1,3 +1,4 @@
+import type { Texts } from "@lad2/texts/texts";
 import type { Html } from "effect/ui/html";
 import { ChevronDown } from "lucide";
 import { type Child, Icon, menuEvents } from "../lib/ui.ts";
@@ -16,6 +17,7 @@ export type ModelSelectorOpen = "model" | "effort" | null;
 export const ModelSelector = <M>(
   h: Html.H<M>,
   options: {
+    readonly t: Texts;
     readonly providers: ReadonlyArray<ModelProvider>;
     readonly efforts: ReadonlyArray<Choice>;
     readonly model: string;
@@ -68,8 +70,9 @@ export const ModelSelector = <M>(
         ),
     });
   };
+  const { t } = options;
   return [
-    menu("model", "Model", { trigger: "ml-auto min-w-0 shrink", content: "w-48" }, options.providers.map(({ models, name }) => ({ name, choices: models }))),
-    menu("effort", "Effort", { content: "w-36" }, [{ name: "Effort", choices: options.efforts }]),
+    menu("model", t("ui.model.model"), { trigger: "ml-auto min-w-0 shrink", content: "w-48" }, options.providers.map(({ models, name }) => ({ name, choices: models }))),
+    menu("effort", t("ui.model.effort"), { content: "w-36" }, [{ name: t("ui.model.effort"), choices: options.efforts }]),
   ];
 };

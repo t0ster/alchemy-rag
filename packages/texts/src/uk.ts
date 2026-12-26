@@ -64,6 +64,23 @@ export const uk = {
       Reused: "Цю зміну відхилено.",
     },
   },
+  aiChat: {
+    newChat: "Новий чат",
+    chats: "Чати",
+    noChats: "Тут з’являться ваші чати.",
+    answering: "Відповідає",
+    emptyTitle: "Що створимо?",
+    emptyDescription: "Агент читає ваш код, виконує команди та вносить зміни.",
+    placeholder: "Попросіть агента змінити ваш код…",
+    edit: "Редагувати",
+    retry: "Повторити",
+    yourMessage: "Ваше повідомлення",
+    cancel: "Скасувати",
+    working: "Працює",
+    stopped: "Ви зупинили цю відповідь.",
+    failed: "Щось пішло не так",
+    tryAgain: "Спробувати ще раз",
+  },
   app: {
     logOut: "Вийти",
     language: "Мова",
@@ -71,6 +88,44 @@ export const uk = {
     notFound: "Сторінку не знайдено",
     nothingHere: "За цією адресою нічого немає.",
     toCounter: "Перейти до лічильника",
+  },
+  ui: {
+    copy: "Копіювати",
+    copied: "Скопійовано",
+    prompt: {
+      message: "Повідомлення",
+      placeholder: "Попросіть агента змінити ваш код…",
+      attach: "Прикріпити файли",
+      remove: "Прибрати {{name}}",
+      send: "Надіслати",
+      stop: "Зупинити",
+    },
+    model: {
+      model: "Модель",
+      effort: "Зусилля",
+    },
+    // Without the agent's gender: "is thinking", then the noun.
+    reasoning: {
+      thinking: "Міркує",
+      thought: "Міркування",
+    },
+    command: {
+      running: "Виконується {{command}}",
+      ran: "Виконано {{command}}",
+      failed: "Не вдалося виконати {{command}}",
+      denied: "Відхилено {{command}}",
+      stopped: "Зупинено {{command}}",
+    },
+    scroller: {
+      messages: "Повідомлення",
+      toEnd: "Прокрутити до кінця",
+      toStart: "Прокрутити на початок",
+    },
+    sidebar: {
+      toggle: "Перемкнути бічну панель",
+      title: "Бічна панель",
+      description: "Показує бічну панель на телефоні.",
+    },
   },
   mail: {
     subject: "Ваш код для входу: {{otp}}",

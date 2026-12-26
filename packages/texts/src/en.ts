@@ -65,6 +65,26 @@ export const en = {
       Reused: "That change was refused.",
     },
   },
+  aiChat: {
+    newChat: "New chat",
+    chats: "Chats",
+    noChats: "Your chats show here.",
+    // What a screen reader says for the spinner beside a chat.
+    answering: "Answering",
+    emptyTitle: "What should we build?",
+    emptyDescription: "The agent reads your code, runs commands and makes changes.",
+    placeholder: "Ask the agent to change your code...",
+    edit: "Edit",
+    retry: "Retry",
+    // The box for changing a message you sent.
+    yourMessage: "Your message",
+    cancel: "Cancel",
+    // While the agent is between steps.
+    working: "Working",
+    stopped: "You stopped this reply.",
+    failed: "Something went wrong",
+    tryAgain: "Try again",
+  },
   app: {
     logOut: "Log out",
     // What a screen reader says for the language switch, before the language in use.
@@ -74,6 +94,49 @@ export const en = {
     notFound: "Page not found",
     nothingHere: "There is nothing at this address.",
     toCounter: "Go to the counter",
+  },
+  // The parts in components/ui, on any page that shows them.
+  ui: {
+    copy: "Copy",
+    copied: "Copied",
+    prompt: {
+      // What a screen reader says for the box.
+      message: "Message",
+      placeholder: "Ask the agent to change your code...",
+      attach: "Attach files",
+      remove: "Remove {{name}}",
+      send: "Send",
+      stop: "Stop",
+    },
+    model: {
+      model: "Model",
+      // How hard the model thinks.
+      effort: "Effort",
+    },
+    reasoning: {
+      thinking: "Thinking",
+      thought: "Thought",
+    },
+    // A command the agent runs, such as pnpm build.
+    command: {
+      running: "Running {{command}}",
+      ran: "Ran {{command}}",
+      failed: "Failed to run {{command}}",
+      denied: "Denied {{command}}",
+      stopped: "Stopped {{command}}",
+    },
+    // What a screen reader says for the list of messages and its buttons.
+    scroller: {
+      messages: "Messages",
+      toEnd: "Scroll to end",
+      toStart: "Scroll to start",
+    },
+    sidebar: {
+      toggle: "Toggle Sidebar",
+      // What a screen reader says for the sidebar on a phone, where it opens over the page.
+      title: "Sidebar",
+      description: "Displays the mobile sidebar.",
+    },
   },
   // The mail with the login code, which is plain text.
   mail: {

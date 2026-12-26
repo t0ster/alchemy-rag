@@ -1,3 +1,4 @@
+import type { Texts } from "@lad2/texts/texts";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Effect, Queue, Schema, Stream } from "effect";
 import { Mount, type View } from "effect/ui";
@@ -101,12 +102,14 @@ export const Sidebar = <M>(
   h: Html.H<M>,
   sidebar: SidebarControl<M>,
   options: Styled & {
+    /** The texts, in the page's language. */
+    readonly t: Texts;
     readonly side?: "left" | "right";
     readonly variant?: "sidebar" | "floating" | "inset";
     readonly collapsible?: "offcanvas" | "icon" | "none";
-  } = {},
+  },
 ) => {
-  const { collapsible = "offcanvas", side = "left", variant = "sidebar" } = options;
+  const { collapsible = "offcanvas", side = "left", t, variant = "sidebar" } = options;
   const { isMobile, open, openMobile } = sidebar.state;
   if (collapsible === "none") {
     return h.div.attr("data-slot", "sidebar").class(cn("flex h-full w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground", options.class)).forward((panel) => h.div.class("contents").children(panel));
@@ -125,8 +128,8 @@ export const Sidebar = <M>(
               .style({ "--sidebar-width": SIDEBAR_WIDTH_MOBILE })
               .children(
                 SheetHeader(h, { class: "sr-only" }).children(
-                  SheetTitle(h, sheet).children("Sidebar"),
-                  SheetDescription(h, sheet).children("Displays the mobile sidebar."),
+                  SheetTitle(h, sheet).children(t("ui.sidebar.title")),
+                  SheetDescription(h, sheet).children(t("ui.sidebar.description")),
                 ),
                 panel,
               )),
@@ -160,16 +163,18 @@ export const Sidebar = <M>(
     );
 };
 
-export const SidebarTrigger = <M>(h: Html.H<M>, sidebar: SidebarControl<M>, options: ButtonOptions<M> = {}) =>
-  Button(h, {
+export const SidebarTrigger = <M>(h: Html.H<M>, sidebar: SidebarControl<M>, options: ButtonOptions<M> & { readonly t: Texts }) => {
+  const { t, ...button } = options;
+  return Button(h, {
     slot: "sidebar-trigger",
     variant: "ghost",
     size: "icon-sm",
-    ...options,
+    ...button,
     onPress: sidebar.onChange(toggleSidebar(sidebar.state)),
   })
     .attr("data-sidebar", "trigger")
-    .children(Icon(h, PanelLeft, { class: "rtl:rotate-180" }), h.span.class("sr-only").children("Toggle Sidebar"));
+    .children(Icon(h, PanelLeft, { class: "rtl:rotate-180" }), h.span.class("sr-only").children(t("ui.sidebar.toggle")));
+};
 
 export const SidebarRail = <M>(h: Html.H<M>, sidebar: SidebarControl<M>, options: Styled = {}) =>
   h.button

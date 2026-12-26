@@ -1,3 +1,4 @@
+import type { Texts } from "@lad2/texts/texts";
 import type { Html } from "effect/ui/html";
 import { type IconNode, Terminal } from "lucide";
 import type { ToolPart } from "../lib/chat.ts";
@@ -9,6 +10,7 @@ export type CommandPart = ToolPart<{ readonly command: string }, { readonly stdo
 export const Tool = <M>(
   h: Html.H<M>,
   options: {
+    readonly t: Texts;
     readonly part: CommandPart;
     readonly streaming: boolean;
     readonly rows: Rows<M>;
@@ -17,19 +19,19 @@ export const Tool = <M>(
     readonly icon?: IconNode;
   },
 ) => {
-  const { icon = Terminal, part, rows, streaming } = options;
+  const { icon = Terminal, part, rows, streaming, t } = options;
   const { command } = part.input;
   if (part.state === "output-denied" || (part.state === "approval-responded" && !part.approved)) {
-    return row(h, { icon, title: `Denied ${command}` });
+    return row(h, { icon, title: t("ui.command.denied", { command }) });
   }
   if (part.state === "output-available" || part.state === "output-error") {
     const failed = part.state === "output-error";
     return collapsibleRow(h, rows, {
       id: options.id ?? part.id,
       initial: options.initial ?? false,
-      line: row(h, { icon, status: failed ? "error" : undefined, title: `${failed ? "Failed to run" : "Ran"} ${command}` }),
+      line: row(h, { icon, status: failed ? "error" : undefined, title: t(failed ? "ui.command.failed" : "ui.command.ran", { command }) }),
       content: commandOutput(h, (failed ? part.errorText : part.output?.stdout) ?? ""),
     });
   }
-  return row(h, { icon, status: streaming ? "running" : "error", title: `${streaming ? "Running" : "Failed to run"} ${command}` });
+  return row(h, { icon, status: streaming ? "running" : "error", title: t(streaming ? "ui.command.running" : "ui.command.failed", { command }) });
 };

@@ -1,3 +1,4 @@
+import { textsIn } from "@lad2/texts/texts";
 import { Effect, Schema } from "effect";
 import { Command, UiSchema } from "effect/ui";
 import { Html, HtmlFiles } from "effect/ui/html";
@@ -41,6 +42,9 @@ import { Chat, type ChatApi, chatDemo, type ChatMessage, dataParts, messageText,
 import { collapsibleRow, row, type Rows } from "#components/ui/lib/trace-rows";
 import { type Child, Icon, menuEvents, popupEvents, type Slot } from "#components/ui/lib/ui";
 import { type Demo, demo, type Entry } from "../demo.ts";
+
+// The gallery is in English.
+const t = textsIn("en");
 
 /** The column every pattern's transcript is in, and the button that plays it. */
 const transcript = <M, Extra>(
@@ -142,7 +146,7 @@ const approval = (name: string) =>
           if (part.type === "text") return h.p.children(part.text);
           if (part.type === "reasoning") {
             return Trace(h).children(
-              Reasoning(h, { id: `${message.id}/${index}`, text: part.text, running: streaming && part.state === "streaming", rows: api.rows }),
+              Reasoning(h, { t, id: `${message.id}/${index}`, text: part.text, running: streaming && part.state === "streaming", rows: api.rows }),
             );
           }
           if (part.type !== "tool") return null;
@@ -657,6 +661,7 @@ const PromptInputDemo = Html.component({
     const set = (patch: Partial<typeof model>) => PromptMessage.Patched({ patch });
     return h.div.class("mx-auto w-full max-w-lg py-6").children(
       PromptInput(h, {
+        t,
         value: model.text,
         canSend: model.text.trim() !== "",
         files: model.files,
@@ -665,6 +670,7 @@ const PromptInputDemo = Html.component({
         onAttach: PromptMessage.ClickedAttach(),
         onRemove: (id) => set({ files: model.files.filter((file) => file.id !== id) }),
         children: ModelSelector(h, {
+          t,
           providers, efforts, model: model.model, effort: model.effort, open: model.open,
           onOpenChange: (open) => set({ open }),
           onChange: (picked) => set({ ...picked, open: null }),
@@ -764,6 +770,7 @@ export const aiElements: ReadonlyArray<readonly [name: string, entry: Entry]> = 
               ),
               h.div.class("min-h-0 flex-1").children(
                 ChatThread(h, {
+                  t,
                   messages, busy, streaming: api.streaming, rows: api.rows,
                   scroller: { state: extra.scroll, onChange: (scroll) => api.patch({ scroll }) },
                 }),
@@ -772,6 +779,7 @@ export const aiElements: ReadonlyArray<readonly [name: string, entry: Entry]> = 
                 h.form.class("w-full").on("submit", submit).children(
                   InputGroup(h, { class: promptGroupClass }).children(
                     promptTextarea(h, {
+                      t,
                       value: text, placeholder: "Ask the agent...", class: "min-h-14",
                       onUpdate: (draft) => api.patch({ draft }), onSubmit: submit,
                     }),
@@ -936,11 +944,13 @@ export const aiElements: ReadonlyArray<readonly [name: string, entry: Entry]> = 
           (h, model, set) =>
             h.div.class("mx-auto w-full max-w-lg py-6").children(
               PromptInput(h, {
+                t,
                 value: model.text,
                 canSend: model.text.trim() !== "",
                 onUpdate: (text) => set({ text }),
                 onSubmit: set(model.text.trim() === "" ? {} : { text: "" }),
                 children: ModelSelector(h, {
+                  t,
                   providers, efforts, model: model.model, effort: model.effort, open: model.open,
                   onOpenChange: (open) => set({ open }),
                   onChange: (picked) => set({ ...picked, open: null }),
@@ -1048,6 +1058,7 @@ export const aiElements: ReadonlyArray<readonly [name: string, entry: Entry]> = 
                 return [
                   Trace(h).children(
                     Reasoning(h, {
+                      t,
                       id: `${message.id}/${index}`, text: part.text, running, rows: api.rows,
                       initial: running || api.settled, icon: false, title: "Thought for 5s",
                     }),
@@ -1063,6 +1074,7 @@ export const aiElements: ReadonlyArray<readonly [name: string, entry: Entry]> = 
         demo: rowsDemo("ReasoningDuration", (h, rows) =>
           Trace(h).children(
             Reasoning(h, {
+              t,
               id: "reasoning",
               rows,
               running: false,
@@ -1107,7 +1119,7 @@ export const aiElements: ReadonlyArray<readonly [name: string, entry: Entry]> = 
                   calls.map((part) =>
                     part.state === "output-error"
                       ? StackTrace(h, { id: `${message.id}/${part.id}`, stack: part.errorText ?? "", rows: api.rows })
-                      : Tool(h, { part, streaming, rows: api.rows }),
+                      : Tool(h, { t, part, streaming, rows: api.rows }),
                   ),
                 ),
                 reply(h, message),
@@ -1185,6 +1197,7 @@ export const aiElements: ReadonlyArray<readonly [name: string, entry: Entry]> = 
             h.div.class("flex flex-col gap-2").children(
               Suggestions(h, { suggestions: Object.keys(suggestions), onSelect: (turn) => set({ turn, text: "" }) }),
               PromptInput(h, {
+                t,
                 value: text,
                 canSend: text.trim() !== "",
                 sendClass: "ml-auto",
@@ -1308,6 +1321,7 @@ export const aiElements: ReadonlyArray<readonly [name: string, entry: Entry]> = 
                 calls.length > 0 && Trace(h).children(
                   calls.map((part) =>
                     Tool(h, {
+                      t,
                       id: `${message.id}/${part.id}`, part, streaming, rows: api.rows,
                       initial: api.settled && part.state === "output-error",
                     }),
@@ -1327,7 +1341,7 @@ export const aiElements: ReadonlyArray<readonly [name: string, entry: Entry]> = 
               command("pnpm dev", { state: "output-error", errorText: "Command timed out after 120 seconds." }),
               command("rm -rf dist", { state: "output-denied" }),
               command("pnpm test"),
-            ].map((part) => Tool(h, { part, streaming: true, rows })),
+            ].map((part) => Tool(h, { t, part, streaming: true, rows })),
           ),
         ),
       },

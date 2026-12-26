@@ -1,3 +1,4 @@
+import type { Texts } from "@lad2/texts/texts";
 import { Effect, Queue, Schema, Stream } from "effect";
 import { Mount } from "effect/ui";
 import type { Html } from "effect/ui/html";
@@ -182,9 +183,9 @@ export const MessageScrollerItem = <M>(h: Html.H<M>, options: Styled & { readonl
 export const MessageScrollerButton = <M>(
   h: Html.H<M>,
   scroller: MessageScrollerControl<M>,
-  options: ButtonOptions<M> & { readonly direction?: "start" | "end" } = {},
+  options: ButtonOptions<M> & { readonly t: Texts; readonly direction?: "start" | "end" },
 ) => {
-  const { direction = "end", ...button } = options;
+  const { direction = "end", t, ...button } = options;
   const active = scroller.state[direction];
   return Button(h, {
     slot: "message-scroller-button",
@@ -194,5 +195,5 @@ export const MessageScrollerButton = <M>(
     class: cn("absolute inset-s-1/2 -translate-x-1/2 border-border bg-background text-foreground transition-[translate,scale,opacity] duration-200 hover:bg-muted hover:text-foreground data-[active=false]:pointer-events-none data-[active=false]:scale-95 data-[active=false]:opacity-0 data-[active=false]:duration-400 data-[active=false]:ease-[cubic-bezier(0.7,0,0.84,0)] data-[active=true]:translate-y-0 data-[active=true]:scale-100 data-[active=true]:opacity-100 data-[active=true]:ease-[cubic-bezier(0.23,1,0.32,1)] data-[direction=end]:bottom-4 data-[direction=end]:data-[active=false]:translate-y-full data-[direction=start]:top-4 data-[direction=start]:data-[active=false]:-translate-y-full rtl:translate-x-1/2 data-[direction=start]:[&_svg]:rotate-180", options.class),
   })
     .attrs({ "data-direction": direction, "data-active": String(active), tabindex: active ? undefined : "-1" })
-    .children(Icon(h, ArrowDown), h.span.class("sr-only").children(direction === "end" ? "Scroll to end" : "Scroll to start"));
+    .children(Icon(h, ArrowDown), h.span.class("sr-only").children(t(direction === "end" ? "ui.scroller.toEnd" : "ui.scroller.toStart")));
 };

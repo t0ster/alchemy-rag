@@ -1,8 +1,10 @@
+import { textsIn } from "@lad2/texts/texts";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Effect, Schema } from "effect";
 import { Command, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Check, Copy } from "lucide";
+import { Language } from "#language/components/Language";
 import { cn, Icon, type Styled, styled } from "./lib/ui.ts";
 import { Button } from "./button.ts";
 
@@ -84,6 +86,8 @@ export const CodeBlockCopyButton = Html.component({
   props: Schema.Struct({ value: Schema.String, disabled: Schema.optional(Schema.Boolean) }),
   model: Schema.Struct({ copied: Schema.Boolean }),
   message: CopyMessage,
+  // The page's language, and English where nothing provides one, as in a test.
+  reads: { language: { provider: Language, optional: true } },
 }).make({
   init: () => ({ copied: false }),
   update: {
@@ -91,8 +95,9 @@ export const CodeBlockCopyButton = Html.component({
     SettledCopy: ($, { copied }) => (copied ? $.evolve({ copied }).run(ShowCopied.make()) : $.model),
     ElapsedCopied: ($) => $.evolve({ copied: false }),
   },
-  view: (h, { copied }) =>
-    h.span.class("contents").children(
+  view: (h, { copied }) => {
+    const t = textsIn(h.reads.language ?? "en");
+    return h.span.class("contents").children(
       Button(h, {
         slot: "code-block-copy-button",
         variant: "ghost",
@@ -100,10 +105,11 @@ export const CodeBlockCopyButton = Html.component({
         disabled: h.props.disabled ?? false,
         onPress: CopyMessage.ClickedCopy(),
       })
-        .attrs({ "data-copied": copied ? "" : undefined, "aria-label": copied ? "Copied" : "Copy" })
+        .attrs({ "data-copied": copied ? "" : undefined, "aria-label": t(copied ? "ui.copied" : "ui.copy") })
         .children(Icon(h, copied ? Check : Copy)),
-      h.span.attr("aria-live", "polite").class("sr-only").children(copied ? "Copied" : ""),
-    ),
+      h.span.attr("aria-live", "polite").class("sr-only").children(copied ? t("ui.copied") : ""),
+    );
+  },
 });
 
 const Token = Schema.Struct({ text: Schema.String, style: Schema.Record(Schema.String, Schema.String) });
