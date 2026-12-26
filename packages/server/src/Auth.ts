@@ -1,4 +1,6 @@
 import { BetterAuth } from "@alchemy.run/better-auth";
+import { pickLanguage } from "@lad2/texts/Language";
+import { textsIn } from "@lad2/texts/texts";
 import { RuntimeContext } from "alchemy";
 import type { HttpEffect } from "alchemy/Http";
 import { emailOTP } from "better-auth/plugins/email-otp";
@@ -54,14 +56,15 @@ export class Auth extends Context.Service<
               storeOTP: "hashed",
               // better-auth works with promises and our Mail with Effect, so the mail is run as a promise.
               // Mail only works inside a running Worker. This is one, and `phantom` tells the types so.
-              sendVerificationOTP: ({ email, otp }) =>
-                mail
-                  .send({
-                    to: email,
-                    subject: `Your login code: ${otp}`,
-                    text: `${otp} is your login code. It works for 5 minutes.\n\nDidn't ask for it? Ignore this mail.`,
-                  })
-                  .pipe(Effect.provide(RuntimeContext.phantom), Effect.runPromise),
+              sendVerificationOTP: ({ email, otp }, request) => {
+                // In the language the visitor chose on the site, else in the first one their browser asks for.
+                const cookie = request?.getHeader("cookie");
+                const wanted = request?.getHeader("accept-language")?.split(",") ?? [];
+                const t = textsIn(pickLanguage(cookie, wanted));
+                return mail
+                  .send({ to: email, subject: t("mail.subject", { otp }), text: t("mail.text", { otp }) })
+                  .pipe(Effect.provide(RuntimeContext.phantom), Effect.runPromise);
+              },
             }),
             // By itself better-auth answers "sent" even when the mail failed. This waits for the mail,
             // so a failed one fails the request.

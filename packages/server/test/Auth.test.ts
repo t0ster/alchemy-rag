@@ -50,8 +50,10 @@ const site = (mail: Layer.Layer<Mail>) =>
   );
 
 // Keeps the last mail to each address, instead of sending it.
-const inbox = new Map<string, string>();
-const World = site(Layer.succeed(Mail, { send: ({ to, text }) => Effect.sync(() => void inbox.set(to, text)) }));
+const inbox = new Map<string, { readonly subject: string; readonly text: string }>();
+const World = site(
+  Layer.succeed(Mail, { send: ({ subject, text, to }) => Effect.sync(() => void inbox.set(to, { subject, text })) }),
+);
 
 /** `visitor` is the address Cloudflare saw the request come from. */
 const post = (path: string, body: object, visitor = "192.0.2.1") =>
@@ -69,7 +71,7 @@ const logIn = (email: string, otp: string, visitor?: string) => post("/sign-in/e
 /** Asks for a code, and reads it from the mail. */
 const mailedCode = Effect.fn(function* (email: string) {
   expect((yield* askForCode(email)).status).toBe(200);
-  const code = /\b\d{6}\b/.exec(inbox.get(email) ?? "")?.[0];
+  const code = /\b\d{6}\b/.exec(inbox.get(email)?.text ?? "")?.[0];
   return code ?? (yield* Effect.die(`no code in the mail to ${email}`));
 });
 
@@ -197,6 +199,24 @@ it.live("one visitor gets 3 codes a minute, and doesn't use up anyone else's", (
     }
     expect((yield* askForCode("ann@example.com")).status).toBe(429);
     expect((yield* askForCode("bob@example.com", "192.0.2.2")).status).toBe(200);
+  }).pipe(Effect.provide(World)),
+);
+
+it.live("the mail is in the language chosen on the site, else in the browser's, else in English", () =>
+  Effect.gen(function* () {
+    const mailWith = Effect.fn(function* (email: string, headers: Record<string, string>) {
+      const request = HttpClientRequest.post("/api/auth/email-otp/send-verification-otp", { headers });
+      const response = yield* HttpClient.execute(request.pipe(HttpClientRequest.bodyJsonUnsafe({ email, type: "sign-in" })));
+      expect(response.status).toBe(200);
+      return inbox.get(email);
+    });
+    const chosen = yield* mailWith("ann@example.com", { cookie: "theme=dark; language=uk", "accept-language": "en-US,en" });
+    const code = /^Ваш код для входу: (\d{6})$/.exec(chosen?.subject ?? "")?.[1];
+    expect(chosen?.text).toBe(`${code} — ваш код для входу. Він діє 5 хвилин.\n\nНе запитували код? Просто проігноруйте цей лист.`);
+    const browser = yield* mailWith("bob@example.com", { "accept-language": "uk-UA,uk;q=0.9,en;q=0.8" });
+    expect(browser?.subject).toMatch(/^Ваш код для входу: \d{6}$/);
+    const neither = yield* mailWith("cat@example.com", { "accept-language": "de-DE,de;q=0.9" });
+    expect(neither?.subject).toMatch(/^Your login code: \d{6}$/);
   }).pipe(Effect.provide(World)),
 );
 

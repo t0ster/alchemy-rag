@@ -75,4 +75,9 @@ export const en = {
     nothingHere: "There is nothing at this address.",
     toCounter: "Go to the counter",
   },
+  // The mail with the login code, which is plain text.
+  mail: {
+    subject: "Your login code: {{otp}}",
+    text: "{{otp}} is your login code. It works for 5 minutes.\n\nDidn't ask for it? Ignore this mail.",
+  },
 } as const;
