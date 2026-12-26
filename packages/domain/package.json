@@ -5,6 +5,6 @@
   "sideEffects": false,
   "exports": { "./*": "./src/*.ts" },
   "scripts": { "test": "vitest run" },
-  "dependencies": { "@alchemy.run/domain": "2.0.0-beta.88", "alchemy": "2.0.0-beta.88", "effect": "4.2.2" },
+  "dependencies": { "@alchemy.run/domain": "https://pkg.alchemy.run/@alchemy.run/domain/-/49f12f3c920aef08ea1db13251cd1a2eef5373e1472d81890e9c85e46a2da789.tgz", "alchemy": "https://pkg.alchemy.run/alchemy/-/ffbabbea9091e28435451c6e4bb3e1c3da882b65226cd8dd67ddd6206544f2e5.tgz", "effect": "4.2.2" },
   "devDependencies": { "@effect/platform-node": "4.2.2", "@effect/vitest": "4.2.2", "vitest": "^4" }
 }

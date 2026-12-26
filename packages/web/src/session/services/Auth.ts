@@ -1,7 +1,7 @@
 import { emailOTPClient } from "better-auth/client/plugins";
 import { Context, Effect, Layer, Schema } from "effect";
 import { KeyValueStore } from "effect/persistence";
-import * as BetterAuthClient from "#vendor/BetterAuthClient";
+import * as BetterAuthClient from "@alchemy.run/better-auth/Client";
 
 /** better-auth's browser client, on the app's own origin, with every call as an Effect. */
 export const authClient = BetterAuthClient.make({ plugins: [emailOTPClient()] });
