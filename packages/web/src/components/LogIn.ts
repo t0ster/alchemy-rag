@@ -1,3 +1,4 @@
+import { t } from "@lad2/texts/texts";
 import { Effect, Redacted } from "effect";
 import { Component, Mount, type View } from "effect/ui";
 import type { Html } from "effect/ui/html";
@@ -60,6 +61,9 @@ const Page = <M>(
     ),
   );
 };
+
+/** A spinner that a screen reader announces in the app's words. */
+const LoadingSpinner = <M>(h: Html.H<M>) => Spinner(h, { label: t("app.loading") });
 
 const errorsOf = (error: string | undefined) => (error === undefined ? [] : [error]);
 
@@ -128,21 +132,21 @@ export const AuthStart = <M>(h: Html.H<M>, options: AuthStartOptions<M>) => {
   const { busy, company } = options;
   return Page(h, options, {
     key: "start",
-    title: "Log in or sign up",
-    description: `Welcome to ${company}`,
+    title: t("logIn.heading"),
+    description: t("logIn.welcome", { company }),
     children: h.form.attr("novalidate", "").on("submit", options.onSubmit).children(
       FieldGroup(h).children(
         Field(h).children(
           Button(h, { variant: "outline", size: "lg", type: "button", disabled: busy !== undefined, onPress: options.onGoogle }).children(
-            busy === "google" ? Spinner(h) : GoogleLogo(h),
-            "Continue with Google",
+            busy === "google" ? LoadingSpinner(h) : GoogleLogo(h),
+            t("logIn.google"),
           ),
           FieldError(h, { errors: errorsOf(options.googleError), class: "text-center text-balance" }),
         ),
-        FieldSeparator(h, { text: "or" }),
+        FieldSeparator(h, { text: t("logIn.or") }),
         TextField(h, {
           name: "email",
-          label: "Email",
+          label: t("logIn.email"),
           type: "email",
           autocomplete: "email",
           placeholder: "name@example.com",
@@ -152,14 +156,14 @@ export const AuthStart = <M>(h: Html.H<M>, options: AuthStartOptions<M>) => {
           disabled: busy !== undefined,
         }),
         Button(h, { type: "submit", size: "lg", disabled: busy !== undefined }).children(
-          busy === "email" && Spinner(h),
-          "Continue with email",
+          busy === "email" && LoadingSpinner(h),
+          t("logIn.submit"),
         ),
         FieldDescription(h, { class: "text-center text-xs text-balance" }).children(
-          "By continuing, you agree to our ",
-          h.a.attr("href", "#").children("Terms of Service"),
-          " and ",
-          h.a.attr("href", "#").children("Privacy Policy"),
+          t("logIn.agree"),
+          h.a.attr("href", "#").children(t("logIn.terms")),
+          t("logIn.and"),
+          h.a.attr("href", "#").children(t("logIn.privacy")),
           ".",
         ),
       ),
@@ -189,8 +193,8 @@ export const AuthCode = <M>(h: Html.H<M>, options: AuthCodeOptions<M>) => {
   const { busy, error, needsNewCode } = options;
   return Page(h, options, {
     key: "code",
-    title: "Check your email",
-    description: [`We sent a ${codeLength}-digit code to `, h.span.class("font-medium text-foreground").children(options.email)],
+    title: t("logInCode.title"),
+    description: [t("logInCode.sentTo", { length: codeLength }), h.span.class("font-medium text-foreground").children(options.email)],
     children: h.div.class("flex flex-col gap-6").children(
       Field(h, { invalid: error !== undefined, class: "gap-3" }).children(
         InputOTP(h, {
@@ -208,10 +212,12 @@ export const AuthCode = <M>(h: Html.H<M>, options: AuthCodeOptions<M>) => {
             Rejected: () => undefined,
           },
           view: (otp) =>
-            InputOTPRoot(h, otp, { label: "Code from the email" }).children(
+            InputOTPRoot(h, otp, { label: t("logInCode.code") }).children(
               InputOTPGroup(h, { class: "w-full" }).children(
                 Array.from({ length: codeLength }, (_, index) =>
                   InputOTPSlot(h, otp, { index, class: "h-12 w-auto min-w-0 flex-1 text-lg" }).attrs({
+                    // Effect UI would say the box's place in English ("2 of 6"), so each box is named here.
+                    "aria-label": t("logInCode.digit", { number: index + 1, length: codeLength }),
                     "aria-invalid": error === undefined ? undefined : "true",
                     "aria-describedby": error === undefined ? undefined : "code-error",
                   }),
@@ -222,11 +228,11 @@ export const AuthCode = <M>(h: Html.H<M>, options: AuthCodeOptions<M>) => {
         // The line keeps its height, so nothing below moves as it changes.
         h.div.class("flex min-h-5 items-center justify-center gap-2 text-center text-sm text-muted-foreground").attr("aria-live", "polite").children(
           busy === "checking"
-            ? [Spinner(h), "Checking the code"]
+            ? [LoadingSpinner(h), t("logInCode.checking")]
             : error !== undefined
               ? FieldError(h, { errors: errorsOf(error), id: "code-error" })
               : options.resent
-                ? "We sent you a new code."
+                ? t("logInCode.resent")
                 : undefined,
         ),
       ),
@@ -237,9 +243,9 @@ export const AuthCode = <M>(h: Html.H<M>, options: AuthCodeOptions<M>) => {
           class: needsNewCode ? "mb-1 w-full" : "text-muted-foreground",
           disabled: busy !== undefined,
           onPress: options.onResend,
-        }).children(busy === "sending" && Spinner(h), needsNewCode ? "Send a new code" : "Didn't get it? Send a new code"),
+        }).children(busy === "sending" && LoadingSpinner(h), needsNewCode ? t("logInCode.resend") : t("logInCode.notReceived")),
         Button(h, { variant: "link", size: "lg", class: "text-muted-foreground", disabled: busy !== undefined, onPress: options.onBack }).children(
-          "Use another email",
+          t("logInCode.back"),
         ),
       ),
     ),
@@ -259,13 +265,13 @@ export interface AuthNameOptions<M> extends AuthPage {
 export const AuthName = <M>(h: Html.H<M>, options: AuthNameOptions<M>) =>
   Page(h, options, {
     key: "name",
-    title: "What's your name?",
-    description: ["You're creating an account for ", h.span.class("font-medium text-foreground").children(options.email)],
+    title: t("logInName.title"),
+    description: [t("logInName.account"), h.span.class("font-medium text-foreground").children(options.email)],
     children: h.form.attr("novalidate", "").on("submit", options.onSubmit).children(
       FieldGroup(h).children(
         TextField(h, {
           name: "name",
-          label: "Full name",
+          label: t("logInName.name"),
           type: "text",
           autocomplete: "name",
           value: options.name,
@@ -273,7 +279,7 @@ export const AuthName = <M>(h: Html.H<M>, options: AuthNameOptions<M>) =>
           error: options.error,
           disabled: options.busy === true,
         }),
-        Button(h, { type: "submit", size: "lg", disabled: options.busy === true }).children(options.busy && Spinner(h), "Create account"),
+        Button(h, { type: "submit", size: "lg", disabled: options.busy === true }).children(options.busy && LoadingSpinner(h), t("logInName.submit")),
       ),
     ),
   });

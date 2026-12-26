@@ -1,10 +1,11 @@
+import { t } from "@lad2/texts/texts";
 import { Effect, Schema } from "effect";
 import { Command, Component, Head, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { GalleryVerticalEnd } from "lucide";
 import { AuthName } from "#components/LogIn";
 import { CurrentUser } from "#session/queries/CurrentUser";
-import { authClient, AuthProblem, problemText, Reason } from "#session/services/Auth";
+import { authClient, AuthProblem, Reason } from "#session/services/Auth";
 
 const LogInNameMessage = UiSchema.TaggedEnum({
   ChangedName: { name: Schema.String },
@@ -54,7 +55,7 @@ export const LogInNamePage = Html.component({
     },
     FailedSaveName: ($, { problem }) => $.evolve({ problem }),
   },
-  head: () => [Head.title("What's your name?")],
+  head: () => [Head.title(t("logInName.title"))],
   view: (h, { name, problem }) =>
     AuthName(h, {
       logo: GalleryVerticalEnd,
@@ -62,7 +63,7 @@ export const LogInNamePage = Html.component({
       focus: true,
       email: h.props.email,
       name,
-      error: problem === null ? undefined : problemText(problem),
+      error: problem === null ? undefined : t(`problems.${problem}`),
       busy: h.isRunning(SaveName),
       onName: (name) => LogInNameMessage.ChangedName({ name }),
       onSubmit: LogInNameMessage.SubmittedName(),

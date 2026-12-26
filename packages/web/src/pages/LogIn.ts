@@ -1,10 +1,11 @@
+import { t } from "@lad2/texts/texts";
 import { Effect, Layer, Schema } from "effect";
 import { Command, Component, Head, Router, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { GalleryVerticalEnd } from "lucide";
 import { AuthStart } from "#components/LogIn";
 import { AppNavigation } from "#routes";
-import { Auth, authClient, AuthProblem, problemText, Reason } from "#session/services/Auth";
+import { Auth, authClient, AuthProblem, Reason } from "#session/services/Auth";
 
 const LogInMessage = UiSchema.TaggedEnum({
   ChangedEmail: { email: Schema.String },
@@ -103,15 +104,15 @@ export const LogInPage = Html.component({
     SucceededStartGoogle: ($, { url }) => $.run(Router.Load.make({ href: url }).pipe(Command.asNoop)),
     FailedStartGoogle: ($, { problem }) => $.evolve({ googleProblem: problem }),
   },
-  head: () => [Head.title("Log in")],
+  head: () => [Head.title(t("logIn.title"))],
   view: (h, { email, emailProblem, googleProblem }) =>
     AuthStart(h, {
       logo: GalleryVerticalEnd,
       company: "lad2",
       focus: true,
       email,
-      emailError: emailProblem === null ? undefined : problemText(emailProblem),
-      googleError: googleProblem === null ? undefined : problemText(googleProblem),
+      emailError: emailProblem === null ? undefined : t(`problems.${emailProblem}`),
+      googleError: googleProblem === null ? undefined : t(`problems.${googleProblem}`),
       busy: h.isRunning(SendCode) ? "email" : h.isRunning(StartGoogle) ? "google" : undefined,
       onEmail: (email) => LogInMessage.ChangedEmail({ email }),
       onSubmit: LogInMessage.SubmittedEmail(),

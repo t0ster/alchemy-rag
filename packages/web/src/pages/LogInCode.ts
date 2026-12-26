@@ -1,3 +1,4 @@
+import { t } from "@lad2/texts/texts";
 import { Effect, Layer, Redacted, Schema } from "effect";
 import { Command, Component, Head, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
@@ -5,7 +6,7 @@ import { GalleryVerticalEnd } from "lucide";
 import { AuthCode } from "#components/LogIn";
 import { AppNavigation } from "#routes";
 import { CurrentUser } from "#session/queries/CurrentUser";
-import { Auth, authClient, AuthProblem, problemText, Reason } from "#session/services/Auth";
+import { Auth, authClient, AuthProblem, Reason } from "#session/services/Auth";
 
 const Code = Schema.Redacted(Schema.String);
 const noCode = Redacted.make("");
@@ -127,7 +128,7 @@ export const LogInCodePage = Html.component({
     FailedSendCode: ($, { problem }) => $.evolve({ problem }),
     ClickedAnotherEmail: ($) => $.run(AppNavigation.LogIn.push({ search: { next: $.props.next } }).pipe(Command.asNoop)),
   },
-  head: () => [Head.title("Check your email")],
+  head: () => [Head.title(t("logInCode.title"))],
   view: (h, { code, email, needsNewCode, problem, resent }) =>
     email === ""
       ? h.main.key("looking")
@@ -137,7 +138,7 @@ export const LogInCodePage = Html.component({
           focus: true,
           email,
           code,
-          error: problem === null ? undefined : problemText(problem),
+          error: problem === null ? undefined : t(`problems.${problem}`),
           needsNewCode,
           resent,
           busy: h.isRunning(LogInWithCode) ? "checking" : h.isRunning(SendCode) ? "sending" : undefined,

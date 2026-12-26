@@ -6,7 +6,7 @@ import * as BetterAuthClient from "@alchemy.run/better-auth/Client";
 /** better-auth's browser client, on the app's own origin, with every call as an Effect. */
 export const authClient = BetterAuthClient.make({ plugins: [emailOTPClient()] });
 
-/** Why it didn't work. */
+/** Why it didn't work. Each reason has its words in @lad2/texts, under `problems`. */
 export const Reason = Schema.Literals([
   "InvalidEmail",
   "MissingName",
@@ -22,24 +22,6 @@ export const Reason = Schema.Literals([
   "ServerUnreachable",
 ]);
 export type Reason = typeof Reason.Type;
-
-const texts: Record<Reason, string> = {
-  InvalidEmail: "Enter a full email address, such as name@example.com.",
-  MissingName: "Enter your name.",
-  GoogleFailed: "Google didn't log you in. Try again, or use your email.",
-  TooManyTries: "Too many tries. Wait a minute, then try again.",
-  CodeNotSent: "We couldn't send the code. Try again.",
-  WrongCode: "That code isn't right. Check it and try again.",
-  CodeExpired: "This code has expired.",
-  TooManyWrongCodes: "Too many wrong codes. This one no longer works.",
-  CodeNotChecked: "We couldn't check the code. Try again.",
-  NameNotSaved: "We couldn't save your name. Try again.",
-  NotLoggedOut: "We couldn't log you out. Try again.",
-  ServerUnreachable: "We couldn't reach the server. Reload to try again.",
-};
-
-/** The words for a reason. A page asks for them as it draws, so that they can follow the language. */
-export const problemText = (reason: Reason) => texts[reason];
 
 export class AuthProblem extends Schema.TaggedError<AuthProblem>()("AuthProblem", {
   reason: Reason,

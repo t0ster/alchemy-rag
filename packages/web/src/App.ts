@@ -1,4 +1,5 @@
 import { CounterId } from "@lad2/domain/Counter/Counter.id";
+import { t } from "@lad2/texts/texts";
 import { Effect, Layer, Option, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
 import { Command, Component, Head, type Query, Router, UiSchema } from "effect/ui";
@@ -10,7 +11,7 @@ import { LogInPage } from "#pages/LogIn";
 import { LogInCodePage } from "#pages/LogInCode";
 import { LogInNamePage } from "#pages/LogInName";
 import { CurrentUser, type User } from "#session/queries/CurrentUser";
-import { authClient, AuthProblem, problemText, Reason } from "#session/services/Auth";
+import { authClient, AuthProblem, Reason } from "#session/services/Auth";
 import { redirect } from "./redirect.ts";
 import { AppRoute } from "./routes.ts";
 
@@ -80,7 +81,7 @@ export const App = Html.component({
     // Nothing yet, or on the way to another page: a page that needs a login never shows without one.
     if (user === undefined || redirect(route, user) !== undefined) {
       const failure = user === undefined ? Option.getOrUndefined(AsyncResult.error(h.queries.user)) : undefined;
-      return h.div.class("contents").children(failure !== undefined && notice(h, "alert", problemText(failure.reason)));
+      return h.div.class("contents").children(failure !== undefined && notice(h, "alert", t(`problems.${failure.reason}`)));
     }
     return h.div.class("contents").children(
       AppRoute.match(route, {
@@ -110,10 +111,10 @@ export const App = Html.component({
           h.main.key("not-found").class("flex min-h-svh").children(
             Empty(h).children(
               EmptyHeader(h).children(
-                EmptyTitle(h).children("Page not found"),
-                EmptyDescription(h).children("There is nothing at this address."),
+                EmptyTitle(h).children(t("app.notFound")),
+                EmptyDescription(h).children(t("app.nothingHere")),
               ),
-              EmptyContent(h).children(ButtonLink(h).attr("href", AppRoute.Counter.href()).children("Go to the counter")),
+              EmptyContent(h).children(ButtonLink(h).attr("href", AppRoute.Counter.href()).children(t("app.toCounter"))),
             ),
           ),
       }),
@@ -127,9 +128,9 @@ const account = (
   options: { readonly name: string | undefined; readonly busy: boolean; readonly problem: Reason | null },
 ) =>
   h.header.key("account").class("absolute top-0 right-0 flex items-center gap-3 p-4 text-sm text-muted-foreground").children(
-    options.problem !== null && h.span.attr("role", "alert").class("text-destructive").children(problemText(options.problem)),
+    options.problem !== null && h.span.attr("role", "alert").class("text-destructive").children(t(`problems.${options.problem}`)),
     h.span.class("max-w-48 truncate").children(options.name),
-    Button(h, { variant: "outline", size: "sm", disabled: options.busy, onPress: AppMessage.ClickedLogOut() }).children("Log out"),
+    Button(h, { variant: "outline", size: "sm", disabled: options.busy, onPress: AppMessage.ClickedLogOut() }).children(t("app.logOut")),
   );
 
 // One key for every gallery page keeps the menu's filter and scroll.
