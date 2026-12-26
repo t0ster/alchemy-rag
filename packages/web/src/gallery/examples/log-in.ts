@@ -16,20 +16,30 @@ interface AuthModel {
   readonly busy: AuthStartOptions<never>["busy"] | AuthCodeOptions<never>["busy"] | "saving";
   readonly emailError: string | undefined;
   readonly googleError: string | undefined;
+  readonly codeError: string | undefined;
   readonly nameError: string | undefined;
-  readonly problem: AuthCodeOptions<never>["problem"];
+  readonly needsNewCode: boolean;
   readonly resent: boolean;
   /** Someone moved here from another step. */
   readonly moved: boolean;
 }
 
 const noCode = Redacted.make("");
-const calm = { busy: undefined, emailError: undefined, googleError: undefined, nameError: undefined, problem: undefined, resent: false };
+const calm = {
+  busy: undefined,
+  emailError: undefined,
+  googleError: undefined,
+  codeError: undefined,
+  nameError: undefined,
+  needsNewCode: false,
+  resent: false,
+};
 const start: AuthModel = { ...calm, step: "start", email: "", code: noCode, name: "", moved: false };
 
 const sampleCode = "123456";
 const sampleMember = "m@example.com";
 const invalidEmail = "Enter a full email address, such as name@example.com.";
+const wrongCode = "That code isn't right. Check it and try again.";
 
 const authFlow = (from: Partial<AuthModel>) =>
   demo<AuthModel>("Auth", { ...start, ...from }, (h, model, set) => {
@@ -55,17 +65,18 @@ const authFlow = (from: Partial<AuthModel>) =>
           email,
           code: model.code,
           busy: busy === "checking" || busy === "sending" ? busy : undefined,
-          problem: model.problem,
+          error: model.codeError,
+          needsNewCode: model.needsNewCode,
           resent: model.resent,
-          onCode: (code) => set({ code, problem: undefined, resent: false }),
+          onCode: (code) => set({ code, codeError: undefined, resent: false }),
           onComplete: (code) =>
             set(
               { ...calm, busy: "checking" },
               Redacted.value(code) === sampleCode
                 ? { ...calm, step: email === sampleMember ? "done" : "name", moved: true }
-                : { ...calm, code: noCode, problem: "wrong" },
+                : { ...calm, code: noCode, codeError: wrongCode },
             ),
-          onResend: set({ ...calm, problem: model.problem, busy: "sending" }, { ...calm, code: noCode, resent: true }),
+          onResend: set({ resent: false, busy: "sending" }, { ...calm, code: noCode, resent: true }),
           onBack: set({ ...calm, step: "start", moved: true }),
         });
       case "name":
@@ -108,8 +119,8 @@ export const logIn: Entry = {
     { step: "Start", name: "Google failed", demo: authFlow({ googleError: "Google didn't log you in. Try again, or use your email." }) },
     { step: "Code", name: "Default", demo: authFlow(code) },
     { step: "Code", name: "Checking", demo: authFlow({ ...code, code: Redacted.make(sampleCode), busy: "checking" }) },
-    { step: "Code", name: "Wrong code", demo: authFlow({ ...code, problem: "wrong" }) },
-    { step: "Code", name: "Code expired", demo: authFlow({ ...code, problem: "expired" }) },
+    { step: "Code", name: "Wrong code", demo: authFlow({ ...code, codeError: wrongCode }) },
+    { step: "Code", name: "Code expired", demo: authFlow({ ...code, codeError: "This code has expired.", needsNewCode: true }) },
     { step: "Code", name: "New code sent", demo: authFlow({ ...code, resent: true }) },
     { step: "Name", name: "Default", demo: authFlow(name) },
     { step: "Name", name: "Saving", demo: authFlow({ ...name, name: "Sam Lee", busy: "saving" }) },

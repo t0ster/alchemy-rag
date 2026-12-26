@@ -1,8 +1,10 @@
 import * as Domain from "@alchemy.run/domain";
 import { it } from "@effect/vitest";
 import { CounterId } from "@lad2/domain/Counter/Counter.id";
+import { CounterTotalLive } from "@lad2/domain/Counter/CounterTotal.view";
 import { Lad2 } from "@lad2/domain/Lad2.model";
 import { Lad2Api } from "@lad2/domain/Lad2Api.api";
+import { Session, Unauthorized } from "@lad2/domain/Session.middleware";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
@@ -19,7 +21,9 @@ const count = HtmlLocator.role("status", { name: "Count" });
 const alert = HtmlLocator.role("alert");
 
 const Client = Lad2Api.layerClientInProcess.pipe(
-  Layer.provide(Lad2.layer(Layer.empty).pipe(Layer.provide(Domain.InMemory))),
+  Layer.provide(Lad2.layer(CounterTotalLive).pipe(Layer.provide(Domain.InMemory))),
+  // Lets everyone in: the server package tests the lock.
+  Layer.provide(Layer.succeed(Session, (effect) => effect)),
 );
 const App = CounterPageNoDeps.pipe(
   Component.provide(Lad2UI.layer.pipe(Layer.provideMerge(Client))),
@@ -58,5 +62,16 @@ it.effect("retries an unknown outcome with the same command id", () =>
       })
       .expect(alert)
       .toBeAbsent();
+  }),
+);
+
+it.effect("if you're no longer logged in, a change says so", () =>
+  Effect.gen(function* () {
+    const s = yield* HtmlScene.make(CounterPageNoDeps, { counterId });
+    s.loaded("total", { state: Option.some({ count: 0 }), cursor: 0 })
+      .click(add)
+      .fail(Lad2UI.IncrementCounter, { _tag: "Denied", commandId: "cmd-1", error: new Unauthorized() })
+      .expect(alert)
+      .toHaveText("You're logged out. Reload to log in again.");
   }),
 );

@@ -1,7 +1,7 @@
 import { Story } from "@alchemy.run/domain/Story";
 import { it } from "@effect/vitest";
 import { Counter } from "../src/Counter/Counter.aggregate.ts";
-import { CounterTotal } from "../src/Counter/CounterTotal.view.ts";
+import { CounterTotal, CounterTotalLive } from "../src/Counter/CounterTotal.view.ts";
 import {
   AlreadyZero,
   CounterDecremented,
@@ -10,7 +10,7 @@ import {
 import { CounterIncremented, IncrementCounter } from "../src/Counter/IncrementCounter.command.ts";
 import { Lad2 } from "../src/Lad2.model.ts";
 
-const story = Story.make(Lad2);
+const story = Story.make(Lad2, { layer: CounterTotalLive });
 const counter = Counter.ref("c-1");
 
 it.effect("increments, and the view follows", () =>

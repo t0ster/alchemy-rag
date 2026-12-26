@@ -44,9 +44,11 @@ const change = (counterId: CounterId, action: Action, commandId?: string) => {
 const problemText = ({ reason }: typeof Problem.Type) =>
   reason === "Rejected"
     ? "The counter is already at zero."
-    : reason === "Unknown"
-      ? "Couldn't confirm that change."
-      : "That change was refused.";
+    : reason === "Denied"
+      ? "You're logged out. Reload to log in again."
+      : reason === "Unknown"
+        ? "Couldn't confirm that change."
+        : "That change was refused.";
 
 export const CounterPageNoDeps = Html.component({
   name: "CounterPage",

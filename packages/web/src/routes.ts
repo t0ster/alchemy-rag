@@ -1,9 +1,16 @@
 import { Schema } from "effect";
-import { Route } from "effect/ui";
+import { Route, Router } from "effect/ui";
 
 export const AppRoute = Route.union({
   /** `?counter=name` opens another counter. */
   Counter: Route.make("/", { search: { counter: Schema.optional(Schema.String) } }),
+  /**
+   * The login pages, the only ones that need no login. `?next=…` is the page to open after it, and
+   * `?error=…` is there when someone comes back from Google without being logged in.
+   */
+  LogIn: Route.make("/login", { search: { next: Schema.optional(Schema.String), error: Schema.optional(Schema.String) } }),
+  LogInCode: Route.make("/login/code", { search: { next: Schema.optional(Schema.String) } }),
+  LogInName: Route.make("/login/name", { search: { next: Schema.optional(Schema.String) } }),
   Gallery: Route.make("/ui"),
   Screens: Route.make("/ui/screens"),
   Screen: Route.make("/ui/screens/:name", { params: { name: Schema.String } }),
@@ -21,3 +28,7 @@ export const AppRoute = Route.union({
   Component: Route.make("/ui/:name", { params: { name: Schema.String } }),
   NotFound: Route.make("/*"),
 });
+export type AppRoute = typeof AppRoute.Type;
+
+/** The same pages, to go to from code: `AppNavigation.LogIn.push()`. */
+export const AppNavigation = Router.navigable(AppRoute);

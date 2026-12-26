@@ -177,22 +177,22 @@ export interface AuthCodeOptions<M> extends AuthPage {
   /** Back to the first step, for another address. */
   readonly onBack: M;
   readonly busy?: "checking" | "sending" | undefined;
-  /** `expired` takes no more digits and asks for a new code. */
-  readonly problem?: "wrong" | "expired" | undefined;
+  readonly error?: string | undefined;
+  /** The code no longer works: the field takes no more digits, and a new code is what to ask for. */
+  readonly needsNewCode?: boolean | undefined;
   /** A new code is on its way, after `onResend`. */
   readonly resent?: boolean | undefined;
 }
 
 /** The code from the email. */
 export const AuthCode = <M>(h: Html.H<M>, options: AuthCodeOptions<M>) => {
-  const { busy, problem } = options;
-  const expired = problem === "expired";
+  const { busy, error, needsNewCode } = options;
   return Page(h, options, {
     key: "code",
     title: "Check your email",
     description: [`We sent a ${codeLength}-digit code to `, h.span.class("font-medium text-foreground").children(options.email)],
     children: h.div.class("flex flex-col gap-6").children(
-      Field(h, { invalid: problem !== undefined, class: "gap-3" }).children(
+      Field(h, { invalid: error !== undefined, class: "gap-3" }).children(
         InputOTP(h, {
           key: "code",
           props: {
@@ -200,7 +200,7 @@ export const AuthCode = <M>(h: Html.H<M>, options: AuthCodeOptions<M>) => {
             length: codeLength,
             // Read-only and not disabled, which would take the cursor away.
             readOnly: busy !== undefined,
-            disabled: expired,
+            disabled: needsNewCode === true,
           },
           onEmit: {
             Updated: ({ value }) => options.onCode(value),
@@ -212,8 +212,8 @@ export const AuthCode = <M>(h: Html.H<M>, options: AuthCodeOptions<M>) => {
               InputOTPGroup(h, { class: "w-full" }).children(
                 Array.from({ length: codeLength }, (_, index) =>
                   InputOTPSlot(h, otp, { index, class: "h-12 w-auto min-w-0 flex-1 text-lg" }).attrs({
-                    "aria-invalid": problem === undefined ? undefined : "true",
-                    "aria-describedby": problem === undefined ? undefined : "code-error",
+                    "aria-invalid": error === undefined ? undefined : "true",
+                    "aria-describedby": error === undefined ? undefined : "code-error",
                   }),
                 ),
               ),
@@ -223,11 +223,8 @@ export const AuthCode = <M>(h: Html.H<M>, options: AuthCodeOptions<M>) => {
         h.div.class("flex min-h-5 items-center justify-center gap-2 text-center text-sm text-muted-foreground").attr("aria-live", "polite").children(
           busy === "checking"
             ? [Spinner(h), "Checking the code"]
-            : problem !== undefined
-              ? FieldError(h, {
-                  id: "code-error",
-                  errors: [expired ? "This code has expired." : "That code isn't right. Check it and try again."],
-                })
+            : error !== undefined
+              ? FieldError(h, { errors: errorsOf(error), id: "code-error" })
               : options.resent
                 ? "We sent you a new code."
                 : undefined,
@@ -235,12 +232,12 @@ export const AuthCode = <M>(h: Html.H<M>, options: AuthCodeOptions<M>) => {
       ),
       h.div.class("flex flex-col items-center gap-1").children(
         Button(h, {
-          variant: expired ? "default" : "link",
+          variant: needsNewCode ? "default" : "link",
           size: "lg",
-          class: expired ? "mb-1 w-full" : "text-muted-foreground",
+          class: needsNewCode ? "mb-1 w-full" : "text-muted-foreground",
           disabled: busy !== undefined,
           onPress: options.onResend,
-        }).children(busy === "sending" && Spinner(h), expired ? "Send a new code" : "Didn't get it? Send a new code"),
+        }).children(busy === "sending" && Spinner(h), needsNewCode ? "Send a new code" : "Didn't get it? Send a new code"),
         Button(h, { variant: "link", size: "lg", class: "text-muted-foreground", disabled: busy !== undefined, onPress: options.onBack }).children(
           "Use another email",
         ),

@@ -1,10 +1,17 @@
 import { CounterId } from "@lad2/domain/Counter/Counter.id";
-import { Schema } from "effect";
-import { Component, Head, Router, UiSchema } from "effect/ui";
+import { Effect, Layer, Option, Schema } from "effect";
+import { AsyncResult } from "effect/reactivity";
+import { Command, Component, Head, type Query, Router, UiSchema } from "effect/ui";
 import { Html, HtmlHead } from "effect/ui/html";
-import { ButtonLink } from "#components/ui/button";
+import { Button, ButtonLink } from "#components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "#components/ui/empty";
 import { CounterPage } from "#pages/Counter";
+import { LogInPage } from "#pages/LogIn";
+import { LogInCodePage } from "#pages/LogInCode";
+import { LogInNamePage } from "#pages/LogInName";
+import { CurrentUser, type User } from "#session/queries/CurrentUser";
+import { authClient, AuthProblem, problemText, Reason } from "#session/services/Auth";
+import { redirect } from "./redirect.ts";
 import { AppRoute } from "./routes.ts";
 
 // The gallery draws every component, so the counter's visitors don't load it.
@@ -13,27 +20,81 @@ const Gallery = Component.lazy("Gallery", () => import("#gallery/Gallery").then(
 // Alone, so that a preview loads as little as it can.
 const FullSize = Component.lazy("FullSize", () => import("#gallery/FullSize").then((module) => module.FullSize));
 
-const AppMessage = UiSchema.TaggedEnum({ ChangedRoute: { route: AppRoute } });
+const AppMessage = UiSchema.TaggedEnum({
+  ChangedRoute: { route: AppRoute },
+  ChangedUser: {},
+  ClickedLogOut: {},
+  FailedLogOut: { problem: Reason },
+});
+type AppMessage = typeof AppMessage.Type;
+
+/** Logs you out, then loads the page again, which starts over with nobody logged in. */
+class LogOut extends Command.Service<LogOut>()("lad2/LogOut", {
+  args: {},
+  error: AuthProblem,
+}) {
+  static readonly layer = this.toLayer(() =>
+    authClient.signOut().pipe(
+      Effect.andThen(Effect.sync(() => location.reload())),
+      Effect.mapError(() => new AuthProblem({ reason: "NotLoggedOut" })),
+    ),
+  );
+}
+
+const logOut = LogOut.make({}).pipe(
+  Command.match({
+    onSuccess: () => Component.noop,
+    onFailure: ({ reason }) => AppMessage.FailedLogOut({ problem: reason }),
+  }),
+);
+
+/** `undefined` until the server has said who this is. */
+const known = (user: Query.Result<typeof CurrentUser>) => Option.getOrUndefined(AsyncResult.value(user));
+
+/** Opens the page this person should be on, if it's another one. Back then skips the page it replaces. */
+const moveOn = (route: AppRoute, user: User | null | undefined) => {
+  const page = user === undefined ? undefined : redirect(route, user);
+  return page === undefined ? [] : [Router.replace(AppRoute, page).pipe(Command.asNoop)];
+};
 
 export const App = Html.component({
   name: "App",
   props: Schema.Struct({ route: AppRoute }),
-  model: Schema.Struct({ route: AppRoute }),
+  model: Schema.Struct({ route: AppRoute, logOutProblem: Schema.NullOr(Reason) }),
   message: AppMessage,
+  queries: { user: { query: CurrentUser, args: () => ({}), onChange: () => AppMessage.ChangedUser() } },
 }).make({
-  init: ($) => ({ route: $.props.route }),
-  update: { ChangedRoute: (_, { route }) => ({ route }) },
+  init: ($) => ({ route: $.props.route, logOutProblem: null }),
+  update: {
+    ChangedRoute: ($, { route }) => $.evolve({ route }).run(...moveOn(route, known($.queries.user))),
+    ChangedUser: ($) => $.run(...moveOn($.model.route, known($.queries.user))),
+    ClickedLogOut: ($) => $.evolve({ logOutProblem: null }).run(logOut),
+    FailedLogOut: ($, { problem }) => $.evolve({ logOutProblem: problem }),
+  },
   subscriptions: ({ model }) => [
     Router.subscription(AppRoute, model.route, (route) => AppMessage.ChangedRoute({ route })),
   ],
   head: () => [Head.titleTemplate((title) => `${title} · lad2`), HtmlHead.lang("en")],
-  view: (h, { route }) =>
-    h.div.class("contents").children(
+  view: (h, { logOutProblem, route }) => {
+    const user = known(h.queries.user);
+    // Nothing yet, or on the way to another page: a page that needs a login never shows without one.
+    if (user === undefined || redirect(route, user) !== undefined) {
+      const failure = user === undefined ? Option.getOrUndefined(AsyncResult.error(h.queries.user)) : undefined;
+      return h.div.class("contents").children(failure !== undefined && notice(h, "alert", problemText(failure.reason)));
+    }
+    return h.div.class("contents").children(
       AppRoute.match(route, {
         Counter: ({ search }) => {
           const counterId = CounterId.make(search.counter?.trim() || "main");
-          return CounterPage(h, { key: `counter-${counterId}`, props: { counterId } });
+          return [
+            account(h, { name: user?.name, busy: h.isRunning(LogOut), problem: logOutProblem }),
+            CounterPage(h, { key: `counter-${counterId}`, props: { counterId } }),
+          ];
         },
+        LogIn: ({ search }) =>
+          LogInPage(h, { key: "log-in", props: { next: search.next, backFromGoogle: search.error !== undefined } }),
+        LogInCode: ({ search }) => LogInCodePage(h, { key: "log-in-code", props: { next: search.next } }),
+        LogInName: () => user !== null && LogInNamePage(h, { key: "log-in-name", props: { email: user.email } }),
         Gallery: () => gallery(h, "components", null),
         Component: ({ params }) => gallery(h, "components", params.name),
         Blocks: () => gallery(h, "blocks", null),
@@ -56,8 +117,20 @@ export const App = Html.component({
             ),
           ),
       }),
-    ),
-});
+    );
+  },
+}).pipe(Component.provide(Layer.merge(CurrentUser.layer, LogOut.layer)));
+
+/** Who is logged in and the way out, in the corner of the page. */
+const account = (
+  h: Html.H<AppMessage>,
+  options: { readonly name: string | undefined; readonly busy: boolean; readonly problem: Reason | null },
+) =>
+  h.header.key("account").class("absolute top-0 right-0 flex items-center gap-3 p-4 text-sm text-muted-foreground").children(
+    options.problem !== null && h.span.attr("role", "alert").class("text-destructive").children(problemText(options.problem)),
+    h.span.class("max-w-48 truncate").children(options.name),
+    Button(h, { variant: "outline", size: "sm", disabled: options.busy, onPress: AppMessage.ClickedLogOut() }).children("Log out"),
+  );
 
 // One key for every gallery page keeps the menu's filter and scroll.
 const gallery = <M>(h: Html.H<M>, section: "screens" | "blocks" | "components" | "ai-elements", name: string | null) =>
@@ -69,7 +142,8 @@ const fullSize = <M>(
 ) => FullSize(h, { key: Object.values(props).join("/"), props, fallback: (result) => loading(h, result._tag) });
 
 const loading = <M>(h: Html.H<M>, state: string) =>
-  h.p
-    .attr("role", "status")
-    .class("flex min-h-svh items-center justify-center text-sm text-muted-foreground")
-    .children(state === "Failure" ? "Couldn't load the components. Reload to try again." : "Loading…");
+  notice(h, "status", state === "Failure" ? "Couldn't load the components. Reload to try again." : "Loading…");
+
+/** One line of text, in place of a page. */
+const notice = <M>(h: Html.H<M>, role: "status" | "alert", text: string) =>
+  h.p.attr("role", role).class("flex min-h-svh items-center justify-center text-sm text-muted-foreground").children(text);
