@@ -7,7 +7,8 @@ import { Command, Component, Head, type Query, Router, UiSchema } from "effect/u
 import { Html, HtmlHead } from "effect/ui/html";
 import { Button, ButtonLink } from "#components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "#components/ui/empty";
-import { Language } from "#language/components/Language";
+import { Language, SaveLanguage } from "#language/components/Language";
+import { LanguageSwitch } from "#language/components/LanguageSwitch";
 import { CounterPage } from "#pages/Counter";
 import { LogInPage } from "#pages/LogIn";
 import { LogInCodePage } from "#pages/LogInCode";
@@ -92,14 +93,17 @@ const AppNoDeps = Html.component({
         Counter: ({ search }) => {
           const counterId = CounterId.make(search.counter?.trim() || "main");
           return [
-            account(h, t, { name: user?.name, busy: h.isRunning(LogOut), problem: logOutProblem }),
+            corner(h, t, { name: user?.name, busy: h.isRunning(LogOut), problem: logOutProblem }),
             CounterPage(h, { key: `counter-${counterId}`, props: { counterId } }),
           ];
         },
-        LogIn: ({ search }) =>
+        LogIn: ({ search }) => [
+          corner(h, t),
           LogInPage(h, { key: "log-in", props: { next: search.next, backFromGoogle: search.error !== undefined } }),
-        LogInCode: ({ search }) => LogInCodePage(h, { key: "log-in-code", props: { next: search.next } }),
-        LogInName: () => user !== null && LogInNamePage(h, { key: "log-in-name", props: { email: user.email } }),
+        ],
+        LogInCode: ({ search }) => [corner(h, t), LogInCodePage(h, { key: "log-in-code", props: { next: search.next } })],
+        LogInName: () =>
+          user !== null && [corner(h, t), LogInNamePage(h, { key: "log-in-name", props: { email: user.email } })],
         Gallery: () => gallery(h, "components", null),
         Component: ({ params }) => gallery(h, "components", params.name),
         Blocks: () => gallery(h, "blocks", null),
@@ -129,19 +133,25 @@ const AppNoDeps = Html.component({
 /** The app, with the language the visitor starts in and the services it needs. */
 export const App = Component.provide(AppNoDeps, [
   { provider: Language, props: (props) => ({ initial: props.language }) },
-  Layer.merge(CurrentUser.layer, LogOut.layer),
+  Layer.mergeAll(CurrentUser.layer, LogOut.layer, SaveLanguage.layer),
 ]);
 
-/** Who is logged in and the way out, in the corner of the page. */
-const account = (
+/** The language switch, and for someone logged in their name and the way out, in the corner of the page. */
+const corner = (
   h: Html.H<AppMessage>,
   t: Texts,
-  options: { readonly name: string | undefined; readonly busy: boolean; readonly problem: Reason | null },
+  account?: { readonly name: string | undefined; readonly busy: boolean; readonly problem: Reason | null },
 ) =>
-  h.header.key("account").class("absolute top-0 right-0 flex items-center gap-3 p-4 text-sm text-muted-foreground").children(
-    options.problem !== null && h.span.attr("role", "alert").class("text-destructive").children(t(`problems.${options.problem}`)),
-    h.span.class("max-w-48 truncate").children(options.name),
-    Button(h, { variant: "outline", size: "sm", disabled: options.busy, onPress: AppMessage.ClickedLogOut() }).children(t("app.logOut")),
+  // Never wider than the page, so a long name doesn't push the button off a phone's screen.
+  h.header.key("corner").class("absolute top-0 right-0 flex max-w-full items-center gap-3 p-4 text-sm text-muted-foreground").children(
+    account !== undefined &&
+      account.problem !== null &&
+      h.span.attr("role", "alert").class("text-destructive").children(t(`problems.${account.problem}`)),
+    LanguageSwitch(h, {}),
+    account !== undefined && [
+      h.span.class("max-w-48 truncate").children(account.name),
+      Button(h, { variant: "outline", size: "sm", disabled: account.busy, onPress: AppMessage.ClickedLogOut() }).children(t("app.logOut")),
+    ],
   );
 
 // One key for every gallery page keeps the menu's filter and scroll.

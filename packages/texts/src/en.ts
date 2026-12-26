@@ -67,6 +67,8 @@ export const en = {
   },
   app: {
     logOut: "Log out",
+    // What a screen reader says for the language switch, before the language in use.
+    language: "Language",
     // What a screen reader says for a spinner.
     loading: "Loading",
     notFound: "Page not found",

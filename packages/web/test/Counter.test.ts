@@ -11,7 +11,7 @@ import * as Option from "effect/Option";
 import { Component } from "effect/ui";
 import { HtmlLocator, HtmlPlay, HtmlScene } from "effect/ui/html/testing";
 import { TestHost } from "effect/ui/testing";
-import { Language } from "#language/components/Language";
+import { Language, SaveLanguage } from "#language/components/Language";
 import { CounterPageNoDeps } from "#pages/Counter";
 import { Lad2UI } from "#Lad2UI";
 
@@ -26,12 +26,11 @@ const Client = Lad2Api.layerClientInProcess.pipe(
   // Lets everyone in: the server package tests the lock.
   Layer.provide(Layer.succeed(Session, (effect) => effect)),
 );
-const App = CounterPageNoDeps.pipe(
-  Component.provide([
-    { provider: Language, props: (_: { readonly counterId: CounterId }) => ({ initial: "en" as const }) },
-    Lad2UI.layer.pipe(Layer.provideMerge(Client)),
-  ]),
-);
+const App = Component.provide(CounterPageNoDeps, [
+  { provider: Language, props: () => ({ initial: "en" as const }) },
+  Lad2UI.layer.pipe(Layer.provideMerge(Client)),
+  SaveLanguage.layer,
+]);
 
 it.effect("counts up and down against the real model, and stops at zero", () =>
   Effect.gen(function* () {

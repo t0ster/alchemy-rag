@@ -66,6 +66,7 @@ export const uk = {
   },
   app: {
     logOut: "Вийти",
+    language: "Мова",
     loading: "Завантаження",
     notFound: "Сторінку не знайдено",
     nothingHere: "За цією адресою нічого немає.",
