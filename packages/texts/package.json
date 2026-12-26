@@ -4,5 +4,5 @@
   "type": "module",
   "sideEffects": false,
   "exports": { "./*": "./src/*.ts" },
-  "dependencies": { "i18next": "^27.2.17" }
+  "dependencies": { "effect": "4.2.2", "i18next": "^27.2.17" }
 }

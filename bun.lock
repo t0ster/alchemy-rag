@@ -55,6 +55,7 @@
     "packages/texts": {
       "name": "@lad2/texts",
       "dependencies": {
+        "effect": "4.2.2",
         "i18next": "^27.2.17",
       },
     },
