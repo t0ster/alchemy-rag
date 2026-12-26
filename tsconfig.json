@@ -3,6 +3,7 @@
   "references": [
     { "path": "./packages/domain" },
     { "path": "./packages/server" },
+    { "path": "./packages/texts" },
     { "path": "./packages/web" },
     { "path": "./tsconfig.stack.json" }
   ]

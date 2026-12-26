@@ -1,0 +1,8 @@
+{
+  "name": "@lad2/texts",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": { "./*": "./src/*.ts" },
+  "dependencies": { "i18next": "^27.2.17" }
+}

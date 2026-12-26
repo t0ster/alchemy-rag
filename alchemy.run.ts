@@ -25,7 +25,7 @@ export default Alchemy.Stack(
         runWorkerFirst: ["/api", "/api/*"],
         notFoundHandling: "single-page-application",
       },
-      memo: { include: ["**/*", "../domain/src/**"], lockfile: true },
+      memo: { include: ["**/*", "../domain/src/**", "../texts/src/**"], lockfile: true },
       // 10.0.2.1 is the coolify network gateway: only coolify-proxy and this host reach it.
       dev: { host: "10.0.2.1", port: 1337, strictPort: true },
     });

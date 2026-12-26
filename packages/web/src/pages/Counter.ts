@@ -1,4 +1,5 @@
 import { CounterId } from "@lad2/domain/Counter/Counter.id";
+import { t } from "@lad2/texts/texts";
 import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Schema from "effect/Schema";
@@ -41,15 +42,6 @@ const change = (counterId: CounterId, action: Action, commandId?: string) => {
     : Lad2UI.DecrementCounter.make(args).pipe(Command.match(result));
 };
 
-const problemText = ({ reason }: typeof Problem.Type) =>
-  reason === "Rejected"
-    ? "The counter is already at zero."
-    : reason === "Denied"
-      ? "You're logged out. Reload to log in again."
-      : reason === "Unknown"
-        ? "Couldn't confirm that change."
-        : "That change was refused.";
-
 export const CounterPageNoDeps = Html.component({
   name: "CounterPage",
   props: Schema.Struct({ counterId: CounterId }),
@@ -68,7 +60,7 @@ export const CounterPageNoDeps = Html.component({
     SucceededChange: ($) => $.evolve({ problem: null }),
     FailedChange: ($, { problem }) => $.evolve({ problem }),
   },
-  head: ({ props }) => [Head.title(`Counter: ${props.counterId}`)],
+  head: ({ props }) => [Head.title(t("counter.title", { id: props.counterId }))],
   view: (h, model) => {
     const total = h.queries.total;
     // A counter nobody has touched has no view state yet: it reads as zero.
@@ -77,29 +69,29 @@ export const CounterPageNoDeps = Html.component({
     );
     const status =
       total._tag === "Failure"
-        ? "Live updates stopped. Reload to reconnect."
+        ? t("counter.stopped")
         : Option.isNone(count)
-          ? "Connecting…"
+          ? t("counter.connecting")
           : total.waiting
-            ? "Reconnecting…"
-            : "Live: changes show up for everyone right away.";
+            ? t("counter.reconnecting")
+            : t("counter.live");
     const problem = model.problem;
     return h.main.class("flex min-h-svh flex-col items-center justify-center gap-4 p-4").children(
       Card(h, { class: "w-full max-w-sm" }).children(
         CardHeader(h).children(
-          h.h1.children(CardTitle(h).children(`Counter: ${h.props.counterId}`)),
+          h.h1.children(CardTitle(h).children(t("counter.title", { id: h.props.counterId }))),
           CardDescription(h).children(status),
         ),
         CardContent(h, { class: "grid gap-4" }).children(
           h.p
             .class("py-4 text-center text-7xl font-bold tracking-tighter tabular-nums")
             .attr("role", "status")
-            .attr("aria-label", "Count")
+            .attr("aria-label", t("counter.count"))
             .children(Option.match(count, { onNone: () => "–", onSome: String })),
           problem !== null &&
             // The title alone is the alert, so the button isn't read out with it.
             Alert(h, { variant: "destructive" }).attr("role", undefined).children(
-              AlertTitle(h).attr("role", "alert").children(problemText(problem)),
+              AlertTitle(h).attr("role", "alert").children(t(`counter.problems.${problem.reason}`)),
               problem.reason === "Unknown" &&
                 AlertAction(h).children(
                   Button(h, {
@@ -109,7 +101,7 @@ export const CounterPageNoDeps = Html.component({
                       action: problem.action,
                       commandId: problem.commandId,
                     }),
-                  }).children("Try again"),
+                  }).children(t("counter.retry")),
                 ),
             ),
         ),
@@ -119,14 +111,14 @@ export const CounterPageNoDeps = Html.component({
             class: "flex-1",
             disabled: Option.getOrElse(count, () => 0) === 0,
             onPress: CounterMessage.ClickedChange({ action: "decrement" }),
-          }).children("Take one"),
+          }).children(t("counter.take")),
           Button(h, {
             class: "flex-1",
             onPress: CounterMessage.ClickedChange({ action: "increment" }),
-          }).children("Add one"),
+          }).children(t("counter.add")),
         ),
       ),
-      ButtonLink(h, { variant: "link", size: "sm" }).attr("href", AppRoute.Gallery.href()).children("See the UI components"),
+      ButtonLink(h, { variant: "link", size: "sm" }).attr("href", AppRoute.Gallery.href()).children(t("counter.gallery")),
     );
   },
 });

@@ -52,6 +52,12 @@
         "vitest": "^4",
       },
     },
+    "packages/texts": {
+      "name": "@lad2/texts",
+      "dependencies": {
+        "i18next": "^27.2.17",
+      },
+    },
     "packages/web": {
       "name": "@lad2/web",
       "dependencies": {
@@ -59,6 +65,7 @@
         "@alchemy.run/domain": "https://pkg.alchemy.run/@alchemy.run/domain/-/49f12f3c920aef08ea1db13251cd1a2eef5373e1472d81890e9c85e46a2da789.tgz",
         "@fontsource-variable/geist": "^5.3.1",
         "@lad2/domain": "workspace:*",
+        "@lad2/texts": "workspace:*",
         "alchemy": "https://pkg.alchemy.run/alchemy/-/ffbabbea9091e28435451c6e4bb3e1c3da882b65226cd8dd67ddd6206544f2e5.tgz",
         "better-auth": "^1.7.5",
         "class-variance-authority": "^0.7.1",
@@ -250,6 +257,8 @@
     "@lad2/domain": ["@lad2/domain@workspace:packages/domain"],
 
     "@lad2/server": ["@lad2/server@workspace:packages/server"],
+
+    "@lad2/texts": ["@lad2/texts@workspace:packages/texts"],
 
     "@lad2/web": ["@lad2/web@workspace:packages/web"],
 
@@ -582,6 +591,8 @@
     "hast-util-whitespace": ["hast-util-whitespace@3.0.0", "", { "dependencies": { "@types/hast": "^3.0.0" } }, "sha512-88JUN06ipLwsnv+dVn+OIYOvAuvBMy/Qoi6O7mQHxdPXpjy+Cd6xRkWwux7DKO+4sYILtLBRIKgsdpS2gQc7qw=="],
 
     "html-void-elements": ["html-void-elements@3.0.0", "", {}, "sha512-bEqo66MRXsUGxWHV5IP0PUiAWwoEjba4VCzg0LjFJBpchPaTfyfCKTG6bc5F8ucKec3q5y6qOdGyYTSBEvhCrg=="],
+
+    "i18next": ["i18next@27.2.17", "", { "peerDependencies": { "typescript": "^5 || ^6 || ^7" }, "optionalPeers": ["typescript"] }, "sha512-VZAEDI25uGsPVmOAeYk8a29XSGmTrJEP83ajqUNXWO301xSAV7/tWMcobE3nkPnI74dZtyo+f7qBLxHCQJYF1w=="],
 
     "internmap": ["internmap@2.0.3", "", {}, "sha512-5Hh7Y1wQbvY5ooGgPbDaL5iYLAPzMTUrjMulskHLH6wnv/A+1q5rgEaiuqEjB+oxGXIVZs1FF+R/KPN3ZSQYYg=="],
 
