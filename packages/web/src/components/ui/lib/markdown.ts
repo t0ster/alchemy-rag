@@ -7,7 +7,6 @@ import {
 } from "../code-block.ts";
 
 const languages = ["ts", "tsx", "bash", "json", "css"] as const;
-const headings = ["text-3xl", "text-2xl", "text-xl", "text-lg", "text-base", "text-sm"];
 
 /** A model's text is not trusted: only links that open a page or a mail stay links. */
 const safeHref = (href: string) => (/^(https?:|mailto:|\/|#)/i.test(href) ? href : undefined);
@@ -48,26 +47,24 @@ const render = <M>(h: Html.H<M>, tokens: ReadonlyArray<Token> | undefined, keys:
       case "heading": {
         const depth = (token as Tokens.Heading).depth;
         const element = [h.h1, h.h2, h.h3, h.h4, h.h5, h.h6][depth - 1]!;
-        return element.class(cn("mt-6 mb-2 font-semibold", headings[depth - 1])).children(render(h, token.tokens, keys));
+        return element.children(render(h, token.tokens, keys));
       }
       case "paragraph":
         return h.p.children(render(h, token.tokens, keys));
       case "list": {
         const { items, ordered, start } = token as Tokens.List;
         const list = ordered ? h.ol.attr("start", String(start || 1)) : h.ul;
-        return list
-          .class(cn("list-inside whitespace-normal [li_&]:ps-6", ordered ? "list-decimal" : "list-disc"))
-          .children(items.map((item) => h.li.class("py-1 [&>p]:inline").children(render(h, item.tokens, keys))));
+        return list.children(items.map((item) => h.li.children(render(h, item.tokens, keys))));
       }
       case "code":
         return codeBlock(h, token as Tokens.Code, `${keys.id}/${keys.count++}`);
       case "blockquote":
-        return h.blockquote.class("my-4 border-s-4 border-muted-foreground/30 ps-4 text-muted-foreground italic").children(render(h, token.tokens, keys));
+        return h.blockquote.children(render(h, token.tokens, keys));
       case "hr":
-        return h.hr.class("my-6 border-border");
+        return h.hr;
       case "table": {
         const { header, rows } = token as Tokens.Table;
-        return h.div.class("overflow-x-auto rounded-md border").children(
+        return h.div.class("typeset-scroll rounded-md border").children(
           h.table.class("w-full divide-y divide-border").children(
             h.thead.class("bg-muted/80").children(
               h.tr.children(header.map((cell) => h.th.class("px-4 py-2 text-start text-sm font-semibold whitespace-nowrap").children(render(h, cell.tokens, keys)))),
@@ -79,13 +76,13 @@ const render = <M>(h: Html.H<M>, tokens: ReadonlyArray<Token> | undefined, keys:
         );
       }
       case "strong":
-        return h.span.class("font-semibold").children(render(h, token.tokens, keys));
+        return h.strong.children(render(h, token.tokens, keys));
       case "em":
         return h.em.children(render(h, token.tokens, keys));
       case "del":
         return h.del.children(render(h, token.tokens, keys));
       case "codespan":
-        return h.code.class("rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.9em]").children((token as Tokens.Codespan).text);
+        return h.code.children((token as Tokens.Codespan).text);
       case "br":
         return h.br;
       case "link": {
@@ -93,7 +90,7 @@ const render = <M>(h: Html.H<M>, tokens: ReadonlyArray<Token> | undefined, keys:
         const text = render(h, token.tokens, keys);
         return href === undefined
           ? h.span.children(text)
-          : h.a.attrs({ href, target: "_blank", rel: "noreferrer" }).class("font-medium wrap-anywhere text-primary underline").children(text);
+          : h.a.attrs({ href, target: "_blank", rel: "noreferrer" }).children(text);
       }
       default:
         // Text, and HTML, which is shown and never run.
@@ -114,5 +111,5 @@ export const Markdown = <M>(
 ) =>
   h.div
     .attr("data-slot", "markdown")
-    .class(cn("cn-markdown w-full min-w-0 space-y-4 overflow-hidden whitespace-normal [&>*:first-child]:mt-0 [&>*:last-child]:mb-0", options.class))
+    .class(cn("cn-markdown typeset typeset-chat w-full min-w-0 overflow-hidden whitespace-normal", options.class))
     .children(render(h, lexer(remend(options.text)), { id: options.id ?? "markdown", count: 0 }));

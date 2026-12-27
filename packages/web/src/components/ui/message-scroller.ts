@@ -15,17 +15,18 @@ export interface MessageScrollerControl<M> {
   readonly onChange: (state: MessageScrollerState) => M;
   /** Follow the content's end while the reader is at it. */
   readonly autoScroll?: boolean;
+  /** How much of the previous turn stays above a new message, in pixels. */
+  readonly scrollPreviousItemPeek?: number;
 }
 
-/** How near an edge counts as at it, and how much of the previous turn stays above an anchor, in px. */
+/** How near an edge counts as at it, in pixels. */
 const threshold = 8;
-const peek = 64;
 
 const slot = (name: string) => `[data-slot=message-scroller-${name}]`;
 
-const FollowMessages = Mount.makeStream(
+export const FollowMessages = Mount.makeStream(
   "FollowMessages",
-  { args: { autoScroll: Schema.Boolean } },
+  { args: { autoScroll: Schema.Boolean, peek: Schema.Number } },
   (root: HTMLElement, args, changes) =>
     Stream.callback<MessageScrollerState>(
       Effect.fnUntraced(function* (queue) {
@@ -33,6 +34,7 @@ const FollowMessages = Mount.makeStream(
         const content = root.querySelector<HTMLElement>(slot("content"));
         if (viewport === null || content === null) return;
         let autoScroll = args.autoScroll;
+        let peek = args.peek;
         let following = autoScroll;
         let settle: ReturnType<typeof setTimeout> | undefined;
         let reported: MessageScrollerState | undefined;
@@ -158,6 +160,7 @@ const FollowMessages = Mount.makeStream(
         yield* Stream.runForEach(changes, (next) =>
           Effect.sync(() => {
             autoScroll = next.autoScroll;
+            peek = next.peek;
           }),
         ).pipe(Effect.forkScoped);
       }),
@@ -169,7 +172,12 @@ export const MessageScroller = <M>(h: Html.H<M>, scroller: MessageScrollerContro
   h.div
     .attr("data-slot", "message-scroller")
     .class(cn("group/message-scroller relative flex size-full min-h-0 flex-col overflow-hidden", options.class))
-    .onMount(FollowMessages({ autoScroll: scroller.autoScroll ?? false }).pipe(Mount.map(scroller.onChange)));
+    .onMount(
+      FollowMessages({
+        autoScroll: scroller.autoScroll ?? false,
+        peek: scroller.scrollPreviousItemPeek ?? 64,
+      }).pipe(Mount.map(scroller.onChange)),
+    );
 
 export const MessageScrollerViewport = styled("div", "message-scroller-viewport", "size-full min-h-0 min-w-0 scroll-fade-b scrollbar-thin scrollbar-gutter-stable overflow-y-auto overscroll-contain contain-content data-autoscrolling:scrollbar-thumb-transparent data-autoscrolling:scrollbar-track-transparent data-pending-scroll:invisible", { tabindex: "0", role: "region", "aria-label": "Messages" });
 export const MessageScrollerContent = styled("div", "message-scroller-content", "flex h-max min-h-full flex-col gap-6", { role: "log" });

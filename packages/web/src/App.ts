@@ -1,15 +1,15 @@
-import { CounterId } from "@lad2/domain/Counter/Counter.id";
+import { UserId } from "@lad2/domain/User.id";
 import { Language as LanguageCode } from "@lad2/texts/Language";
-import { textsIn, type Texts } from "@lad2/texts/texts";
+import { textsIn } from "@lad2/texts/texts";
 import { Effect, Layer, Option, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
 import { Command, Component, Head, type Query, Router, UiSchema } from "effect/ui";
 import { Html, HtmlHead } from "effect/ui/html";
+import { Shell } from "#components/Shell";
 import { Button, ButtonLink } from "#components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "#components/ui/empty";
 import { Language, SaveLanguage } from "#language/components/Language";
 import { LanguageSwitch } from "#language/components/LanguageSwitch";
-import { CounterPage } from "#pages/Counter";
 import { LogInPage } from "#pages/LogIn";
 import { LogInCodePage } from "#pages/LogInCode";
 import { LogInNamePage } from "#pages/LogInName";
@@ -88,22 +88,33 @@ const AppNoDeps = Html.component({
       const failure = user === undefined ? Option.getOrUndefined(AsyncResult.error(h.queries.user)) : undefined;
       return h.div.class("contents").children(failure !== undefined && notice(h, "alert", t(`problems.${failure.reason}`)));
     }
+
+    const shell = () => user !== null && Shell(h, {
+      key: user.id,
+      props: { route, userId: UserId.make(user.id) },
+      slots: {
+        account: [
+          logOutProblem !== null && h.span.attr("role", "alert").children(t(`problems.${logOutProblem}`)),
+          LanguageSwitch(h, {}),
+          h.span.class("hidden max-w-40 truncate text-sm sm:block").children(user.name),
+          Button(h, { variant: "outline", size: "sm", disabled: h.isRunning(LogOut), onPress: AppMessage.ClickedLogOut() })
+            .children(t("app.logOut")),
+        ],
+      },
+    });
+
     return h.div.class("contents").children(
       AppRoute.match(route, {
-        Counter: ({ search }) => {
-          const counterId = CounterId.make(search.counter?.trim() || "main");
-          return [
-            corner(h, t, { name: user?.name, busy: h.isRunning(LogOut), problem: logOutProblem }),
-            CounterPage(h, { key: `counter-${counterId}`, props: { counterId } }),
-          ];
-        },
+        NewChat: shell,
+        Chat: shell,
+        Counter: shell,
         LogIn: ({ search }) => [
-          corner(h, t),
+          corner(h),
           LogInPage(h, { key: "log-in", props: { next: search.next, backFromGoogle: search.error !== undefined } }),
         ],
-        LogInCode: ({ search }) => [corner(h, t), LogInCodePage(h, { key: "log-in-code", props: { next: search.next } })],
+        LogInCode: ({ search }) => [corner(h), LogInCodePage(h, { key: "log-in-code", props: { next: search.next } })],
         LogInName: () =>
-          user !== null && [corner(h, t), LogInNamePage(h, { key: "log-in-name", props: { email: user.email } })],
+          user !== null && [corner(h), LogInNamePage(h, { key: "log-in-name", props: { email: user.email } })],
         Gallery: () => gallery(h, "components", null),
         Component: ({ params }) => gallery(h, "components", params.name),
         Blocks: () => gallery(h, "blocks", null),
@@ -136,23 +147,8 @@ export const App = Component.provide(AppNoDeps, [
   Layer.mergeAll(CurrentUser.layer, LogOut.layer, SaveLanguage.layer),
 ]);
 
-/** The language switch, and for someone logged in their name and the way out, in the corner of the page. */
-const corner = (
-  h: Html.H<AppMessage>,
-  t: Texts,
-  account?: { readonly name: string | undefined; readonly busy: boolean; readonly problem: Reason | null },
-) =>
-  // Never wider than the page, so a long name doesn't push the button off a phone's screen.
-  h.header.key("corner").class("absolute top-0 right-0 flex max-w-full items-center gap-3 p-4 text-sm text-muted-foreground").children(
-    account !== undefined &&
-      account.problem !== null &&
-      h.span.attr("role", "alert").class("text-destructive").children(t(`problems.${account.problem}`)),
-    LanguageSwitch(h, {}),
-    account !== undefined && [
-      h.span.class("max-w-48 truncate").children(account.name),
-      Button(h, { variant: "outline", size: "sm", disabled: account.busy, onPress: AppMessage.ClickedLogOut() }).children(t("app.logOut")),
-    ],
-  );
+const corner = (h: Html.H<AppMessage>) =>
+  h.header.key("corner").class("absolute top-0 right-0 p-4 text-sm text-muted-foreground").children(LanguageSwitch(h, {}));
 
 // One key for every gallery page keeps the menu's filter and scroll.
 const gallery = <M>(h: Html.H<M>, section: "screens" | "blocks" | "components" | "ai-elements", name: string | null) =>

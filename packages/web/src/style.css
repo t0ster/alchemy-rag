@@ -6,6 +6,15 @@
 /* sonner@2.0.7 dist/styles.css, unchanged. */
 @import "./styles/sonner.css";
 
+/* Official shadcn/typeset. */
+@import "./styles/typeset.css";
+
+.typeset-chat {
+  --typeset-size: 0.875rem;
+  --typeset-leading: 1.6;
+  --typeset-flow: 1em;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

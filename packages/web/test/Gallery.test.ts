@@ -171,8 +171,11 @@ it.effect("stops the reply and keeps what the agent did", () =>
   Effect.gen(function* () {
     const play = yield* HtmlPlay.make(example("screens/ai-chat: Answering"), {});
     yield* play.expect(button("Send")).toBeAbsent();
-    // The first build runs from about 1.1 to 2.5 seconds.
     yield* TestClock.adjust("2 seconds");
+    yield* play.expect(Locator.text("Compacting context…")).toExist();
+    yield* play.expect(button("8% context")).toExist();
+    yield* TestClock.adjust("2 seconds");
+    yield* play.expect(Locator.text("Compacting context…")).toBeAbsent();
     yield* play.click(button("Stop"));
     yield* play.expect(Locator.text("Stopped pnpm build")).toExist();
     yield* play.expect(Locator.text("You stopped this reply.")).toExist();

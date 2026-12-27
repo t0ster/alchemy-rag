@@ -1,9 +1,4 @@
-import * as Domain from "@alchemy.run/domain";
 import { expect, it } from "@effect/vitest";
-import { CounterTotalLive } from "@lad2/domain/Counter/CounterTotal.view";
-import { Lad2 } from "@lad2/domain/Lad2.model";
-import { Lad2Api } from "@lad2/domain/Lad2Api.api";
-import { Session } from "@lad2/domain/Session.middleware";
 import { Effect, Layer } from "effect";
 import { KeyValueStore } from "effect/persistence";
 import { Router } from "effect/ui";
@@ -12,6 +7,7 @@ import { TestHost } from "effect/ui/testing";
 import { vi } from "vitest";
 import { App } from "#App";
 import { AppRoute } from "#routes";
+import { Client } from "./Client.ts";
 
 const email = HtmlLocator.role("textbox", { name: "Email" });
 const code = HtmlLocator.role("textbox", { name: "Code from the email 1 of 6" });
@@ -26,14 +22,8 @@ const session = "/api/auth/get-session";
 const save = "/api/auth/update-user";
 const leave = "/api/auth/sign-out";
 
-const ann = { user: { email: "ann@example.com", name: "Ann Lee" } };
-const newcomer = { user: { email: "ann@example.com", name: "" } };
-
-const Counters = Lad2Api.layerClientInProcess.pipe(
-  Layer.provide(Lad2.layer(CounterTotalLive).pipe(Layer.provide(Domain.InMemory))),
-  // Lets everyone in: the server package tests the lock.
-  Layer.provide(Layer.succeed(Session, (effect) => effect)),
-);
+const ann = { user: { id: "ann", email: "ann@example.com", name: "Ann Lee" } };
+const newcomer = { user: { id: "ann", email: "ann@example.com", name: "" } };
 
 // better-auth's client keeps the `fetch` it finds when it loads, so this one has to be there before it.
 const server = vi.hoisted(() => {
@@ -60,7 +50,7 @@ const site = (url: string, answers: Record<string, { readonly status?: number; r
   const layer = Layer.mergeAll(
     Router.memory({ routes: AppRoute, history }),
     KeyValueStore.layerMemory,
-    Counters,
+    Client,
   ).pipe(Layer.provideMerge(TestHost.layer()));
   return { answers, asked, history, layer };
 };
@@ -129,7 +119,7 @@ it.effect("logging out loads the page again", () => {
   vi.stubGlobal("location", { reload });
   return Effect.gen(function* () {
     const play = yield* open;
-    yield* play.expect(HtmlLocator.role("banner")).toHaveText(/Ann Lee/);
+    yield* play.expect(main).toHaveText(/Ann Lee/);
     yield* play.click("Log out");
     expect(asked).toEqual([{ path: leave, body: {} }]);
     expect(reload).toHaveBeenCalledOnce();

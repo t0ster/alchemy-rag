@@ -1,9 +1,12 @@
+import { ChatId } from "@lad2/domain/Chat/Chat.id";
 import { Schema } from "effect";
 import { Route, Router } from "effect/ui";
 
 export const AppRoute = Route.union({
   /** `?counter=name` opens another counter. */
   Counter: Route.make("/", { search: { counter: Schema.optional(Schema.String) } }),
+  NewChat: Route.make("/chat"),
+  Chat: Route.make("/chat/:chatId", { params: { chatId: ChatId } }),
   /**
    * The login pages, the only ones that need no login. `?next=…` is the page to open after it, and
    * `?error=…` is there when someone comes back from Google without being logged in.

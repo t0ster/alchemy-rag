@@ -8,6 +8,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@alchemy.run/ai": "https://pkg.alchemy.run/@alchemy.run/ai/-/df93e6a7a8a22ddab0744f77ec6bf4ab55ea529a93581c6069b40731a4b4b786.tgz",
     "@alchemy.run/better-auth": "https://pkg.alchemy.run/@alchemy.run/better-auth/-/04ea2bb6008240a46cf21be17defce59bf5fed65e9637dc51ccc00aba8f47b98.tgz",
     "@alchemy.run/domain": "https://pkg.alchemy.run/@alchemy.run/domain/-/49f12f3c920aef08ea1db13251cd1a2eef5373e1472d81890e9c85e46a2da789.tgz",
     "@fontsource-variable/geist": "^5.3.1",

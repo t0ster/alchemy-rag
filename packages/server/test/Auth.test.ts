@@ -5,9 +5,8 @@ import * as NodeHttpServer from "@effect/platform-node/NodeHttpServer";
 import * as NodeWS from "@effect/platform-node/NodeWS";
 import { expect, it, vi } from "@effect/vitest";
 import { CounterId } from "@lad2/domain/Counter/Counter.id";
-import { CounterTotalLive } from "@lad2/domain/Counter/CounterTotal.view";
-import { Lad2 } from "@lad2/domain/Lad2.model";
 import { Lad2Api } from "@lad2/domain/Lad2Api.api";
+import { Lad2Test } from "@lad2/domain/testing";
 import { RuntimeContext } from "alchemy";
 import * as ConfigProvider from "effect/ConfigProvider";
 import * as Effect from "effect/Effect";
@@ -15,10 +14,12 @@ import * as Cookies from "effect/http/Cookies";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
+import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as HttpServer from "effect/http/HttpServer";
 import { HttpServerRequest } from "effect/http/HttpServerRequest";
 import * as Layer from "effect/Layer";
 import * as Queue from "effect/Queue";
+import * as Schema from "effect/Schema";
 import * as Socket from "effect/socket/Socket";
 import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
@@ -29,6 +30,7 @@ import { SessionLive } from "../src/Session.ts";
 const env = { SITE_URL: "https://lad2.test", GOOGLE_CLIENT_ID: "lad2", GOOGLE_CLIENT_SECRET: "a-test-secret" };
 
 // A real server on a free port. Users, sessions and counters are in memory, gone when the test ends.
+// Tests can ask `Auth` too.
 const site = (mail: Layer.Layer<Mail>) =>
   Layer.unwrap(
     Effect.gen(function* () {
@@ -42,8 +44,8 @@ const site = (mail: Layer.Layer<Mail>) =>
       );
     }),
   ).pipe(
-    Layer.provide([SessionLive, Lad2.layer(CounterTotalLive).pipe(Layer.provide(Domain.InMemory))]),
-    Layer.provide(Auth.layer({ secret: "a-test-secret-a-test-secret-a-test-secret" })),
+    Layer.provide([SessionLive, Lad2Test]),
+    Layer.provideMerge(Auth.layer({ secret: "a-test-secret-a-test-secret-a-test-secret" })),
     Layer.provide([Memory(), mail]),
     Layer.provide(ConfigProvider.layer(ConfigProvider.fromUnknown(env))),
     Layer.provideMerge(NodeHttpServer.layerTest),
@@ -81,7 +83,9 @@ it.live("without a cookie, nobody is logged in", () =>
     expect(response.status).toBe(200);
     // As text: Effect also reads an empty answer as null.
     expect(yield* response.text).toBe("null");
-  }).pipe(Effect.provide(World)),
+    const auth = yield* Auth;
+    expect(yield* auth.getSession(new Headers())).toBeNull();
+  }).pipe(Effect.provide([World, RuntimeContext.phantom])),
 );
 
 it.live("the login cookie only travels over https", () =>
@@ -93,19 +97,24 @@ it.live("the login cookie only travels over https", () =>
   }).pipe(Effect.provide(World)),
 );
 
+const LoggedIn = Schema.Struct({ user: Schema.Struct({ id: Schema.String }) });
+
 it.live("the code from the mail logs you in, once", () =>
   Effect.gen(function* () {
     const code = yield* mailedCode("ann@example.com");
     const login = yield* logIn("ann@example.com", code);
     expect(login.status).toBe(200);
 
-    const session = yield* HttpClient.get("/api/auth/get-session", {
-      headers: { cookie: Cookies.toCookieHeader(login.cookies) },
-    });
+    const auth = yield* Auth;
+    const { user } = yield* HttpClientResponse.schemaBodyJson(LoggedIn)(login);
+    const cookie = Cookies.toCookieHeader(login.cookies);
+    expect((yield* auth.getSession(new Headers({ cookie })))?.user.id).toBe(user.id);
+
+    const session = yield* HttpClient.get("/api/auth/get-session", { headers: { cookie } });
     expect(yield* session.json).toMatchObject({ user: { email: "ann@example.com", name: "" } });
 
     expect((yield* logIn("ann@example.com", code)).status).toBe(400);
-  }).pipe(Effect.provide(World)),
+  }).pipe(Effect.provide([World, RuntimeContext.phantom])),
 );
 
 it.live("someone new has no name, until they give one", () =>

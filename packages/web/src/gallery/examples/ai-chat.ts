@@ -26,6 +26,8 @@ const failingBuild = new Chat()
   .user("Fix the failing build")
   .sleep(600)
   .assistant(({ writer }) => {
+    writer.data("compaction", "context", { status: "in_progress" }).sleep(2000);
+    writer.data("compaction", "context", { status: "done" });
     writer.reasoning("I should run the build first and read the error.");
     writer.sleep(300);
     writer.tool("runCommand", { input: { command: "pnpm build" } }).sleep(1400).output({
@@ -186,6 +188,7 @@ const AiChatMessage = UiSchema.TaggedEnum({
   ChangedMenu: { menu: Schema.NullOr(Schema.Literals(["model", "effort"])) },
   PickedModel: { model: Schema.optional(Schema.String), effort: Schema.optional(Schema.String) },
   Scrolled: { scroll: MessageScrollerState },
+  ChangedContext: { open: Schema.Boolean },
   ToggledRow: { id: Schema.String, open: Schema.Boolean },
   ChangedTip: { tip: Schema.NullOr(Schema.String) },
   ClickedCopy: { id: Schema.String, text: Schema.String },
@@ -229,6 +232,7 @@ const Model = Schema.Struct({
   scroll: MessageScrollerState,
   // What is kept of a message is under its chat's id and its own, as `chat:message`.
   /** The agent's steps you opened or closed. */
+  contextOpen: Schema.Boolean,
   open: Schema.Record(Schema.String, Schema.Boolean),
   // These are of the open chat.
   tip: Schema.NullOr(Schema.String),
@@ -341,7 +345,7 @@ const aiChatDemo = (name: string, start?: Start) => {
       const step = $.set({
         chats: [...open, ...others], current: open[0]?.id ?? null, started: scripts.length + 1, runs: run === null ? 0 : 1,
         sidebar: sidebarStart, draft: "", files: [], picked: 0, model: "gpt-5", effort: "medium", menu: null, scroll: noScroll,
-        open: {}, tip: null, copied: null, editing: null,
+        contextOpen: false, open: {}, tip: null, copied: null, editing: null,
       });
       return run === null ? step : step.run(wait("chat-0", run));
     },
@@ -392,6 +396,7 @@ const aiChatDemo = (name: string, start?: Start) => {
       ChangedMenu: ($, { menu }) => $.evolve({ menu }),
       PickedModel: ($, { effort, model }) => $.evolve({ model: model ?? $.model.model, effort: effort ?? $.model.effort, menu: null }),
       Scrolled: ($, { scroll }) => $.evolve({ scroll }),
+      ChangedContext: ($, { open }) => $.evolve({ contextOpen: open }),
       ToggledRow: ($, { id, open }) => $.evolve({ open: { ...$.model.open, [id]: open } }),
       ChangedTip: ($, { tip }) => $.evolve({ tip }),
       ClickedCopy: ($, { id, text }) => $.run(CopyText.make({ id, text })),
@@ -437,6 +442,7 @@ const aiChatDemo = (name: string, start?: Start) => {
       const key = (id: string) => `${model.current}:${id}`;
       return AiChat(h, {
         t,
+        waitingLabel: t("aiChat.working"),
         sidebar: { state: model.sidebar, onChange: (sidebar) => AiChatMessage.ChangedSidebar({ sidebar }) },
         chats: model.chats.map((chat) => ({ id: chat.id, title: messageText(messagesOf(chat)[0] ?? { id: "", role: "user", parts: [] }), answering: chat.run !== null })),
         current: model.current,
@@ -445,6 +451,11 @@ const aiChatDemo = (name: string, start?: Start) => {
         messages,
         answering: chat?.run != null,
         streaming: (message) => chat?.run?.id === message.id,
+        context: chat && {
+          usage: { used: 10660, size: 128000 },
+          open: model.contextOpen,
+          onOpenChange: (open) => AiChatMessage.ChangedContext({ open }),
+        },
         rows: {
           isOpen: (id, initial) => model.open[key(id)] ?? initial,
           toggle: (id, open) => AiChatMessage.ToggledRow({ id: key(id), open }),
@@ -455,11 +466,13 @@ const aiChatDemo = (name: string, start?: Start) => {
           copied: model.copied,
           onCopy: (message) => AiChatMessage.ClickedCopy({ id: message.id, text: messageText(message) }),
           onRetry: AiChatMessage.ClickedRetry(),
-          editing: model.editing,
-          onEdit: (message) => AiChatMessage.ClickedEdit({ id: message.id }),
-          onEditText: (text) => AiChatMessage.UpdatedEdit({ text }),
-          onCancelEdit: AiChatMessage.CanceledEdit(),
-          onSendEdit: AiChatMessage.SentEdit(),
+          edit: {
+            editing: model.editing,
+            onEdit: (message) => AiChatMessage.ClickedEdit({ id: message.id }),
+            onEditText: (text) => AiChatMessage.UpdatedEdit({ text }),
+            onCancelEdit: AiChatMessage.CanceledEdit(),
+            onSendEdit: AiChatMessage.SentEdit(),
+          },
         },
         scroller: { state: model.scroll, onChange: (scroll) => AiChatMessage.Scrolled({ scroll }), autoScroll: true },
         suggestions: chat === undefined ? scripts.map((script) => messageText(script.get(1)[0]!)) : next === undefined ? [] : [messageText(next)],

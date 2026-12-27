@@ -1,9 +1,4 @@
-import * as Domain from "@alchemy.run/domain";
 import { expect, it } from "@effect/vitest";
-import { CounterTotalLive } from "@lad2/domain/Counter/CounterTotal.view";
-import { Lad2 } from "@lad2/domain/Lad2.model";
-import { Lad2Api } from "@lad2/domain/Lad2Api.api";
-import { Session } from "@lad2/domain/Session.middleware";
 import type { Language } from "@lad2/texts/Language";
 import { Effect, Layer } from "effect";
 import { KeyValueStore } from "effect/persistence";
@@ -14,12 +9,7 @@ import { TestHost } from "effect/ui/testing";
 import { vi } from "vitest";
 import { App } from "#App";
 import { AppRoute } from "#routes";
-
-const Counters = Lad2Api.layerClientInProcess.pipe(
-  Layer.provide(Lad2.layer(CounterTotalLive).pipe(Layer.provide(Domain.InMemory))),
-  // Lets everyone in: the server package tests the lock.
-  Layer.provide(Layer.succeed(Session, (effect) => effect)),
-);
+import { Client } from "./Client.ts";
 
 // better-auth's client keeps the `fetch` it finds when it loads, so this one has to be there before it.
 // The switch keeps the choice in the page's cookies, which here are a plain string.
@@ -40,7 +30,7 @@ const site = (url: string, user: { readonly email: string; readonly name: string
   return Layer.mergeAll(
     Router.memory({ routes: AppRoute, history: Router.memoryHistory(url) }),
     KeyValueStore.layerMemory,
-    Counters,
+    Client,
   ).pipe(Layer.provideMerge(TestHost.layer()));
 };
 
@@ -48,7 +38,7 @@ const site = (url: string, user: { readonly email: string; readonly name: string
 const openIn = (language: Language) =>
   HtmlPlay.make(App, Effect.map(Router.props(AppRoute), ({ route }) => ({ route, language })));
 
-const ann = { email: "ann@example.com", name: "Ann Lee" };
+const ann = { id: "ann", email: "ann@example.com", name: "Ann Lee" };
 
 /** Names and addresses, which stay as they are in every language, as does English in the switch. */
 const names = /^(Google|lad2|main|English|Ann|Lee|name@example\.com|ann@example\.com)$/;
@@ -78,6 +68,7 @@ it.effect.each([
   { page: "/login?error=access_denied", user: null },
   { page: "/login/name", user: { ...ann, name: "" } },
   { page: "/", user: ann },
+  { page: "/chat", user: ann },
   { page: "/no-such-page", user: ann },
 ])("no English is left on the Ukrainian $page", ({ page, user }) =>
   Effect.gen(function* () {

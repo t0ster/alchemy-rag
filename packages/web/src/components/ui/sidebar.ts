@@ -146,6 +146,7 @@ export const Sidebar = <M>(
         .class("group peer hidden text-sidebar-foreground md:block")
         .attrs({
           "data-state": open ? "expanded" : "collapsed",
+          inert: !open && collapsible === "offcanvas" ? "" : undefined,
           "data-collapsible": open ? "" : collapsible,
           "data-variant": variant,
           "data-side": side,

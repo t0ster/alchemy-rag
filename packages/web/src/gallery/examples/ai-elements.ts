@@ -870,7 +870,7 @@ export const aiElements: ReadonlyArray<readonly [name: string, entry: Entry]> = 
         name: "Default",
         demo: demo("Context", { open: false }, (h, { open }, set) =>
           h.div.class("flex justify-center py-12").children(
-            Context(h, { usage: { input: 8420, output: 1260, reasoning: 980, limit: 128000 }, open, onOpenChange: (open) => set({ open }) }),
+            Context(h, { t, usage: { input: 8420, output: 1260, reasoning: 980, limit: 128000 }, open, onOpenChange: (open) => set({ open }) }),
           ),
         ),
       },

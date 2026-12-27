@@ -2,7 +2,7 @@ import { Effect, Schema } from "effect";
 import { Query } from "effect/ui";
 import { authClient, AuthProblem } from "../services/Auth.ts";
 
-const User = Schema.Struct({ email: Schema.String, name: Schema.String });
+const User = Schema.Struct({ id: Schema.String, email: Schema.String, name: Schema.String });
 export type User = typeof User.Type;
 
 /** Who is logged in, if anyone. A login and a new name `invalidates` this, so that the server is asked again. */

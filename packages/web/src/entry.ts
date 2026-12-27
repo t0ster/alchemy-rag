@@ -11,7 +11,7 @@ import { BrowserHost, BrowserRouter } from "effect/ui/html";
 import { App } from "./App.ts";
 import { AppRoute } from "./routes.ts";
 
-// Commands go over HTTP; the live count is pushed over a WebSocket.
+// Commands go over HTTP; views such as the count and the chat list update over WebSockets.
 const Connection = Lad2Api.layerClient.pipe(
   Layer.provide(Domain.protocolWebSocket(`${location.origin}/api`)),
   Layer.provide(Layer.merge(FetchHttpClient.layer, Socket.layerWebSocketConstructorGlobal)),

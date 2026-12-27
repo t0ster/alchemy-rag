@@ -7,7 +7,7 @@ import { Command, Component, Head, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Alert, AlertAction, AlertTitle } from "#components/ui/alert";
 import { Button, ButtonLink } from "#components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "#components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader } from "#components/ui/card";
 import { Language } from "#language/components/Language";
 import { Lad2UI } from "#Lad2UI";
 import { AppRoute } from "#routes";
@@ -79,10 +79,9 @@ export const CounterPageNoDeps = Html.component({
             ? t("counter.reconnecting")
             : t("counter.live");
     const problem = model.problem;
-    return h.main.class("flex min-h-svh flex-col items-center justify-center gap-4 p-4").children(
+    return h.div.class("flex min-h-0 flex-1 overflow-auto flex-col items-center justify-center gap-4 p-4").children(
       Card(h, { class: "w-full max-w-sm" }).children(
         CardHeader(h).children(
-          h.h1.children(CardTitle(h).children(t("counter.title", { id: h.props.counterId }))),
           CardDescription(h).children(status),
         ),
         CardContent(h, { class: "grid gap-4" }).children(
@@ -121,6 +120,7 @@ export const CounterPageNoDeps = Html.component({
           }).children(t("counter.add")),
         ),
       ),
+      ButtonLink(h, { variant: "outline" }).attr("href", AppRoute.NewChat.href()).children(t("chat.title")),
       ButtonLink(h, { variant: "link", size: "sm" }).attr("href", AppRoute.Gallery.href()).children(t("counter.gallery")),
     );
   },

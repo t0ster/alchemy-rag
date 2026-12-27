@@ -63,7 +63,7 @@ export const PromptInput = <M>(h: Html.H<M>, options: PromptInputOptions<M>) => 
         ),
       promptTextarea(h, options),
       InputGroupAddon(h, { align: "block-end" }).children(
-        InputGroupButton(h, { type: "button", size: "icon-sm", variant: "outline", class: "rounded-full", onPress: options.onAttach })
+        options.onAttach !== undefined && InputGroupButton(h, { type: "button", size: "icon-sm", variant: "outline", class: "rounded-full", onPress: options.onAttach })
           .attr("aria-label", t("ui.prompt.attach"))
           .children(Icon(h, Plus)),
         options.children,
@@ -72,12 +72,12 @@ export const PromptInput = <M>(h: Html.H<M>, options: PromptInputOptions<M>) => 
               type: "submit",
               size: "icon-sm",
               variant: "default",
-              class: `rounded-full ${options.sendClass ?? ""}`,
+              class: `ml-auto rounded-full ${options.sendClass ?? ""}`,
               disabled: !options.canSend,
             })
               .attr("aria-label", t("ui.prompt.send"))
               .children(Icon(h, ArrowUp))
-          : InputGroupButton(h, { type: "button", size: "icon-sm", variant: "default", class: `rounded-full ${options.sendClass ?? ""}`, onPress: options.onStop })
+          : InputGroupButton(h, { type: "button", size: "icon-sm", variant: "default", class: `ml-auto rounded-full ${options.sendClass ?? ""}`, onPress: options.onStop })
               .attr("aria-label", t("ui.prompt.stop"))
               .children(Icon(h, Square, { class: "fill-current" })),
       ),

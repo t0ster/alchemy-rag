@@ -1,4 +1,4 @@
-import { BetterAuth } from "@alchemy.run/better-auth";
+import { BetterAuth, type BetterAuthApiError } from "@alchemy.run/better-auth";
 import { pickLanguage } from "@lad2/texts/Language";
 import { textsIn } from "@lad2/texts/texts";
 import { RuntimeContext } from "alchemy";
@@ -17,8 +17,14 @@ export class Auth extends Context.Service<
   {
     /** Answers every request under /api/auth. */
     readonly fetch: HttpEffect<RuntimeContext>;
-    /** Whether the cookie in these headers belongs to someone who is logged in. */
-    readonly isLoggedIn: (headers: Headers) => Effect.Effect<boolean, never, RuntimeContext>;
+    /** Who the login cookie in these headers belongs to, or `null` when nobody is logged in. */
+    readonly getSession: (
+      headers: Headers,
+    ) => Effect.Effect<
+      { readonly user: { readonly id: string; readonly name: string } } | null,
+      BetterAuthApiError,
+      RuntimeContext
+    >;
   }
 >()("Lad2/Auth") {
   /**
@@ -84,11 +90,7 @@ export class Auth extends Context.Service<
           fetch,
           // A login in use is made to last longer, which takes a new cookie. Only `fetch` can send one,
           // so this leaves the login as it is.
-          isLoggedIn: (headers) =>
-            api.getSession({ headers, query: { disableRefresh: true } }).pipe(
-              Effect.map((session) => session !== null),
-              Effect.orDie,
-            ),
+          getSession: (headers) => api.getSession({ headers, query: { disableRefresh: true } }),
         };
       }),
     );
