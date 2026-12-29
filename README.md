@@ -1,12 +1,16 @@
-# lad2
+# Alchemy RAG
 
-Ask questions about a shared PDF library. The assistant cites the pages it uses. Built with [Effect](https://effect.website/) and [Alchemy](https://alchemy.run/) on Cloudflare.
+A full-stack example of retrieval-augmented generation (RAG) with [Effect](https://effect.website/) and [Alchemy](https://alchemy.run/) on Cloudflare.
 
-Workers serve the app, Durable Objects manage chat sessions, and R2 stores PDFs. Workflows coordinate extraction in Containers and indexing with Workers AI and Vectorize.
+Ask a question about your PDFs. The assistant searches the library, cites the pages behind its answer, and tells you when the documents don’t cover the question.
 
-PDFs are split into page-aware chunks, embedded with BGE-M3 and indexed in Vectorize. Each search reranks 20 candidates down to five passages.
+https://github.com/user-attachments/assets/eda2ad1d-bbe9-4e40-a54a-d592e13ef7e2
 
-## Run
+- **Chat** — Stream replies, preview citations, and open the original PDF at the cited page. The [Effect UI frontend](packages/web/src/pages/Chat.ts) supports English and Ukrainian via [i18next](https://www.i18next.com/).
+- **Retrieval** — Workers AI embeds passages with BGE-M3 and reranks the top 20 Vectorize matches. The assistant gets five passages per search and can search again.
+- **Evals** — [100 questions across 30 NASA PDFs](docs/EVALS.md) test retrieval, answer quality, citations, and refusals.
+
+## Quickstart
 
 Requires Bun, Docker and an Alchemy profile with Cloudflare access.
 
@@ -20,6 +24,12 @@ bun run dev
 In another terminal, run `bun run ingest document.pdf`.
 
 Open `/chat` on the dev site and sign in (codes are in `.alchemy/local/email`). Ask about the PDF, then hover over a numbered citation and select **Open PDF** to see the source page.
+
+## Developing with coding agents
+
+We built this example to see how much feedback a coding agent can get before running the app. Change the inputs to [`StartChat`](packages/domain/src/Chat/StartChat.command.ts) in Alchemy Domain and run `bun run check`. TypeScript points to any incompatible calls in the UI.
+
+The same check covers Effect dependencies and Alchemy’s Cloudflare bindings. Run the [NASA benchmark](#nasa-benchmark) to measure how changes affect retrieval and answer quality.
 
 ## NASA benchmark
 
