@@ -48,6 +48,7 @@ export const en = {
     ServerUnreachable: "We couldn't reach the server. Reload to try again.",
   },
   counter: {
+    label: "Counter",
     title: "Counter: {{id}}",
     stopped: "Live updates stopped. Reload to reconnect.",
     connecting: "Connecting…",

@@ -5,7 +5,7 @@ import { SquarePen } from "lucide";
 import { Button } from "./ui/button.ts";
 import { Icon, type Slot } from "./ui/lib/ui.ts";
 import {
-  Sidebar, SidebarContent, type SidebarControl, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarInset,
+  Sidebar, SidebarContent, type SidebarControl, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarInset,
   SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger,
 } from "./ui/sidebar.ts";
 import { Spinner } from "./ui/spinner.ts";
@@ -86,7 +86,6 @@ const Chats = <M>(h: Html.H<M>, options: FrameOptions<M>) => {
   return Sidebar(h, options.sidebar, { t }).children(
     SidebarHeader(h).children(
       SidebarMenu(h).children(
-        options.navigation,
         SidebarMenuItem(h).children(
           SidebarMenuButton(h, { element: h.button.attr("type", "button").on("click", options.onNewChat) }).children(
             Icon(h, SquarePen),
@@ -109,5 +108,6 @@ const Chats = <M>(h: Html.H<M>, options: FrameOptions<M>) => {
         options.archive.chats.length > 0 && SidebarMenu(h).children(options.archive.chats.map(row)),
       ),
     ),
+    options.navigation && SidebarFooter(h).children(SidebarMenu(h).children(options.navigation)),
   );
 };

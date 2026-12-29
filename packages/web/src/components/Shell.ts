@@ -6,12 +6,14 @@ import { Option, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
 import { Command, Component, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
+import { Hash } from "lucide";
 import { Lad2UI } from "#Lad2UI";
 import { Language } from "#language/components/Language";
 import { CounterPage } from "#pages/Counter";
 import { AppNavigation, AppRoute } from "#routes";
 import { ChatControls, DeleteChatDialog } from "./ChatControls.ts";
 import { Frame } from "./Frame.ts";
+import { Icon } from "./ui/lib/ui.ts";
 import { SidebarMenuButton, SidebarMenuItem, SidebarState, sidebarStart } from "./ui/sidebar.ts";
 
 const ChatPage = Component.lazy("ChatPage", () => import("#pages/Chat").then((module) => module.ChatPage));
@@ -152,7 +154,7 @@ const ShellNoDeps = Html.component({
         SidebarMenuButton(h, {
           isActive: counterId !== null,
           element: h.button.attr("type", "button").on("click", ShellMessage.ClickedCounter()),
-        }).children(t("app.toCounter")),
+        }).children(Icon(h, Hash), t("counter.label")),
       ),
       sidebar: { state: model.sidebar, onChange: (sidebar) => ShellMessage.ChangedSidebar({ sidebar }) },
       chats: summaries,
