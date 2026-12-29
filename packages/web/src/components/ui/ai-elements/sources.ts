@@ -19,7 +19,9 @@ export const Sources = <M>(
     collapsibleRow(h, options.rows, {
       id: options.id,
       initial: true,
-      line: row(h, { icon: Globe, title: `Used ${options.sources.length} sources` }),
-      content: Trace(h).children(options.sources.map((source) => SourceLink(h, source))),
+      line: row(h, { icon: Globe, title: options.sources.length === 1 ? "Used 1 source" : `Used ${options.sources.length} sources` }),
+      content: Trace(h).children(options.sources.map((source) =>
+        SourceLink(h, source.reference ? { ...source, title: `[${source.reference}] ${source.title ?? source.url}` } : source),
+      )),
     }),
   );

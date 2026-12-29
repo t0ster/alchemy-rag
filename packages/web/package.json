@@ -8,13 +8,13 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@alchemy.run/ai": "https://pkg.alchemy.run/@alchemy.run/ai/-/df93e6a7a8a22ddab0744f77ec6bf4ab55ea529a93581c6069b40731a4b4b786.tgz",
-    "@alchemy.run/better-auth": "https://pkg.alchemy.run/@alchemy.run/better-auth/-/04ea2bb6008240a46cf21be17defce59bf5fed65e9637dc51ccc00aba8f47b98.tgz",
-    "@alchemy.run/domain": "https://pkg.alchemy.run/@alchemy.run/domain/-/49f12f3c920aef08ea1db13251cd1a2eef5373e1472d81890e9c85e46a2da789.tgz",
+    "@alchemy.run/ai": "https://pkg.alchemy.run/@alchemy.run/ai/-/540685a9f823c598d785cb66aab7025c1412560e6a2ae5635d1fced618532345.tgz",
+    "@alchemy.run/better-auth": "https://pkg.alchemy.run/@alchemy.run/better-auth/-/3e4c7f817efb0121d488967724b26cd89b60951c906c488c77e53f1bcccc4a3e.tgz",
+    "@alchemy.run/domain": "https://pkg.alchemy.run/@alchemy.run/domain/-/82693196178b865e4e2ed3c805ee972d8f9a461ce1115a2062f788df7a81dd70.tgz",
     "@fontsource-variable/geist": "^5.3.1",
     "@lad2/domain": "workspace:*",
     "@lad2/texts": "workspace:*",
-    "alchemy": "https://pkg.alchemy.run/alchemy/-/ffbabbea9091e28435451c6e4bb3e1c3da882b65226cd8dd67ddd6206544f2e5.tgz",
+    "alchemy": "https://pkg.alchemy.run/alchemy/-/7aedcf369c12b38050635c486c3795e25cd9d40e03bcd6382a91fb470fd762c9.tgz",
     "better-auth": "^1.7.5",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",

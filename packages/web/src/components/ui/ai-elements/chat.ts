@@ -13,7 +13,7 @@ import {
 import { Trace } from "../trace.ts";
 import { AssistantMessage, UserMessage } from "./message.ts";
 import { Reasoning } from "./reasoning.ts";
-import { Tool } from "./tool.ts";
+import { RunCommandTool } from "./run-command.tool.ts";
 
 /** The agent's thinking and its tool calls, in the order they came. */
 export const Steps = <M>(
@@ -26,7 +26,7 @@ export const Steps = <M>(
     return part.type === "reasoning"
       ? [Reasoning(h, { t, id, text: part.text, running: streaming && part.state === "streaming", rows })]
       : part.type === "tool"
-        ? [Tool(h, { t, id, part: part as ToolPart, streaming, rows })]
+        ? [RunCommandTool(h, { t, id, part: part as ToolPart, streaming, rows })]
         : [];
   });
   return steps.length > 0 && Trace(h).children(steps);

@@ -5,6 +5,6 @@
   "sideEffects": false,
   "exports": { "./testing": "./test/Lad2.ts", "./*": "./src/*.ts" },
   "scripts": { "test": "vitest run" },
-  "dependencies": { "@alchemy.run/ai": "https://pkg.alchemy.run/@alchemy.run/ai/-/df93e6a7a8a22ddab0744f77ec6bf4ab55ea529a93581c6069b40731a4b4b786.tgz", "@alchemy.run/domain": "https://pkg.alchemy.run/@alchemy.run/domain/-/49f12f3c920aef08ea1db13251cd1a2eef5373e1472d81890e9c85e46a2da789.tgz", "alchemy": "https://pkg.alchemy.run/alchemy/-/ffbabbea9091e28435451c6e4bb3e1c3da882b65226cd8dd67ddd6206544f2e5.tgz", "effect": "4.2.2" },
+  "dependencies": { "@alchemy.run/ai": "https://pkg.alchemy.run/@alchemy.run/ai/-/540685a9f823c598d785cb66aab7025c1412560e6a2ae5635d1fced618532345.tgz", "@alchemy.run/domain": "https://pkg.alchemy.run/@alchemy.run/domain/-/82693196178b865e4e2ed3c805ee972d8f9a461ce1115a2062f788df7a81dd70.tgz", "alchemy": "https://pkg.alchemy.run/alchemy/-/7aedcf369c12b38050635c486c3795e25cd9d40e03bcd6382a91fb470fd762c9.tgz", "effect": "4.2.2" },
   "devDependencies": { "@effect/platform-node": "4.2.2", "@effect/vitest": "4.2.2", "vitest": "^4" }
 }

@@ -7,7 +7,7 @@ import { collapsibleRow, commandOutput, row, type Rows } from "../lib/trace-rows
 export type CommandPart = ToolPart<{ readonly command: string }, { readonly stdout: string }>;
 
 /** A command the agent runs. It opens on the output once there is one. Draw it inside `Trace`. */
-export const Tool = <M>(
+export const RunCommandTool = <M>(
   h: Html.H<M>,
   options: {
     readonly t: Texts;

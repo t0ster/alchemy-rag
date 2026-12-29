@@ -10,6 +10,7 @@ import { Chat as ChatThread } from "#components/ui/ai-elements/chat";
 import { Checkpoint } from "#components/ui/ai-elements/checkpoint";
 import { Confirmation } from "#components/ui/ai-elements/confirmation";
 import { Context } from "#components/ui/ai-elements/context";
+import { SearchDocumentsTool } from "#components/ui/ai-elements/search-documents.tool";
 import { type FileNode, FileTree } from "#components/ui/ai-elements/file-tree";
 import { type CitationSource, InlineCitation } from "#components/ui/ai-elements/inline-citation";
 import { AssistantMessage, MessageAction, UserMessage } from "#components/ui/ai-elements/message";
@@ -25,7 +26,7 @@ import { Suggestions } from "#components/ui/ai-elements/suggestion";
 import { Task, type TaskData } from "#components/ui/ai-elements/task";
 import { Terminal } from "#components/ui/ai-elements/terminal";
 import { TestResults, type Suite } from "#components/ui/ai-elements/test-results";
-import { Tool } from "#components/ui/ai-elements/tool";
+import { RunCommandTool } from "#components/ui/ai-elements/run-command.tool";
 import { Markdown } from "#components/ui/lib/markdown";
 import { Badge } from "#components/ui/badge";
 import { Button } from "#components/ui/button";
@@ -876,6 +877,29 @@ export const aiElements: ReadonlyArray<readonly [name: string, entry: Entry]> = 
       },
     ],
   },
+  "document-search": {
+    title: "Document Search",
+    description: "Expand a search to read the matching passages.",
+    examples: [
+      {
+        name: "Default",
+        demo: rowsDemo("DocumentSearch", (h, rows) =>
+          Trace(h).children(
+            SearchDocumentsTool(h, {
+              id: "search",
+              rows,
+              streaming: false,
+              part: {
+                type: "tool", name: "searchDocuments", id: "search", state: "output-available",
+                input: { query: "Hubble optics" },
+                output: { results: [{ title: "Hubble Space Telescope · p. 1", description: "The primary mirror measures 2.4 meters across." }] },
+              },
+            }),
+          ),
+        ),
+      },
+    ],
+  },
   "file-tree": {
     title: "File Tree",
     description: "The files the agent changed, as a folder tree.",
@@ -1119,7 +1143,7 @@ export const aiElements: ReadonlyArray<readonly [name: string, entry: Entry]> = 
                   calls.map((part) =>
                     part.state === "output-error"
                       ? StackTrace(h, { id: `${message.id}/${part.id}`, stack: part.errorText ?? "", rows: api.rows })
-                      : Tool(h, { t, part, streaming, rows: api.rows }),
+                      : RunCommandTool(h, { t, part, streaming, rows: api.rows }),
                   ),
                 ),
                 reply(h, message),
@@ -1320,7 +1344,7 @@ export const aiElements: ReadonlyArray<readonly [name: string, entry: Entry]> = 
               return [
                 calls.length > 0 && Trace(h).children(
                   calls.map((part) =>
-                    Tool(h, {
+                    RunCommandTool(h, {
                       t,
                       id: `${message.id}/${part.id}`, part, streaming, rows: api.rows,
                       initial: api.settled && part.state === "output-error",
@@ -1341,7 +1365,7 @@ export const aiElements: ReadonlyArray<readonly [name: string, entry: Entry]> = 
               command("pnpm dev", { state: "output-error", errorText: "Command timed out after 120 seconds." }),
               command("rm -rf dist", { state: "output-denied" }),
               command("pnpm test"),
-            ].map((part) => Tool(h, { t, part, streaming: true, rows })),
+            ].map((part) => RunCommandTool(h, { t, part, streaming: true, rows })),
           ),
         ),
       },

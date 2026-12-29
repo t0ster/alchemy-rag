@@ -159,8 +159,36 @@ const signupTests = new Chat()
 All four pass.`);
   });
 
+const overview = "https://www.nasa.gov/wp-content/uploads/2015/02/hst_overview_fact_sheet.pdf";
+const optics = {
+  title: "Hubble Space Telescope – An Overview · p. 1",
+  url: `${overview}#page=1`,
+  reference: 1,
+  description: "Hubble observes above the atmosphere. Its primary mirror measures 2.4 meters across.",
+};
+const pointing = {
+  title: "Hubble Space Telescope – An Overview · p. 2",
+  url: `${overview}#page=2`,
+  reference: 2,
+  description: "Hubble uses reaction wheels to turn and gyroscopes to measure its motion.",
+};
+
+const documentSearch = new Chat()
+  .user("How does Hubble take such sharp photos?")
+  .sleep(400)
+  .assistant(({ writer }) => {
+    writer.tool("searchDocuments", { input: { query: "Hubble optics and pointing accuracy" } })
+      .sleep(1600).output({ results: [optics, pointing] });
+    writer.sleep(300).text("Hubble orbits above the turbulent air that makes stars twinkle. Its 2.4-meter mirror collects faint light without that atmospheric blur. ");
+    writer.text(`[1](${optics.url})`);
+    writer.sourceUrl(optics);
+    writer.text("\n\nIt also has to hold its aim. Reaction wheels turn the telescope, gyroscopes track its motion, and guidance sensors lock onto stars to keep the image steady. ");
+    writer.text(`[2](${pointing.url})`);
+    writer.sourceUrl(pointing);
+  });
+
 /** The tasks the agent knows. A new chat offers the first message of each. */
-const scripts = [failingBuild, unusedDependencies, darkMode, signupTests];
+const scripts = [failingBuild, unusedDependencies, darkMode, signupTests, documentSearch];
 
 /** The reply to a message that is in no script. */
 const unknown = new Chat()
@@ -262,7 +290,7 @@ type Model = typeof Model.Type;
 const messagesOf = (chat: ChatSession | undefined): ReadonlyArray<ChatMessage> => chat?.messages ?? [];
 const openChat = (model: Model) => model.chats.find((chat) => chat.id === model.current);
 // Like the replies, generated titles are scripted in the gallery.
-const titles = ["Build failure", "Unused dependencies", "Dark mode settings", "Signup form tests"];
+const titles = ["Build failure", "Unused dependencies", "Dark mode settings", "Signup form tests", "Hubble’s sharp images"];
 const summary = (chat: ChatSession) => ({ id: chat.id, title: chat.title, answering: chat.run !== null });
 
 const put = (chats: ReadonlyArray<ChatSession>, chat: ChatSession) =>
@@ -586,10 +614,11 @@ const aiChatDemo = (name: string, start?: Start) => {
 
 export const aiChat: Entry = {
   title: "AI chat",
-  description: "Ask a coding agent to change your code, in chats you switch between. The agent is a script that plays in your browser.",
+  description: "Search a document or ask for a code change. The agent is a script that plays in your browser.",
   examples: [
     // Your first visit: no chats yet.
     { name: "New chat", demo: aiChatDemo("NewChat") },
+    { name: "Document search", demo: aiChatDemo("DocumentSearch", { script: 4, messages: documentSearch.get(1), answering: true }) },
     { name: "Answering", demo: aiChatDemo("Answering", { script: 0, messages: failingBuild.get(1), answering: true }) },
     { name: "Answered", demo: aiChatDemo("Answered", { script: 1, messages: unusedDependencies.get(2) }) },
     // You stopped it during the second build.

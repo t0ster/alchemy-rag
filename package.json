@@ -8,21 +8,24 @@
     "deploy": "alchemy deploy",
     "destroy": "alchemy destroy",
     "check": "tsc -b && depcruise packages/web/src",
-    "test": "bun run --filter './packages/*' test",
+    "test": "bun run --filter './packages/*' test && vitest run evals",
+    "ingest": "bun scripts/ingest.ts",
+    "eval": "bun scripts/eval.ts",
     "smoke": "bun scripts/smoke.ts"
   },
   "dependencies": {
-    "@alchemy.run/cloudflare": "https://pkg.alchemy.run/@alchemy.run/cloudflare/-/b164cb4188eab521082b5174411b18e2dbad5f5aa07e83750af6605ac3a102ad.tgz",
-    "@alchemy.run/domain": "https://pkg.alchemy.run/@alchemy.run/domain/-/49f12f3c920aef08ea1db13251cd1a2eef5373e1472d81890e9c85e46a2da789.tgz",
+    "@alchemy.run/cloudflare": "https://pkg.alchemy.run/@alchemy.run/cloudflare/-/591334f5e9564d0db46d6afeb9afd197d44595915380e16297b45f318f2209e5.tgz",
+    "@alchemy.run/domain": "https://pkg.alchemy.run/@alchemy.run/domain/-/82693196178b865e4e2ed3c805ee972d8f9a461ce1115a2062f788df7a81dd70.tgz",
     "@effect/platform-bun": "4.2.2",
     "@effect/platform-node": "4.2.2",
     "@lad2/domain": "workspace:*",
     "@lad2/server": "workspace:*",
-    "alchemy": "https://pkg.alchemy.run/alchemy/-/ffbabbea9091e28435451c6e4bb3e1c3da882b65226cd8dd67ddd6206544f2e5.tgz",
+    "alchemy": "https://pkg.alchemy.run/alchemy/-/7aedcf369c12b38050635c486c3795e25cd9d40e03bcd6382a91fb470fd762c9.tgz",
     "effect": "4.2.2"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "latest",
+    "@effect/ai-openai": "4.2.2",
     "@effect/vitest": "4.2.2",
     "@types/bun": "latest",
     "dependency-cruiser": "^18.9.1",

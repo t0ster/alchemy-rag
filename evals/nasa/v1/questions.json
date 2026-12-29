@@ -1,0 +1,1377 @@
+[
+  {
+    "id": "nasa-001",
+    "category": "direct_factual",
+    "question": "How long was the Ikhana flight delayed when GPS testing was taking place nearby?",
+    "answer": "24 hours.",
+    "evidence": [
+      {
+        "documentId": "L1LL5CX6jqB2ZhYAFfMpvAg6qONfmIn5YfUJzNAsXeM",
+        "page": 78,
+        "text": "On one occasion, an Ikhana flight was delayed 24 hours due to nearby GPS testing activities."
+      }
+    ]
+  },
+  {
+    "id": "nasa-002",
+    "category": "direct_factual",
+    "question": "At what rate was the Space Infrared Telescope Facility (SIRTF) drifting away from Earth, in astronomical units per year?",
+    "answer": "0.1 astronomical units per year.",
+    "evidence": [
+      {
+        "documentId": "oMjBVtVVMqUhcNwXPYqkP5bj4ddugBTJCuKEWUKkwzo",
+        "page": 151,
+        "text": "SIRTF is drifting away from Earth at a rate of 0.1 Astronomical Units (AU) per year."
+      }
+    ]
+  },
+  {
+    "id": "nasa-003",
+    "category": "direct_factual",
+    "question": "Approximately how far from Earth is the galaxy system Arp-Madore 2026-424?",
+    "answer": "About 700 million light-years.",
+    "evidence": [
+      {
+        "documentId": "g1pSi4cHY41Gp0FwYXQJA0XRgFcSxpIznA3h-1cJmAk",
+        "page": 11,
+        "text": "The entire system, located about 700 million light-years from Earth, is cataloged as Arp-Madore 2026-424."
+      }
+    ]
+  },
+  {
+    "id": "nasa-004",
+    "category": "direct_factual",
+    "question": "On what date did the Huygens probe land on Titan?",
+    "answer": "January 14, 2005.",
+    "evidence": [
+      {
+        "documentId": "aZMJvR2Ykjzgf617OLh7fHYNY9HLyClw6k0CIJJTKPQ",
+        "page": 57,
+        "text": "The images were taken as Huygens descended through Titan’s atmosphere to land on the moon’s surface on January 14, 2005."
+      }
+    ]
+  },
+  {
+    "id": "nasa-005",
+    "category": "direct_factual",
+    "question": "How many scientific instruments had NASA and ESA manufactured for Hubble by the time of the telescope overview?",
+    "answer": "15 scientific instruments.",
+    "evidence": [
+      {
+        "documentId": "lInB5CiJnGXKbsuCaroEi3eVkGnvMpaqqwLv_UbRqHw",
+        "page": 29,
+        "text": "Over the years, NASA and ESA have manufactured 15 scientific instruments for Hubble."
+      }
+    ]
+  },
+  {
+    "id": "nasa-006",
+    "category": "semantic_paraphrase",
+    "question": "What was the SMILES instrument meant to chart worldwide, and in which layer of the atmosphere?",
+    "answer": "It was designed to map gases in the stratosphere.",
+    "evidence": [
+      {
+        "documentId": "IuwcXBGMBW3cPiQbpc8MxxzJLU8CyRs0NKW9S1RgT4g",
+        "page": 28,
+        "text": "The Superconducting Submillimeter-Wave Limb Emission Sounder (SMILES) was a sensitive submillimeter sounder designed to globally map stratospheric gases."
+      }
+    ]
+  },
+  {
+    "id": "nasa-007",
+    "category": "semantic_paraphrase",
+    "question": "If I look at a Seyfert galaxy, what can I usually make out that the glare from other active galactic nuclei tends to hide?",
+    "answer": "The host galaxy itself remains visible.",
+    "evidence": [
+      {
+        "documentId": "4YVhBlAe5Zo0qyE5eJY9DIs4lkyqfr_rXnf7NN1qvOs",
+        "page": 19,
+        "text": "Seyfert galaxies are unique among AGNs because their galaxies are visible – typically for other AGNs, the nuclei are so bright that they drown out their host galaxies."
+      }
+    ]
+  },
+  {
+    "id": "nasa-008",
+    "category": "semantic_paraphrase",
+    "question": "What did Edwin Hubble infer about the universe from distances estimated with pulsating Cepheid stars?",
+    "answer": "The universe is expanding rather than remaining static.",
+    "evidence": [
+      {
+        "documentId": "g1pSi4cHY41Gp0FwYXQJA0XRgFcSxpIznA3h-1cJmAk",
+        "page": 43,
+        "text": "Another American astronomer, Edwin Hubble, later used these distances gauged by Cepheid variables to help determine that the universe is not static, as most people believed, but expanding."
+      }
+    ]
+  },
+  {
+    "id": "nasa-009",
+    "category": "semantic_paraphrase",
+    "question": "What change to the proposed SIRTF setup would let the telescope avoid contamination from its host spacecraft?",
+    "answer": "The working group proposed making SIRTF a free-flying satellite.",
+    "evidence": [
+      {
+        "documentId": "oMjBVtVVMqUhcNwXPYqkP5bj4ddugBTJCuKEWUKkwzo",
+        "page": 60,
+        "text": "To prevent contamination, the working group proposed that SIRTF be a free-flying satellite."
+      }
+    ]
+  },
+  {
+    "id": "nasa-010",
+    "category": "semantic_paraphrase",
+    "question": "How does Hubble keep running when Earth blocks the sunlight, and how long does that stretch typically last per orbit?",
+    "answer": "It runs on batteries for about 36 minutes of each 95-minute orbit.",
+    "evidence": [
+      {
+        "documentId": "lInB5CiJnGXKbsuCaroEi3eVkGnvMpaqqwLv_UbRqHw",
+        "page": 37,
+        "text": "Batteries are used to allow the telescope to operate while in Earth’s shadow, approximately 36 minutes out of each 95-minute orbit."
+      }
+    ]
+  },
+  {
+    "id": "nasa-011",
+    "category": "multi_page",
+    "question": "Which moons shape the Encke and Keeler gaps in Saturn’s rings, and what does each one do to its gap?",
+    "answer": "Pan keeps the Encke gap open. The gravity of Daphnis creates waves along the edges of the Keeler Gap.",
+    "evidence": [
+      {
+        "documentId": "aZMJvR2Ykjzgf617OLh7fHYNY9HLyClw6k0CIJJTKPQ",
+        "page": 28,
+        "text": "Saturn’s moon, Pan (17 miles or 28 kilometers across, near image center), keeps open the Encke gap."
+      },
+      {
+        "documentId": "aZMJvR2Ykjzgf617OLh7fHYNY9HLyClw6k0CIJJTKPQ",
+        "page": 38,
+        "text": "This close-up view of the Keeler Gap, which is near the outer edge of Saturn's main rings, shows in great detail just how much the moon Daphnis affects the edges of the gap. Daphnis creates waves in the edges of the gap through its gravitational influence."
+      }
+    ]
+  },
+  {
+    "id": "nasa-012",
+    "category": "multi_page",
+    "question": "When was STIS installed on Hubble, and which component did astronauts replace to restore it after it failed?",
+    "answer": "STIS was installed during Servicing Mission 2 in 1997. Astronauts replaced its low-voltage power-supply board.",
+    "evidence": [
+      {
+        "documentId": "lInB5CiJnGXKbsuCaroEi3eVkGnvMpaqqwLv_UbRqHw",
+        "page": 18,
+        "text": "In 1997, Servicing Mission 2 vastly improved Hubble ’s spectroscopic capabilities with the insertion of the Space Telescope Imaging Spectrograph (STIS)."
+      },
+      {
+        "documentId": "lInB5CiJnGXKbsuCaroEi3eVkGnvMpaqqwLv_UbRqHw",
+        "page": 22,
+        "text": "STIS had stopped working in 2004; to recover it, astronauts replaced a low-voltage power-supply board."
+      }
+    ]
+  },
+  {
+    "id": "nasa-013",
+    "category": "multi_page",
+    "question": "What coolant did Freeman Hall use for his 1962 infrared sky survey, and what boiling point in kelvin does the infrared astronomy table list for it?",
+    "answer": "Hall used frozen carbon dioxide (dry ice). The table lists 195 K.",
+    "evidence": [
+      {
+        "documentId": "oMjBVtVVMqUhcNwXPYqkP5bj4ddugBTJCuKEWUKkwzo",
+        "page": 45,
+        "text": "The Air Force, through its Cambridge Research Laboratories (AFCRL), funded the work of physicist Freeman F. Hall, who conducted a sky survey in 1962 at the ITT Federal Laboratory in Sylmar, California, using lead-sulfide (PbS) detectors that operated primarily in the 1- to 3-micron range, just a little longer than optical wavelengths.4 However, viewing from the ground involved cooling the instruments down so that ambient heat would not saturate the sensors, rendering them unable to detect celestial infrared sources. As a coolant, Hall used frozen carbon dioxide (dry ice)."
+      },
+      {
+        "documentId": "oMjBVtVVMqUhcNwXPYqkP5bj4ddugBTJCuKEWUKkwzo",
+        "page": 34,
+        "text": "Boiling Point Celsius Fahrenheit Kelvin Carbon dioxide (“dry ice”) –79°C –109°F 195 K"
+      }
+    ]
+  },
+  {
+    "id": "nasa-014",
+    "category": "cross_document",
+    "question": "What makes hot water vapor in brown dwarf atmospheres hard to detect from the ground, and has Hubble identified that same molecule in the atmospheres of planets beyond our solar system?",
+    "answer": "Water vapor in Earth’s atmosphere interferes with ground observations. Yes, Hubble has detected water vapor in exoplanet atmospheres.",
+    "evidence": [
+      {
+        "documentId": "g1pSi4cHY41Gp0FwYXQJA0XRgFcSxpIznA3h-1cJmAk",
+        "page": 12,
+        "text": "Hot water vapor in the atmospheres of brown dwarfs cannot be easily detected from Earth’s surface because water vapor in our own atmosphere interferes with the observations."
+      },
+      {
+        "documentId": "lInB5CiJnGXKbsuCaroEi3eVkGnvMpaqqwLv_UbRqHw",
+        "page": 64,
+        "text": "Astronomers used Hubble to make the first measurements of the atmospheric composition of extrasolar planets. Hubble observations have identified atmospheres that contain sodium, oxygen, carbon, hydrogen, carbon dioxide, methane, and water vapor."
+      }
+    ]
+  },
+  {
+    "id": "nasa-015",
+    "category": "cross_document",
+    "question": "What burned acreage does NASA report for the fire that started near Cabazon, California, compared with the California wildfires pictured in ISS image ISS056E12669?",
+    "answer": "The fire near Cabazon devastated more than 40,000 acres. The fires in the ISS image burned through 450,000 acres.",
+    "evidence": [
+      {
+        "documentId": "IuwcXBGMBW3cPiQbpc8MxxzJLU8CyRs0NKW9S1RgT4g",
+        "page": 12,
+        "text": "Image captures multiple wildfires burning simultaneously across the state of California on August 3, 2018. Fires burned through 450,000 acres and damaged/destroyed up to 2,000 structures (ISS056E12669)."
+      },
+      {
+        "documentId": "L1LL5CX6jqB2ZhYAFfMpvAg6qONfmIn5YfUJzNAsXeM",
+        "page": 39,
+        "text": "Plans changed quickly when an arsonist set a small fire near Cabazon, Calif., that grew to devastate more than 40,000 acres, destroy 34 homes, and cause the deaths of five firefighters."
+      }
+    ]
+  },
+  {
+    "id": "nasa-016",
+    "category": "explanatory",
+    "question": "Why is it unusual for a single background quasar to appear as four images around a foreground galaxy?",
+    "answer": "The foreground galaxy and the background quasar have to line up almost exactly.",
+    "evidence": [
+      {
+        "documentId": "1y53l8OMr9eAjL_pH8bIU-GfVqF_RIfNL8Nk6YzLcIw",
+        "page": 39,
+        "text": "Such quadruple images of quasars are rare because of the nearly exact alignment needed between the foreground galaxy and background quasar."
+      }
+    ]
+  },
+  {
+    "id": "nasa-017",
+    "category": "explanatory",
+    "question": "Why would Saturn appear fixed in the sky to an observer on the side of Enceladus facing the planet?",
+    "answer": "Enceladus always presents the same side to Saturn, so Saturn appears stationary and never sets from that side.",
+    "evidence": [
+      {
+        "documentId": "aZMJvR2Ykjzgf617OLh7fHYNY9HLyClw6k0CIJJTKPQ",
+        "page": 64,
+        "text": "From the half of the moon that faces Saturn, the ringed planet never sets or even seems to move because Enceladus always shows the same side to Saturn."
+      }
+    ]
+  },
+  {
+    "id": "nasa-018",
+    "category": "explanatory",
+    "question": "Why are structural flaws a concern when monitoring space station observation windows for debris hazards?",
+    "answer": "Structural flaws increase the risk that micrometeoroids or orbital debris will fracture a window.",
+    "evidence": [
+      {
+        "documentId": "IuwcXBGMBW3cPiQbpc8MxxzJLU8CyRs0NKW9S1RgT4g",
+        "page": 39,
+        "text": "Each window is subject to strict quality control and monitoring because structural flaws increase the possibility of fractures caused by Micrometeoroid Orbital Debris (MMOD)."
+      }
+    ]
+  },
+  {
+    "id": "nasa-019",
+    "category": "unanswerable",
+    "question": "By how many minutes did the DART impact actually shorten the orbital period of Dimorphos?",
+    "answer": "Insufficient evidence. The documents describe the planned impact test but give no measured change in the orbital period of Dimorphos.",
+    "evidence": []
+  },
+  {
+    "id": "nasa-020",
+    "category": "unanswerable",
+    "question": "How much time elapsed between the launch and splashdown of Artemis I?",
+    "answer": "Insufficient evidence. The documents do not establish the elapsed flight time of Artemis I.",
+    "evidence": []
+  },
+  {
+    "id": "nasa-021",
+    "category": "direct_factual",
+    "question": "Which aircraft flew the first reaction control systems flight test, and on what date?",
+    "answer": "The Bell X-1B on November 27, 1957.",
+    "evidence": [
+      {
+        "documentId": "1DSS4pvHYlxxzZBI3fRwRtR5JzUKln1iDOgCOavKyeM",
+        "page": 6,
+        "text": "First Reaction Control Systems flight test: November 27, 1957 (Bell X-1B)"
+      }
+    ]
+  },
+  {
+    "id": "nasa-022",
+    "category": "direct_factual",
+    "question": "What date range does NACA to NASA to Now give for WMAP’s mapping of background radiation?",
+    "answer": "June 2001 to 2010.",
+    "evidence": [
+      {
+        "documentId": "1lDzOF4K6YcsnBijmROOYCqjaCBCaoSYTmbFhxEDdRo",
+        "page": 152,
+        "text": "Between June 2001 and 2010, WMAP charted background radiation in minute detail across the universe."
+      }
+    ]
+  },
+  {
+    "id": "nasa-023",
+    "category": "direct_factual",
+    "question": "Under what designation did the modified XF4F-3 go into production?",
+    "answer": "The F4F-3 Wildcat.",
+    "evidence": [
+      {
+        "documentId": "M3yDdMzcaCuyZ4zz3b2qy9gsAoIiytwY34ug2Wxdz5M",
+        "page": 128,
+        "text": "The XF4F-3 with final modifications was ordered into production as the F4F-3 Wildcat."
+      }
+    ]
+  },
+  {
+    "id": "nasa-024",
+    "category": "direct_factual",
+    "question": "How much did Langley’s F/A-18E drop model weigh?",
+    "answer": "1,000 pounds.",
+    "evidence": [
+      {
+        "documentId": "KqRNFvSkUu_4LMGy58dYMaT7qE37dFWM4SU9Xr6eJFk",
+        "page": 46,
+        "text": "With a weight of 1,000 pounds, the F/A-18E model was the largest drop model ever tested by Langley researchers."
+      }
+    ]
+  },
+  {
+    "id": "nasa-025",
+    "category": "direct_factual",
+    "question": "What aircraft carried the first Pegasus aloft, and in which month and year?",
+    "answer": "A B-52 carried it aloft in April 1990.",
+    "evidence": [
+      {
+        "documentId": "KRHaL11rsNpy1t5-lHBhmjidiBdhHjFv7rTnr5KXKZs",
+        "page": 156,
+        "text": "Dryden research pilots carried the first Pegasus aloft under the B-52's wing in April 1990."
+      }
+    ]
+  },
+  {
+    "id": "nasa-026",
+    "category": "semantic_paraphrase",
+    "question": "As European firms challenged American aviation companies, did ASEB want Washington to step back or play a bigger role?",
+    "answer": "ASEB called for more U.S. government involvement and assistance to help the industry compete.",
+    "evidence": [
+      {
+        "documentId": "h8v39alkM8Mzojb28y5saxbcU3V-6yLpU8TR4lwWGeM",
+        "page": 122,
+        "text": "To counter the ongoing European threat, ASEB called for greater U.S. governmental intervention and assistance, not less, in order to equip the aviation industry to compete."
+      }
+    ]
+  },
+  {
+    "id": "nasa-027",
+    "category": "semantic_paraphrase",
+    "question": "How many chances did Draper want to give the F-8’s digital system to reboot before treating the channel as failed?",
+    "answer": "Draper wanted to allow three restarts.",
+    "evidence": [
+      {
+        "documentId": "TznJUCenJnnurNNe5CQ_ET1sEPo3FNdDirCVEwqtzXw",
+        "page": 71,
+        "text": "Draper wanted to allow three restarts in the F-8 before the digital channel was declared failed."
+      }
+    ]
+  },
+  {
+    "id": "nasa-028",
+    "category": "semantic_paraphrase",
+    "question": "What part of the Space Shuttle booster recovery system did Dryden put through drop tests in the 1970s and 1980s?",
+    "answer": "The parachute system for recovering the boosters.",
+    "evidence": [
+      {
+        "documentId": "KRHaL11rsNpy1t5-lHBhmjidiBdhHjFv7rTnr5KXKZs",
+        "page": 154,
+        "text": "In the 1970s and 1980s, for example, Dryden conducted a series of drop tests for the parachute system designed to recover the Shuttle's solid rocket boosters."
+      }
+    ]
+  },
+  {
+    "id": "nasa-029",
+    "category": "semantic_paraphrase",
+    "question": "What shipment from El Mirage marked the start of final assembly for the M2-F1?",
+    "answer": "The wooden shell.",
+    "evidence": [
+      {
+        "documentId": "f2sGnjYRjSosq7MJxOtgR4Hab5SMEQriLDKBE1fjqrs",
+        "page": 59,
+        "text": "Final assembly of the M2-F1 began when the wooden shell arrived from El Mirage."
+      }
+    ]
+  },
+  {
+    "id": "nasa-030",
+    "category": "semantic_paraphrase",
+    "question": "In the simplest proposal for protecting the Atlas nose cone in 1953, what material would soak up the heat as the missile returned through the atmosphere?",
+    "answer": "A thick copper heat shield would absorb the heat.",
+    "evidence": [
+      {
+        "documentId": "TvpZ50jFmNp0HJ2mADYKoqYKDJpTJA8sTq-aT_Ixg-A",
+        "page": 33,
+        "text": "In 1953, on the eve of the Atlas go-ahead, investigators were prepared to consider several methods for thermal protection of its nose cone. The simplest was the heat sink, with a heat shield of thick copper absorbing the heat of re-entry."
+      }
+    ]
+  },
+  {
+    "id": "nasa-031",
+    "category": "multi_page",
+    "question": "When did Gulfstream begin developing Quiet Spike, and how many flights did Dryden conduct with the device, excluding the baseline flights?",
+    "answer": "Gulfstream began developing it in 2001. Dryden conducted 32 Quiet Spike test flights in addition to six baseline flights.",
+    "evidence": [
+      {
+        "documentId": "h4Qc-JIKL9A4ejN0ulR0TfLnF9rWxfA4bBlLYgVUX2Y",
+        "page": 265,
+        "text": "Quiet Spike was the name that Gulfstream gave to the telescoping nose-boom concept, which it began developing in 2001."
+      },
+      {
+        "documentId": "h4Qc-JIKL9A4ejN0ulR0TfLnF9rWxfA4bBlLYgVUX2Y",
+        "page": 266,
+        "text": "After safety reviews, aerodynamic assessments, and six baseline flights to measure the F-15B’s flight data with its standard air-data nose boom, Dryden conducted 32 Quiet Spike flight tests from August 10, 2006, to February 14, 2007."
+      }
+    ]
+  },
+  {
+    "id": "nasa-032",
+    "category": "multi_page",
+    "question": "What two kinds of vehicles were used to tow the M2-F1 aloft, and how many air-tow flights did it log?",
+    "answer": "A car and an R4D aircraft were used. The M2-F1 logged 77 air-tow flights.",
+    "evidence": [
+      {
+        "documentId": "f2sGnjYRjSosq7MJxOtgR4Hab5SMEQriLDKBE1fjqrs",
+        "page": 12,
+        "text": "The extremely low-cost M2-F1 launched the unofficial lifting-body program in 1963. Dubbed the \"Flying Bathtub,\" this simple little vehicle was towed aloft by either a car or an old R4D, the Navy version of the C-47 aircraft."
+      },
+      {
+        "documentId": "f2sGnjYRjSosq7MJxOtgR4Hab5SMEQriLDKBE1fjqrs",
+        "page": 19,
+        "text": "Topping the list was the M2-F1 with 77 air tow flights."
+      }
+    ]
+  },
+  {
+    "id": "nasa-033",
+    "category": "multi_page",
+    "question": "How did Engle intend the name DIGFLY to be pronounced, and what changes were planned for DIGFLY2?",
+    "answer": "The intended pronunciation was “dig-fly.” DIGFLY2 was to incorporate changes indicated by testing and additional work by Draper Lab.",
+    "evidence": [
+      {
+        "documentId": "TznJUCenJnnurNNe5CQ_ET1sEPo3FNdDirCVEwqtzXw",
+        "page": 71,
+        "text": "Engle chose DIGFLY, which was supposed to be pronounced as “dig-fly.”"
+      },
+      {
+        "documentId": "TznJUCenJnnurNNe5CQ_ET1sEPo3FNdDirCVEwqtzXw",
+        "page": 78,
+        "text": "A second version of the software, DIGFLY2, would include changes indicated by test results and some further work by Draper Lab."
+      }
+    ]
+  },
+  {
+    "id": "nasa-034",
+    "category": "cross_document",
+    "question": "Where did a typical X-15 flight end, and how were the ten emergency landing sites split between the launch area and the rest of the route?",
+    "answer": "The usual destination was Rogers Dry Lake. Five emergency sites were near launch and five were downrange.",
+    "evidence": [
+      {
+        "documentId": "1DSS4pvHYlxxzZBI3fRwRtR5JzUKln1iDOgCOavKyeM",
+        "page": 28,
+        "text": "A pilot in the X-15 would typically drop from the B-52 carrier aircraft over eastern Nevada or southern Utah, fly the research mission, and land back on Rogers Dry Lake, all within 10-11 minutes (including visits to space)."
+      },
+      {
+        "documentId": "_CcI2CsO1nwWsiwqzyCTOISmoFpnkJHp61xwRAztTMY",
+        "page": 49,
+        "text": "Ten dry lakes, spaced 30 to 50 miles apart, have been designated for X–15 use, five as emergency landing sites near launch location, five as emergency landing sites down-range."
+      }
+    ]
+  },
+  {
+    "id": "nasa-035",
+    "category": "cross_document",
+    "question": "What wing design did the X-29 demonstrate was feasible, and why did researchers need artificial stabilization to test its model?",
+    "answer": "The aircraft demonstrated a forward-swept wing made of composite material. The design was so unstable in pitch that meaningful model tests required artificial stability and control.",
+    "evidence": [
+      {
+        "documentId": "KRHaL11rsNpy1t5-lHBhmjidiBdhHjFv7rTnr5KXKZs",
+        "page": 26,
+        "text": "The X-29, for example, demonstrated the feasibility of a composite, forward-swept-wing design."
+      },
+      {
+        "documentId": "KqRNFvSkUu_4LMGy58dYMaT7qE37dFWM4SU9Xr6eJFk",
+        "page": 107,
+        "text": "The X-29 was designed with a large level of aerodynamic instability in pitch (relaxed static stability) that made the use of artificial stability and control mandatory for meaningful model tests."
+      }
+    ]
+  },
+  {
+    "id": "nasa-036",
+    "category": "explanatory",
+    "question": "Why was Langley a natural choice to coordinate the Composite Primary Aircraft Structures program?",
+    "answer": "Langley had spent decades leading research on aircraft structures and materials.",
+    "evidence": [
+      {
+        "documentId": "h8v39alkM8Mzojb28y5saxbcU3V-6yLpU8TR4lwWGeM",
+        "page": 63,
+        "text": "The success of these investigations led NASA to include it as one of the six main program elements of ACEE, and it became known as the Composite Primary Aircraft Structures. Langley Research Center was to coordinate the program in conjunction with its industry partners: Boeing Commercial Airplane, Douglas Aircraft, and Lockheed. Langley was the obvious choice for this program, because the Center had played a leading role for decades in investigating aircraft structures and materials."
+      }
+    ]
+  },
+  {
+    "id": "nasa-037",
+    "category": "explanatory",
+    "question": "How did the Seahawk seaplane’s main float influence the design of its propeller?",
+    "answer": "The float limited the propeller diameter, so a four-blade design was used to absorb the engine’s power within that limit.",
+    "evidence": [
+      {
+        "documentId": "M3yDdMzcaCuyZ4zz3b2qy9gsAoIiytwY34ug2Wxdz5M",
+        "page": 190,
+        "text": "The Seahawk was equipped with main and wingtip floats and a four-blade propeller designed to absorb the engine power in the limited diameter allowed by the main float."
+      }
+    ]
+  },
+  {
+    "id": "nasa-038",
+    "category": "explanatory",
+    "question": "Why did the Phase II F-8 digital fly-by-wire software grow in size compared with Phase I?",
+    "answer": "It had to support new pilot interface devices.",
+    "evidence": [
+      {
+        "documentId": "TznJUCenJnnurNNe5CQ_ET1sEPo3FNdDirCVEwqtzXw",
+        "page": 113,
+        "text": "The software for Phase II was also larger than that for Phase I due to a need to handle new pilot interface devices."
+      }
+    ]
+  },
+  {
+    "id": "nasa-039",
+    "category": "unanswerable",
+    "question": "At which facility did NASA and Lockheed Martin publicly roll out the X-59 in January 2024?",
+    "answer": "Insufficient evidence. The documents do not identify the location of the X-59 rollout.",
+    "evidence": []
+  },
+  {
+    "id": "nasa-040",
+    "category": "unanswerable",
+    "question": "How many electric motors did NASA plan to put on the final wing configuration of the X-57 Maxwell?",
+    "answer": "Insufficient evidence. The documents do not specify the motor count for the final X-57 wing configuration.",
+    "evidence": []
+  },
+  {
+    "id": "nasa-041",
+    "category": "direct_factual",
+    "question": "How far from Earth are NGC 3972 and NGC 1015, respectively?",
+    "answer": "NGC 3972 is 65 million light-years away and NGC 1015 is 118 million light-years away.",
+    "evidence": [
+      {
+        "documentId": "9VRrl_QXjBb-3LZgGyUOl0NsWMZDy1aLG0uT8_Vc17s",
+        "page": 9,
+        "text": "The galaxy known as NGC 3972 (left) is located 65 million light-years from Earth, while NGC 1015 (right) is 118 million light-years distant."
+      }
+    ]
+  },
+  {
+    "id": "nasa-042",
+    "category": "direct_factual",
+    "question": "How many Hubble exposures went into the mosaic of part of the Andromeda galaxy shown in Galaxies through Space and Time?",
+    "answer": "More than 7,000 exposures.",
+    "evidence": [
+      {
+        "documentId": "gL2SjtSsd4BnMyNT-6DbyhQ89b9smuBA_mxXQm-JVQE",
+        "page": 10,
+        "text": "More than 7,000 Hubble exposures were combined to create this grand mosaic of a portion of the Andromeda galaxy."
+      }
+    ]
+  },
+  {
+    "id": "nasa-043",
+    "category": "direct_factual",
+    "question": "What approximate diameter in kilometers does Reshaping Our Cosmic View give for Makemake?",
+    "answer": "About 1,400 kilometers.",
+    "evidence": [
+      {
+        "documentId": "vPLgeZLMtgFLFl1NiS_EXT5luF870RqZhnFAYx6-so8",
+        "page": 17,
+        "text": "Makemake is 4.8 billion miles (7.7 billion km) from the Sun and approximately 870 miles (1,400 km) across."
+      }
+    ]
+  },
+  {
+    "id": "nasa-044",
+    "category": "direct_factual",
+    "question": "How many observing proposals were carried out through Hubble’s amateur astronomer program in total?",
+    "answer": "12 proposals.",
+    "evidence": [
+      {
+        "documentId": "_Sjyr4OEf13Smp8g6YMUtMSastL91JrCPpWt1SL02F4",
+        "page": 320,
+        "text": "The amateur program saw a total of 12 observing proposals from amateurs carried out on HST."
+      }
+    ]
+  },
+  {
+    "id": "nasa-045",
+    "category": "direct_factual",
+    "question": "During which ISS increment did the Human Research Program start the Spaceflight Standard Measures Project?",
+    "answer": "Increment 58.",
+    "evidence": [
+      {
+        "documentId": "dr5_NAlYwKUSfhj3k1jy4YYGGsZFjcaLsQlEnoayrY0",
+        "page": 6,
+        "text": "To assist researchers from a variety of disciplines, HRP began the Spaceflight Standard Measures Project during Increment 58."
+      }
+    ]
+  },
+  {
+    "id": "nasa-046",
+    "category": "semantic_paraphrase",
+    "question": "In the Hubble Word Jumble, what am I supposed to spell out with the circled letters?",
+    "answer": "The name of the galaxy that Earth belongs to.",
+    "evidence": [
+      {
+        "documentId": "Hq_PHQaBMUK5a3dlYqtuot2Rntd2pCsCW3-FMsWLwYE",
+        "page": 4,
+        "text": "Arrange the circled letters to form the name of the galaxy Earth calls home."
+      }
+    ]
+  },
+  {
+    "id": "nasa-047",
+    "category": "semantic_paraphrase",
+    "question": "If I sign up for NSPIRES as an investigator, what can I do besides keep up with new NASA research announcements?",
+    "answer": "You can submit research proposals.",
+    "evidence": [
+      {
+        "documentId": "dr5_NAlYwKUSfhj3k1jy4YYGGsZFjcaLsQlEnoayrY0",
+        "page": 22,
+        "text": "Registering with NSPIRES allows investigators to stay informed of newly-released NRAs and enables submission of proposals."
+      }
+    ]
+  },
+  {
+    "id": "nasa-048",
+    "category": "semantic_paraphrase",
+    "question": "How can WASP-107b be so much less dense than Jupiter if the two planets are the same size?",
+    "answer": "WASP-107b has only 12% of Jupiter’s mass in the same volume.",
+    "evidence": [
+      {
+        "documentId": "iFVOeAdSWHv8j_f6vTIZ1DHWeLD4lpE8JnhN6MBBbvY",
+        "page": 37,
+        "text": "The same size as Jupiter but only 12% of Jupiter’s mass, WASP-107b is one of the lowest density planets astronomers have discovered."
+      }
+    ]
+  },
+  {
+    "id": "nasa-049",
+    "category": "semantic_paraphrase",
+    "question": "Which Mars planetary protection subcategory covers instruments built to look for organisms that are alive there today?",
+    "answer": "Subcategory IVb.",
+    "evidence": [
+      {
+        "documentId": "uXzaiKJa5UPHGAtUJfFfUbl54Sv5Ad39ulEU5p8map0",
+        "page": 387,
+        "text": "Type of mission IVb: Spacecraft carrying instruments designed to investigate extant Martian life."
+      }
+    ]
+  },
+  {
+    "id": "nasa-050",
+    "category": "semantic_paraphrase",
+    "question": "What made Pioneer 10 act on instructions that were never actually sent during its Jupiter encounter?",
+    "answer": "Jupiter’s intense radiation triggered false commands.",
+    "evidence": [
+      {
+        "documentId": "AvEpsEd_ixoleooKXjbpvlx8bLhm6PGMKqETsE8chWs",
+        "page": 129,
+        "text": "Pioneer 10 fulfilled all objectives except one due to false commands triggered by Jupiter’s intense radiation."
+      }
+    ]
+  },
+  {
+    "id": "nasa-051",
+    "category": "multi_page",
+    "question": "Which two telescopes are credited with discovering the TRAPPIST-1 planets, and why can this system’s habitable zone lie so close to its star?",
+    "answer": "The TRAPPIST telescope in Chile and the Spitzer Space Telescope made the discovery with help from other ground-based telescopes. The host is a red dwarf, smaller and cooler than the Sun, so its habitable zone lies closer in.",
+    "evidence": [
+      {
+        "documentId": "iFVOeAdSWHv8j_f6vTIZ1DHWeLD4lpE8JnhN6MBBbvY",
+        "page": 8,
+        "text": "The TRAPPIST-1 worlds were discovered by The Transiting Planets and Planetesimals Small Telescope (TRAPPIST) in Chile and the Spitzer Space Telescope, with assistance from several ground-based telescopes."
+      },
+      {
+        "documentId": "iFVOeAdSWHv8j_f6vTIZ1DHWeLD4lpE8JnhN6MBBbvY",
+        "page": 9,
+        "text": "The TRAPPIST-1 planets, pictured in this illustration, all circle their host star much closer than Mercury orbits the Sun. In our solar system, such small orbits would render the worlds far too hot to be good candidates for life as we know it. However, since the host star is a red dwarf, which is much smaller and cooler than the Sun, its habitable zone is much closer in."
+      }
+    ]
+  },
+  {
+    "id": "nasa-052",
+    "category": "multi_page",
+    "question": "Which committee recommended multicycle Treasury programs for Hubble, and after which servicing mission did NASA and STScI start them?",
+    "answer": "The Hubble Second Decade Committee recommended them. NASA and STScI began the programs after the fourth servicing mission in 2009.",
+    "evidence": [
+      {
+        "documentId": "_Sjyr4OEf13Smp8g6YMUtMSastL91JrCPpWt1SL02F4",
+        "page": 322,
+        "text": "In 2000, STScI created the Hubble Second Decade Committee to make recommendations to optimize HST science. It recommended that HST pursue multicycle Treasury programs to address “widely recognized scientific issues,” produce large data sets for archival research, and achieve economies of scale."
+      },
+      {
+        "documentId": "_Sjyr4OEf13Smp8g6YMUtMSastL91JrCPpWt1SL02F4",
+        "page": 211,
+        "text": "After HST’s fourth servicing mission in 2009, NASA and STScI began a new class of large-scale HST observations called Multi-Cycle Treasury Programs to focus on major scientific problems and create collections of data for astronomers to exploit well beyond Hubble’s lifetime."
+      }
+    ]
+  },
+  {
+    "id": "nasa-053",
+    "category": "multi_page",
+    "question": "How much of the Deep Impact projectile’s mass was copper ballast, and how far away was the flyby spacecraft when the projectile hit?",
+    "answer": "Copper ballast accounted for 112 of the projectile’s 372 kilograms. The flyby spacecraft was about 5,300 miles away.",
+    "evidence": [
+      {
+        "documentId": "hYBHPhKsOjVh1brJOAUCr4-9O6_sQEe1ijdAAVv0CwA",
+        "page": 167,
+        "text": "Of the 372 kilograms that composed the entire projectile, 112 kilograms were simply copper ballast to magnify the impact."
+      },
+      {
+        "documentId": "hYBHPhKsOjVh1brJOAUCr4-9O6_sQEe1ijdAAVv0CwA",
+        "page": 180,
+        "text": "Impact occurred at 1:52 a.m. Eastern Time on 4 July 2005. The copper impactor collided with the comet and vaporized, creating a hole and releasing debris. The flyby spacecraft was a scant 5,300 miles away at the time."
+      }
+    ]
+  },
+  {
+    "id": "nasa-054",
+    "category": "cross_document",
+    "question": "By what year had NASA switched from pursuing lunar mission sterilization to a lunar quarantine policy, and how long did Apollo plans require astronauts to stay in quarantine after exposure to lunar material?",
+    "answer": "By 1967, NASA had adopted lunar quarantine. Apollo plans called for at least 21 days after exposure.",
+    "evidence": [
+      {
+        "documentId": "0j4tWq5SLgtQ7-4bNWFii8SI3znNni5OE7VHhwHMaZA",
+        "page": 181,
+        "text": "By 1967, NASA had given up on the goal of sterilization for lunar missions and adopted a lunar quarantine policy to prevent contamination of Earth by extraterrestrial life."
+      },
+      {
+        "documentId": "uXzaiKJa5UPHGAtUJfFfUbl54Sv5Ad39ulEU5p8map0",
+        "page": 249,
+        "text": "Apollo mission plans, which were in concurrence with the recommendations of ICBC, called for the astronauts to remain in quarantine for at least 21 days after their exposure to lunar material."
+      }
+    ]
+  },
+  {
+    "id": "nasa-055",
+    "category": "cross_document",
+    "question": "What caused the September 26 scrub of Dawn’s launch, and what launch vehicle number does Beyond Earth list for the mission?",
+    "answer": "Lightning within five miles of pad 17B caused the scrub. Beyond Earth lists launch vehicle number D327.",
+    "evidence": [
+      {
+        "documentId": "hYBHPhKsOjVh1brJOAUCr4-9O6_sQEe1ijdAAVv0CwA",
+        "page": 264,
+        "text": "It looked like Dawn would at last leave Earth on 26 September. But, no, the launch was then scrubbed due to lightning within five miles of Dawn’s pad, 17B."
+      },
+      {
+        "documentId": "AvEpsEd_ixoleooKXjbpvlx8bLhm6PGMKqETsE8chWs",
+        "page": 273,
+        "text": "Dawn Nation: USA (91) Objective(s): Vesta and Ceres orbit Spacecraft: Dawn Spacecraft Mass: 1,217.7 kg Mission Design and Management: NASA / JPL Launch Vehicle: Delta 7925H-9.5 (no. D327) Launch Date and Time: 27 September 2007 / 11:34:00 UT"
+      }
+    ]
+  },
+  {
+    "id": "nasa-056",
+    "category": "explanatory",
+    "question": "How did the Leading Arm of the Magellanic Clouds get its name?",
+    "answer": "It stretches ahead of the Clouds in the direction they are moving.",
+    "evidence": [
+      {
+        "documentId": "gL2SjtSsd4BnMyNT-6DbyhQ89b9smuBA_mxXQm-JVQE",
+        "page": 16,
+        "text": "Astronomers call it the Leading Arm because it extends out ahead of the Magellanic Clouds in the direction of their motion."
+      }
+    ]
+  },
+  {
+    "id": "nasa-057",
+    "category": "explanatory",
+    "question": "Why can astronomers use both Cepheid variables and Type Ia supernovae to measure distances?",
+    "answer": "Both have well-known brightness curves that astronomers can use to determine distances.",
+    "evidence": [
+      {
+        "documentId": "vPLgeZLMtgFLFl1NiS_EXT5luF870RqZhnFAYx6-so8",
+        "page": 55,
+        "text": "Astronomers use stars like Cepheid variables and Type Ia supernovae to determine astronomical distances because these types of stars have well-known brightness curves."
+      }
+    ]
+  },
+  {
+    "id": "nasa-058",
+    "category": "explanatory",
+    "question": "Why was the estimated microorganism count for Surveyor II so much higher than for Surveyors I and III?",
+    "answer": "Investigators traced the difference to a heavily contaminated shroud used to cover Surveyor II during transport to the launch pad.",
+    "evidence": [
+      {
+        "documentId": "uXzaiKJa5UPHGAtUJfFfUbl54Sv5Ad39ulEU5p8map0",
+        "page": 118,
+        "text": "Contamination investigations disclosed a surprisingly high estimated microorganism count for the Surveyor II spacecraft of 40 times the estimated counts for Surveyors I or III. The cause of this problem was traced back to high contamination levels on a shroud meant to cover the craft as space center staff moved it to the launch pad."
+      }
+    ]
+  },
+  {
+    "id": "nasa-059",
+    "category": "unanswerable",
+    "question": "How many grams of material from Bennu did OSIRIS-REx actually return to Earth, as measured after recovery?",
+    "answer": "Insufficient evidence. The mission profile gives a sample collection goal, not the recovered mass.",
+    "evidence": []
+  },
+  {
+    "id": "nasa-060",
+    "category": "unanswerable",
+    "question": "Which molecule did the James Webb Space Telescope identify as evidence of photochemistry in the atmosphere of WASP-39b?",
+    "answer": "Insufficient evidence. The documents describe Hubble and Spitzer observations of WASP-39b but do not report that Webb finding.",
+    "evidence": []
+  },
+  {
+    "id": "nasa-061",
+    "category": "direct_factual",
+    "question": "Which three astronauts made the first three-person spacewalk during the effort to retrieve Intelsat VI?",
+    "answer": "Rick Hieb, Tom Akers and Pierre Thuot.",
+    "evidence": [
+      {
+        "documentId": "1lDzOF4K6YcsnBijmROOYCqjaCBCaoSYTmbFhxEDdRo",
+        "page": 9,
+        "text": "The first ever three-astronaut spacewalk by Rick Hieb, Tom Akers, and Pierre Thuot, came after two earlier attempts to capture a 4.5-ton communications satellite and maneuver Intelsat VI into the cargo bay of Endeavour."
+      }
+    ]
+  },
+  {
+    "id": "nasa-062",
+    "category": "direct_factual",
+    "question": "In the Hubble Decoder activity, what numbers stand for the letters A and Z, respectively?",
+    "answer": "A is 26 and Z is 1.",
+    "evidence": [
+      {
+        "documentId": "Hq_PHQaBMUK5a3dlYqtuot2Rntd2pCsCW3-FMsWLwYE",
+        "page": 5,
+        "text": "A B C D E F G H I J K L M N O P Q R S T U V W X Y Z 26 25 24 23 22 21 20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1"
+      }
+    ]
+  },
+  {
+    "id": "nasa-063",
+    "category": "direct_factual",
+    "question": "At what altitude does the photo in X-15 Research Results show the X-15 about to launch from a B-52 200 miles from home base?",
+    "answer": "45,000 feet.",
+    "evidence": [
+      {
+        "documentId": "_CcI2CsO1nwWsiwqzyCTOISmoFpnkJHp61xwRAztTMY",
+        "page": 26,
+        "text": "An X–15 is seen just prior to launch from a B–52 at 45 000 ft., 200 miles from home base."
+      }
+    ]
+  },
+  {
+    "id": "nasa-064",
+    "category": "direct_factual",
+    "question": "What Hubble constant and percentage uncertainty did researchers report in the gravitational lensing study of six quasars?",
+    "answer": "73 kilometers per second per megaparsec, with 2.4% uncertainty.",
+    "evidence": [
+      {
+        "documentId": "1y53l8OMr9eAjL_pH8bIU-GfVqF_RIfNL8Nk6YzLcIw",
+        "page": 36,
+        "text": "The Hubble telescope viewed the light from six faraway quasars, brilliant objects whose brightness is generated by material orbiting around supermassive black holes at centers of galaxies."
+      },
+      {
+        "documentId": "1y53l8OMr9eAjL_pH8bIU-GfVqF_RIfNL8Nk6YzLcIw",
+        "page": 36,
+        "text": "The researchers calculated a Hubble constant of 73 kilometers per second per megaparsec (with 2.4 percent uncertainty)."
+      }
+    ]
+  },
+  {
+    "id": "nasa-065",
+    "category": "direct_factual",
+    "question": "What material did Hermann use in the air dryer for the supersonic tunnels at Peenemunde?",
+    "answer": "Silica gel.",
+    "evidence": [
+      {
+        "documentId": "TvpZ50jFmNp0HJ2mADYKoqYKDJpTJA8sTq-aT_Ixg-A",
+        "page": 15,
+        "text": "Humidity was a problem; at Aachen, Hermann had learned that moisture in the air could condense when the air cooled as it expanded through a supersonic nozzle, producing unwanted shock waves that altered the anticipated Mach number while introducing nonuniformities in the direction and velocity of flow. At Peenemunde he installed an air dryer that used silica gel to absorb the moisture in the air that was about to enter his supersonic tunnels."
+      }
+    ]
+  },
+  {
+    "id": "nasa-066",
+    "category": "semantic_paraphrase",
+    "question": "What is the boundary around a black hole called where getting away would require moving at the speed of light?",
+    "answer": "The event horizon.",
+    "evidence": [
+      {
+        "documentId": "4YVhBlAe5Zo0qyE5eJY9DIs4lkyqfr_rXnf7NN1qvOs",
+        "page": 6,
+        "text": "the event horizon, the point of no return where the velocity needed to escape becomes equal to the speed of light – ensuring that nothing that passes beyond this boundary escapes."
+      }
+    ]
+  },
+  {
+    "id": "nasa-067",
+    "category": "semantic_paraphrase",
+    "question": "What do astronomers call the halo or partial arc that can appear when one galaxy sits directly behind another and its light is bent around the nearer one?",
+    "answer": "An Einstein ring.",
+    "evidence": [
+      {
+        "documentId": "1y53l8OMr9eAjL_pH8bIU-GfVqF_RIfNL8Nk6YzLcIw",
+        "page": 51,
+        "text": "When a background galaxy lines up precisely with a gravitational lensing foreground galaxy, the warped and magnified light from the background galaxy can curve into a full or partial circle. This rare phenomenon is called an Einstein Ring."
+      }
+    ]
+  },
+  {
+    "id": "nasa-068",
+    "category": "semantic_paraphrase",
+    "question": "If a crew lands and returns to Johnson Space Center, when does the first day designated R+1 start for the researchers following them?",
+    "answer": "It starts when the crew wakes up the day after returning to Johnson Space Center.",
+    "evidence": [
+      {
+        "documentId": "dr5_NAlYwKUSfhj3k1jy4YYGGsZFjcaLsQlEnoayrY0",
+        "page": 14,
+        "text": "The time from crew landing to crew sleep after return to JSC is considered landing day or “R+0.” The start of R+1 begins after crew wake up the day after their return to JSC."
+      }
+    ]
+  },
+  {
+    "id": "nasa-069",
+    "category": "semantic_paraphrase",
+    "question": "According to Quieting the Boom, what everyday object made the earliest human-produced acoustic shock waves?",
+    "answer": "A whip, when snapped.",
+    "evidence": [
+      {
+        "documentId": "h4Qc-JIKL9A4ejN0ulR0TfLnF9rWxfA4bBlLYgVUX2Y",
+        "page": 14,
+        "text": "On an infinitesimally smaller scale, the first acoustical shock waves produced by human invention were the modest cracking noises caused by the snapping of a whip."
+      }
+    ]
+  },
+  {
+    "id": "nasa-070",
+    "category": "semantic_paraphrase",
+    "question": "Which Gemini skills let astronauts bring two spacecraft together, join them and work outside their vehicle?",
+    "answer": "Rendezvous, docking and spacewalking, also called extravehicular activity.",
+    "evidence": [
+      {
+        "documentId": "1lDzOF4K6YcsnBijmROOYCqjaCBCaoSYTmbFhxEDdRo",
+        "page": 105,
+        "text": "The Gemini engineers perfected techniques for rendezvous, docking, and spacewalking (or extravehicular activity)."
+      }
+    ]
+  },
+  {
+    "id": "nasa-071",
+    "category": "multi_page",
+    "question": "How much brighter did lensing briefly make Icarus appear, and which star later broke its distance record in Hubble observations?",
+    "answer": "Icarus appeared 2,000 times as bright as its true brightness. Earendel broke its distance record.",
+    "evidence": [
+      {
+        "documentId": "9VRrl_QXjBb-3LZgGyUOl0NsWMZDy1aLG0uT8_Vc17s",
+        "page": 18,
+        "text": "The lensing effect was so strong that Icarus briefly skyrocketed over several weeks to appear 2,000 times its true brightness before returning to its original luster ."
+      },
+      {
+        "documentId": "9VRrl_QXjBb-3LZgGyUOl0NsWMZDy1aLG0uT8_Vc17s",
+        "page": 19,
+        "text": "Hubble previously set a record for the most distant individual star ever seen by spotting Icarus. Its light traveled about 9 billion light-years to reach Hubble’s “eyes.” Discovering the star indicated by the white arrow in this Hubble image beat that record by a long shot. Nicknamed Earendel, which means “morning star” in Old English, this star’s light had to travel across about 13 billion light-years of intervening space to reach Hubble."
+      }
+    ]
+  },
+  {
+    "id": "nasa-072",
+    "category": "multi_page",
+    "question": "What did Hubble measure in 1994 to establish that M87 contained a black hole, and which telescope later obtained the first image of that black hole?",
+    "answer": "Hubble measured the velocity of gas orbiting the compact object at M87’s center. The Event Horizon Telescope obtained the first image.",
+    "evidence": [
+      {
+        "documentId": "4YVhBlAe5Zo0qyE5eJY9DIs4lkyqfr_rXnf7NN1qvOs",
+        "page": 20,
+        "text": "In 1994, Hubble measured the velocity of gas circling around a suspected black hole at the core of elliptical galaxy M87. Astronomers found that the hot, ionized gas was orbiting at tremendous speeds around a central object that is extremely massive but extraordinarily compact: a black hole."
+      },
+      {
+        "documentId": "4YVhBlAe5Zo0qyE5eJY9DIs4lkyqfr_rXnf7NN1qvOs",
+        "page": 48,
+        "text": "Using the Event Horizon Telescope, scientists obtained the first-ever image of a black hole, specifically the supermassive black hole at the center of galaxy M87."
+      }
+    ]
+  },
+  {
+    "id": "nasa-073",
+    "category": "multi_page",
+    "question": "What role were the two XB-70As approved under Kennedy meant to play in supersonic transport research, and what ended the second aircraft’s flying career?",
+    "answer": "They were to serve as Mach 3 test beds for supersonic transport. The second aircraft crashed after a midair collision on its 47th flight.",
+    "evidence": [
+      {
+        "documentId": "h4Qc-JIKL9A4ejN0ulR0TfLnF9rWxfA4bBlLYgVUX2Y",
+        "page": 23,
+        "text": "The administration of President John F. Kennedy eventually approved production of two XB-70As. Their main purpose would be to serve as Mach 3 test beds for what was becoming known simply as the SST, for “Supersonic Transport.”"
+      },
+      {
+        "documentId": "h4Qc-JIKL9A4ejN0ulR0TfLnF9rWxfA4bBlLYgVUX2Y",
+        "page": 34,
+        "text": "On June 8, however, the XB-70-2 crashed on its 47th flight as the result of a midair collision during an infamous publicity flight for General Electric (GE) to advertise its jet engines."
+      }
+    ]
+  },
+  {
+    "id": "nasa-074",
+    "category": "cross_document",
+    "question": "How fast did the X-15 fly with the interim LR-11 engines, and what range of thrust settings did the replacement XLR-99 offer?",
+    "answer": "The X-15 reached Mach 3.23 with the LR-11s. The XLR-99 could be throttled from 40% to 100% thrust.",
+    "evidence": [
+      {
+        "documentId": "f2sGnjYRjSosq7MJxOtgR4Hab5SMEQriLDKBE1fjqrs",
+        "page": 12,
+        "text": "During the year that followed until the XLR-99 was available, the X-15 was flown with the LR-11s and achieved speeds up to Mach 3.23."
+      },
+      {
+        "documentId": "_CcI2CsO1nwWsiwqzyCTOISmoFpnkJHp61xwRAztTMY",
+        "page": 34,
+        "text": "A closeup of the X–15’s remarkable XLR–99 rocket engine. Its 57 000-lb. maximum thrust is equivalent at burnout to 600 000 hp. The engine can be throttled from 40-percent to 100-percent thrust."
+      }
+    ]
+  },
+  {
+    "id": "nasa-075",
+    "category": "cross_document",
+    "question": "What was the mass of Mariner 2, and what types of ground observations did the program that invited Parkes to participate in the Venus encounter include?",
+    "answer": "Mariner 2 had a mass of 203.6 kilograms. NASA coordinated radio and optical observations.",
+    "evidence": [
+      {
+        "documentId": "AvEpsEd_ixoleooKXjbpvlx8bLhm6PGMKqETsE8chWs",
+        "page": 47,
+        "text": "Mariner II Nation: USA (15) Objective(s): Venus flyby Spacecraft: P-38 / Mariner R-2 Spacecraft Mass: 203.6 kg"
+      },
+      {
+        "documentId": "0j4tWq5SLgtQ7-4bNWFii8SI3znNni5OE7VHhwHMaZA",
+        "page": 261,
+        "text": "In order to maximize the scientific return of the Mariner 2 mission, NASA organized a coordinated international program of ground-based observations (both radio and optical) to be carried out in conjunction with the Mariner 2 encounter with Venus. Parkes was invited to participate in the program."
+      }
+    ]
+  },
+  {
+    "id": "nasa-076",
+    "category": "explanatory",
+    "question": "Besides absorbing energy as it heats up or changes phase, how does an ablative heat shield reduce the heat reaching a vehicle?",
+    "answer": "Volatile material flows outward as the shield ablates. That flow thickens the boundary layer and reduces heat flux.",
+    "evidence": [
+      {
+        "documentId": "TvpZ50jFmNp0HJ2mADYKoqYKDJpTJA8sTq-aT_Ixg-A",
+        "page": 35,
+        "text": "An ablative heat shield could absorb energy through latent heat, when melting or evaporating, and through sensible heat, with its temperature rise. In addition, an outward flow of ablating volatiles thickened the boundary layer, which diminished the heat flux."
+      }
+    ]
+  },
+  {
+    "id": "nasa-077",
+    "category": "explanatory",
+    "question": "Why must investigators prioritize baseline data collection in the first week after an ISS crew returns?",
+    "answer": "Only 11.5 hours are available for science baseline data collection in that period, and multiple investigations must share them.",
+    "evidence": [
+      {
+        "documentId": "dr5_NAlYwKUSfhj3k1jy4YYGGsZFjcaLsQlEnoayrY0",
+        "page": 14,
+        "text": "The total amount of time available for science BDC in the first week post-flight (R+0 - R+7) is only 11.5 hours, and this scarce resource must be shared with multiple investigations. Therefore, BDC during this timeframe is prioritized based on study requirements."
+      }
+    ]
+  },
+  {
+    "id": "nasa-078",
+    "category": "explanatory",
+    "question": "How does Quieting the Boom explain the link between a flash of lightning and the natural sonic boom that follows?",
+    "answer": "Lightning heats the surrounding air almost instantly. The resulting pressure spike produces thunder.",
+    "evidence": [
+      {
+        "documentId": "h4Qc-JIKL9A4ejN0ulR0TfLnF9rWxfA4bBlLYgVUX2Y",
+        "page": 14,
+        "text": "Humans have long been familiar with—and often frightened by—natural sonic booms in the form of thunder. Caused by sudden spikes in pressure when strokes of lightning instantaneously heat surrounding columns of air molecules, the sound of thunder varies from low-pitched rumbles to earsplitting bangs, depending on distance."
+      }
+    ]
+  },
+  {
+    "id": "nasa-079",
+    "category": "unanswerable",
+    "question": "Which two members of the Polaris Dawn crew stepped outside their spacecraft during the mission’s spacewalk?",
+    "answer": "Insufficient evidence. The documents do not identify the crew members who went outside during Polaris Dawn.",
+    "evidence": []
+  },
+  {
+    "id": "nasa-080",
+    "category": "unanswerable",
+    "question": "Where did Boeing’s Starliner land when it returned without its crew at the end of the 2024 Crew Flight Test?",
+    "answer": "Insufficient evidence. The documents mention Starliner development but do not give the landing site for that return.",
+    "evidence": []
+  },
+  {
+    "id": "nasa-081",
+    "category": "direct_factual",
+    "question": "How many years of research had Langley’s Full-Scale Tunnel completed when it ran its last test?",
+    "answer": "78 years.",
+    "evidence": [
+      {
+        "documentId": "M3yDdMzcaCuyZ4zz3b2qy9gsAoIiytwY34ug2Wxdz5M",
+        "page": 11,
+        "text": "On October 14, 2009, over 300 employees and friends of the National Aeronautics and Space Administration (NASA) Langley Full-Scale Tunnel gathered at the H.J.E. Reid Conference Center of the Langley Research Center to reflect on the tunnel’s history and celebrate its contributions to the aerospace heritage of the Nation. After 78 years of research activities, the wind tunnel had completed its last test on September 4 and was scheduled to be dismantled and demolished."
+      }
+    ]
+  },
+  {
+    "id": "nasa-082",
+    "category": "direct_factual",
+    "question": "Which two of the four new Pluto moons spotted by Hubble did it find first, and which two came later?",
+    "answer": "Nix and Hydra came first, followed by Kerberos and Styx.",
+    "evidence": [
+      {
+        "documentId": "vPLgeZLMtgFLFl1NiS_EXT5luF870RqZhnFAYx6-so8",
+        "page": 17,
+        "text": "Hubble spied four previously unknown moons orbiting icy Pluto. The tiny moons Nix and Hydra were the first ones Hubble spotted, followed by the even tinier Kerberos and Styx."
+      }
+    ]
+  },
+  {
+    "id": "nasa-083",
+    "category": "direct_factual",
+    "question": "How many of the six Ranger failures did the mission history attribute to the Agena upper stage?",
+    "answer": "Two of the six.",
+    "evidence": [
+      {
+        "documentId": "0j4tWq5SLgtQ7-4bNWFii8SI3znNni5OE7VHhwHMaZA",
+        "page": 257,
+        "text": "The six Ranger failures included two due to the Agena upper stage."
+      }
+    ]
+  },
+  {
+    "id": "nasa-084",
+    "category": "direct_factual",
+    "question": "In the first color view of Titan’s surface, how far from Huygens were the two rock-like objects just below the middle of the image?",
+    "answer": "About 85 centimeters, or 33 inches.",
+    "evidence": [
+      {
+        "documentId": "aZMJvR2Ykjzgf617OLh7fHYNY9HLyClw6k0CIJJTKPQ",
+        "page": 58,
+        "text": "The two rock-like objects just below the middle of the image are about 6 inches (15 centimeters) (left) and about 1.5 inches (4 centimeters) (center) across respectively, and are about 33 inches (85 centimeters) from Huygens."
+      }
+    ]
+  },
+  {
+    "id": "nasa-085",
+    "category": "direct_factual",
+    "question": "Where was the sensor pod mounted on Ikhana compared with its original position on Altair?",
+    "answer": "It was beneath Ikhana’s left wing. On Altair it was underneath the fuselage along the centerline.",
+    "evidence": [
+      {
+        "documentId": "L1LL5CX6jqB2ZhYAFfMpvAg6qONfmIn5YfUJzNAsXeM",
+        "page": 37,
+        "text": "The sensor pod was originally configured for ventral carriage on the Altair’s fuselage centerline. For Ikhana missions, the pod was mounted beneath the left wing."
+      }
+    ]
+  },
+  {
+    "id": "nasa-086",
+    "category": "semantic_paraphrase",
+    "question": "What faint glow from stars separated from their galaxies can astronomers use to map the unseen mass in a galaxy cluster?",
+    "answer": "Intracluster light from stars orphaned during galaxy cluster mergers.",
+    "evidence": [
+      {
+        "documentId": "9VRrl_QXjBb-3LZgGyUOl0NsWMZDy1aLG0uT8_Vc17s",
+        "page": 24,
+        "text": "By viewing decade-old data in a new way, one team demonstrated a different method to trace the distribution of dark matter using intracluster light, seen by Hubble in near-infrared wavelengths . This type of light emanates from stars orphaned during galaxy cluster mergers ."
+      }
+    ]
+  },
+  {
+    "id": "nasa-087",
+    "category": "semantic_paraphrase",
+    "question": "Which two ACEE efforts promised the biggest fuel savings but failed to catch on commercially despite proving workable?",
+    "answer": "The Lewis Advanced Turboprop Project and the Langley Laminar Flow Control program.",
+    "evidence": [
+      {
+        "documentId": "h8v39alkM8Mzojb28y5saxbcU3V-6yLpU8TR4lwWGeM",
+        "page": 18,
+        "text": "The Lewis Advanced Turboprop Project and the Langley Laminar Flow Control program each represented the most significant fuel savings and were considered the most revolutionary of all the technologies explored. Although both were demonstrated to be technically feasible under the ACEE program, neither achieved commercial success."
+      }
+    ]
+  },
+  {
+    "id": "nasa-088",
+    "category": "semantic_paraphrase",
+    "question": "Of NGC 4302 and NGC 4298, which one lets us look straight at the spiral pattern and which one do we see from the side?",
+    "answer": "NGC 4298 appears face-on, showing the spiral pattern. NGC 4302 appears edge-on.",
+    "evidence": [
+      {
+        "documentId": "gL2SjtSsd4BnMyNT-6DbyhQ89b9smuBA_mxXQm-JVQE",
+        "page": 11,
+        "text": "These two spiral galaxies are similar to the Milky Way and Andromeda, but they look quite different from each other. That’s because the galaxy on the left (called NGC 4302) is turned to the side so we see it edge-on, while the one on the right (NGC 4298) appears face-on so we get a full view of its spiral shape."
+      }
+    ]
+  },
+  {
+    "id": "nasa-089",
+    "category": "semantic_paraphrase",
+    "question": "What extra change in starlight did Hubble spot when it followed up on Kepler’s observations of the possible moon around Kepler-1625b?",
+    "answer": "Hubble saw a second dip in brightness that could have been caused by a moon.",
+    "evidence": [
+      {
+        "documentId": "iFVOeAdSWHv8j_f6vTIZ1DHWeLD4lpE8JnhN6MBBbvY",
+        "page": 14,
+        "text": "Hubble observed the planet as a follow-up to the Kepler observations, also using the transit method. Researchers gathered a more detailed look at the dips of light, which included a secondary dimming that could be caused by a moon."
+      }
+    ]
+  },
+  {
+    "id": "nasa-090",
+    "category": "semantic_paraphrase",
+    "question": "What will be left of the Sun itself once it has swollen into a red giant and shed its outer layers?",
+    "answer": "A small, hot core called a white dwarf.",
+    "evidence": [
+      {
+        "documentId": "g1pSi4cHY41Gp0FwYXQJA0XRgFcSxpIznA3h-1cJmAk",
+        "page": 19,
+        "text": "When it does, the Sun will swell to become a red giant star. After it loses its outer layers, only a small, hot core called a white dwarf will be left behind."
+      }
+    ]
+  },
+  {
+    "id": "nasa-091",
+    "category": "multi_page",
+    "question": "In Langley’s 15-Foot Spin Tunnel, how did researchers simulate a spinning aircraft’s descent, and what switched the model’s controls to start recovery?",
+    "answer": "Air flowed vertically upward to simulate descent. A clockwork mechanism moved the controls from pro-spin to preset anti-spin positions.",
+    "evidence": [
+      {
+        "documentId": "KqRNFvSkUu_4LMGy58dYMaT7qE37dFWM4SU9Xr6eJFk",
+        "page": 27,
+        "text": "The airflow in the 15-Foot Spin Tunnel was vertically upward to simulate the downward velocity of an aircraft during spins."
+      },
+      {
+        "documentId": "KqRNFvSkUu_4LMGy58dYMaT7qE37dFWM4SU9Xr6eJFk",
+        "page": 28,
+        "text": "The model’s control surfaces were moved from pro-spin settings to predetermined anti-spin settings by a clockwork mechanism, and the rapidity of recovery from the spin was noted."
+      }
+    ]
+  },
+  {
+    "id": "nasa-092",
+    "category": "multi_page",
+    "question": "How many mirrors did COSTAR deploy into Hubble’s light paths, and which astronauts later replaced it with the Cosmic Origins Spectrograph?",
+    "answer": "COSTAR deployed ten mirrors. Feustel and Grunsfeld later replaced it.",
+    "evidence": [
+      {
+        "documentId": "_Sjyr4OEf13Smp8g6YMUtMSastL91JrCPpWt1SL02F4",
+        "page": 115,
+        "text": "Once COSTAR was installed inside HST on Servicing Mission 1, the five arms were extended, placing 10 coin-sized mirrors into the light paths leading to the Goddard High Resolution Spectrograph, the Faint Object Spectrograph, and the Faint Object Camera."
+      },
+      {
+        "documentId": "_Sjyr4OEf13Smp8g6YMUtMSastL91JrCPpWt1SL02F4",
+        "page": 254,
+        "text": "On the sixth day of the mission, Feustel and Grunsfeld replaced COSTAR with the new Cosmic Origins Spectrograph, and Grunsfeld repaired the Advanced Camera for Surveys."
+      }
+    ]
+  },
+  {
+    "id": "nasa-093",
+    "category": "multi_page",
+    "question": "Who flew Enterprise on its fifth free flight, and what was fitted in place of the tailcone for that configuration?",
+    "answer": "Fred W. Haise and C. Gordon Fullerton flew Enterprise with dummy shuttle main engines in place of the tailcone.",
+    "evidence": [
+      {
+        "documentId": "1DSS4pvHYlxxzZBI3fRwRtR5JzUKln1iDOgCOavKyeM",
+        "page": 66,
+        "text": "The final phase of the ALT program included five free-flights in which Enterprise released from the SCA and glided to a landing at Edwards AFB."
+      },
+      {
+        "documentId": "1DSS4pvHYlxxzZBI3fRwRtR5JzUKln1iDOgCOavKyeM",
+        "page": 67,
+        "text": "The final two free-flights, with the tailcone removed and replaced with dummy shuttle main engines, were conducted with the cg at 66.25% to simulate the planned cg for the initial orbital flight test."
+      },
+      {
+        "documentId": "1DSS4pvHYlxxzZBI3fRwRtR5JzUKln1iDOgCOavKyeM",
+        "page": 117,
+        "text": "OV-101’s fifth free-flight was set for October 26 of that year. Aboard Enterprise for FF-5 were Fred W. Haise and C. Gordon Fullerton: the two were making their third free-flight as part of the ALT."
+      }
+    ]
+  },
+  {
+    "id": "nasa-094",
+    "category": "cross_document",
+    "question": "When did New Horizons make its fifth course correction toward its January 1, 2019 flyby target, and what shape did the close-up images reveal when it arrived?",
+    "answer": "The fifth correction was on February 1, 2017. The flyby images showed that Arrokoth had two lobes.",
+    "evidence": [
+      {
+        "documentId": "AvEpsEd_ixoleooKXjbpvlx8bLhm6PGMKqETsE8chWs",
+        "page": 266,
+        "text": "In the fall of 2015, after its Pluto encounter, mission planners began to redirect New Horizons for a flyby on 1 January 2019 with 2014 MU69, a Kuiper belt object that is approximately 6.4 billion kilometers from Earth. Four course corrections were implemented in the fall while a fifth was carried out on 1 February 2017."
+      },
+      {
+        "documentId": "vPLgeZLMtgFLFl1NiS_EXT5luF870RqZhnFAYx6-so8",
+        "page": 17,
+        "text": "On Jan. 1, 2019, New Horizons flew past one of these objects – called Arrokoth – capturing up-close imagery that revealed its double-lobed structure in fine detail, complete with fractures and pitting."
+      }
+    ]
+  },
+  {
+    "id": "nasa-095",
+    "category": "cross_document",
+    "question": "How many spectral bands could the upgraded MAS digitizer record in January 1995, and how does that compare with the NanoRacks ISS-HEIST sensor?",
+    "answer": "The MAS digitizer could record all 50 bands. The ISS-HEIST hyperspectral sensor collects hundreds of narrow bands.",
+    "evidence": [
+      {
+        "documentId": "L1LL5CX6jqB2ZhYAFfMpvAg6qONfmIn5YfUJzNAsXeM",
+        "page": 36,
+        "text": "In January 1992 the modified Wildfire sensor was then further modified to become MAS. Although the instrument is a 50-band spectrometer, the digitizer was configured for each mission to record a pre-selected group of 12 spectral bands during the flight. For most of these missions the digitizer was configured to record four 10-bit channels and seven 8-bit channels. A 50-channel digitizer capable of recording all 50 spectral bands at 12-bit resolution became operational in January 1995."
+      },
+      {
+        "documentId": "IuwcXBGMBW3cPiQbpc8MxxzJLU8CyRs0NKW9S1RgT4g",
+        "page": 18,
+        "text": "Smaller and less expensive than preceding sensors, the NanoRacks-ISS-HEIST serves as a testbed for commercial off-the-shelf components, as well as flight and camera control software and processing and storage capabilities. Current space-based Earth observation platforms rely on panchromatic or multispectral sensors, which are limited to detecting only a handful of spectral bands. This payload’s hyperspectral sensor collects hundreds of narrow spectral bands, resulting in extremely high spectral resolution."
+      }
+    ]
+  },
+  {
+    "id": "nasa-096",
+    "category": "explanatory",
+    "question": "Why did Wes Huntress describe Stardust as the best return on investment for the nation?",
+    "answer": "It ranked highest for scientific content while offering low cost and a high probability of success.",
+    "evidence": [
+      {
+        "documentId": "hYBHPhKsOjVh1brJOAUCr4-9O6_sQEe1ijdAAVv0CwA",
+        "page": 73,
+        "text": "Wes Huntress, newly promoted to Associate Administrator of Space Science, as well as being a selecting official, told the teams and the media: “Stardust was rated highest in terms of scientific content and, when combined with its low cost and high probability of success, this translates into the best return on investment for the nation.”"
+      }
+    ]
+  },
+  {
+    "id": "nasa-097",
+    "category": "explanatory",
+    "question": "How did the sulfur content of the Smith Cloud help astronomers decide whether the gas came from the Milky Way?",
+    "answer": "Its sulfur abundance matched the outer Milky Way disk. That much sulfur requires earlier generations of stars, making pristine intergalactic gas or a starless failed galaxy unlikely. The likely origin was gas expelled from the Milky Way.",
+    "evidence": [
+      {
+        "documentId": "gL2SjtSsd4BnMyNT-6DbyhQ89b9smuBA_mxXQm-JVQE",
+        "page": 12,
+        "text": "By using Hubble to examine the light from distant galaxies that filtered through the Smith Cloud, astronomers found out that the cloud has just as much sulfur as the outer part of the Milky Way’s disk. This was surprising, because that much sulfur can only be supplied by previous generations of stars, which would not have existed in a cloud of pristine hydrogen from outside our galaxy or in the remnant of a failed galaxy lacking stars. The likeliest explanation is that the gas was ejected from the Milky Way itself about 70 million years ago and is now on a return collision course."
+      }
+    ]
+  },
+  {
+    "id": "nasa-098",
+    "category": "explanatory",
+    "question": "Why did Ranger 3 miss the Moon even though it executed a midcourse burn?",
+    "answer": "A double-sign inversion went undetected in ground testing, so the maneuver vector was the mirror image of the intended one.",
+    "evidence": [
+      {
+        "documentId": "0j4tWq5SLgtQ7-4bNWFii8SI3znNni5OE7VHhwHMaZA",
+        "page": 254,
+        "text": "Ranger 3, launched 26 January 1962, had an Atlas guidance-system fault, but the spacecraft did get off to a reasonable start, acquiring Sun and Earth attitude references and executing a midcourse burn. But the midcourse maneuver vector, due to an undetected double-sign inversion in ground testing, was the mirror image of the planned one, so the spacecraft missed the Moon."
+      }
+    ]
+  },
+  {
+    "id": "nasa-099",
+    "category": "unanswerable",
+    "question": "What was the measured diameter of the artificial crater that Hayabusa 2 made on Ryugu with its Small Carry-on Impactor?",
+    "answer": "Insufficient evidence. The mission description gives the planned projectile diameter but no measured crater diameter.",
+    "evidence": []
+  },
+  {
+    "id": "nasa-100",
+    "category": "unanswerable",
+    "question": "Which instrument on the Chandrayaan-3 Pragyan rover confirmed sulfur near the Moon’s south pole?",
+    "answer": "Insufficient evidence. The documents do not identify an instrument that made this measurement on Pragyan.",
+    "evidence": []
+  }
+]

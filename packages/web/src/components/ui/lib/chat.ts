@@ -6,7 +6,15 @@ import type { Rows } from "./trace-rows.ts";
 /** The parts of a message, shaped as the AI SDK's `UIMessage` parts. */
 export interface TextPart { readonly type: "text"; readonly text: string }
 export interface ReasoningPart { readonly type: "reasoning"; readonly text: string; readonly state: "streaming" | "done" }
-export interface SourcePart { readonly type: "source-url"; readonly url: string; readonly title?: string }
+export interface SourcePart {
+  readonly type: "source-url";
+  readonly marker?: string;
+  readonly reference?: number;
+  readonly url: string;
+  readonly title?: string;
+  readonly label?: string;
+  readonly description?: string;
+}
 export interface DataPart<Data = any> { readonly type: "data"; readonly name: string; readonly id: string; readonly data: Data }
 export interface ToolPart<Input = any, Output = any> {
   readonly type: "tool";
@@ -77,7 +85,7 @@ class Writer {
   reasoning(text: string, { delayMs = chunkMs }: { readonly delayMs?: number } = {}) {
     this.stream(text, delayMs, (text, done) => ({ type: "reasoning", text, state: done ? "done" : "streaming" }));
   }
-  sourceUrl(source: { readonly url: string; readonly title?: string }) {
+  sourceUrl(source: Omit<SourcePart, "type">) {
     this.put(this.parts.length, { type: "source-url", ...source });
   }
   /** A part with the same name and id is replaced. */

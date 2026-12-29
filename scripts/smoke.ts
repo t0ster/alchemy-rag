@@ -9,7 +9,7 @@ import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 
-const url = process.argv[2] ?? "http://10.0.2.1:1337/api";
+const url = process.argv[2] ?? new URL("/api", process.env.SITE_URL).href;
 
 const AuthOk = Schema.Struct({ ok: Schema.Literal(true) });
 

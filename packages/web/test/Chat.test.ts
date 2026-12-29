@@ -276,6 +276,64 @@ const chat = Subscription.keyOf("Chat", chatId);
 const received = (event: SessionEvent) => ChatPageMessage.Received({ event });
 const hello = received({ type: "item", seq: 1, item: { type: "user", text: "Hello" } });
 
+it.effect("matches a search result to its call and links only cited pages on replay", () =>
+  Effect.gen(function* () {
+    const scene = yield* HtmlScene.make(ChatPageNoDeps, { chatId });
+    const call = { id: "call", name: "searchDocuments", input: { query: "Hubble" } };
+    const passage = { documentId: "a".repeat(43), title: "NASA", page: 2, text: "Optics", score: 0.9 };
+    const output = JSON.stringify([passage, { ...passage, page: 3 }]);
+
+    scene.shared(Language, "en")
+      .subscription(chat, hello)
+      .expectMount(FollowMessages({ autoScroll: true, peek: 0 }))
+      .subscription(chat, received({ type: "status", status: "working", queued: [] }))
+      .emitted(ChatEvents.ChangedWorking({ working: true }))
+      .subscription(chat, received({ type: "item", seq: 2, item: { type: "assistant", text: "", toolCalls: [call] } }))
+      .expect(log).toHaveText(/Searching documents/)
+      .subscription(chat, received({ type: "item", seq: 3, item: {
+        type: "tool", name: call.name, callId: call.id, isError: false, output,
+      } }))
+      .subscription(chat, received({ type: "item", seq: 4, item: {
+        type: "assistant", toolCalls: [],
+        text: `**Optics** (NASA, p. 2) [NASA](https://www.nasa.gov/) [p. 3](/api/documents/${passage.documentId}#page=3)`,
+      } }))
+      .expect(log).toHaveText(/Searched documents.*Optics/s)
+      .expect(HtmlLocator.role("button", { name: "Used 1 source" })).toExist()
+      .expect(HtmlLocator.role("link", { name: "p. 2" })).toHaveAttribute("href", `/api/documents/${passage.documentId}#page=2`)
+      .expect(HtmlLocator.role("link", { name: "NASA" })).toHaveAttribute("href", "https://www.nasa.gov/")
+      .expect(HtmlLocator.role("link", { name: "p. 3" })).toBeAbsent();
+  }),
+);
+
+it.effect("resolves adjacent references across turns in transcript order", () =>
+  Effect.gen(function* () {
+    const scene = yield* HtmlScene.make(ChatPageNoDeps, { chatId });
+    const call = { id: "search", name: "searchDocuments", input: { query: "Hubble" } };
+    const documentId = "a".repeat(43);
+    const output = JSON.stringify([27, 30].map((page, i) => ({
+      documentId, title: "Hubble", page, text: "Optics", score: 0.9, reference: i + 1,
+    })));
+
+    scene.shared(Language, "en")
+      .subscription(chat, hello)
+      .expectMount(FollowMessages({ autoScroll: true, peek: 0 }))
+      .subscription(chat, received({ type: "item", seq: 2, item: { type: "assistant", text: "", toolCalls: [call] } }))
+      .subscription(chat, received({ type: "item", seq: 3, item: {
+        type: "tool", name: call.name, callId: call.id, isError: false, output,
+      } }))
+      .subscription(chat, received({ type: "item", seq: 4, item: { type: "assistant", text: "Orbit [1]", toolCalls: [] } }))
+      .subscription(chat, received({ type: "item", seq: 5, item: { type: "user", text: "What about [1]?" } }))
+      .subscription(chat, received({ type: "live", text: "Optics [1][2]", tools: [] }))
+      .expect(HtmlLocator.role("link", { name: "[2]" })).toHaveAttribute("href", `/api/documents/${documentId}#page=30`)
+      .subscription(chat, received({ type: "item", seq: 6, item: { type: "assistant", text: "Optics [1][2] [99]", toolCalls: [] } }))
+      .expect(HtmlLocator.role("link", { name: "[1]" })).toHaveCount(2)
+      .expect(HtmlLocator.role("link", { name: "[2]" })).toHaveAttribute("href", `/api/documents/${documentId}#page=30`)
+      .expect(HtmlLocator.role("button", { name: "Used 2 sources" })).toExist()
+      .expect(HtmlLocator.role("link", { name: "[2] Hubble, p. 30 (opens in a new tab)" })).toHaveAttribute("href", `/api/documents/${documentId}#page=30`)
+      .expect(log).toHaveText(/\[99\]/);
+  }),
+);
+
 it.effect("shows compaction and thinking while working, then the reported context usage", () =>
   Effect.gen(function* () {
     const scene = yield* HtmlScene.make(ChatPageNoDeps, { chatId });

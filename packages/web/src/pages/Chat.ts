@@ -2,8 +2,9 @@ import { SessionEvent, SessionLive, SessionUsage, StopReason } from "@alchemy.ru
 import * as SessionClient from "@alchemy.run/ai/SessionClient";
 import { ChatId } from "@lad2/domain/Chat/Chat.id";
 import { MessageText } from "@lad2/domain/Chat/Message";
+import { Passage, ReferencedPassage } from "@lad2/domain/Document";
 import { textsIn } from "@lad2/texts/texts";
-import { Context, Effect, Layer, Schema, Stream } from "effect";
+import { Context, Effect, Layer, Option, Schema, Stream } from "effect";
 import { Command, Component, Head, Subscription, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Conversation } from "#components/AiChat";
@@ -13,8 +14,28 @@ import { Lad2UI } from "#Lad2UI";
 import { Language } from "#language/components/Language";
 import { AppNavigation } from "#routes";
 
+// Older transcripts contain passages without reference numbers.
+const Result = Schema.Union([ReferencedPassage, Passage]);
+const Search = Schema.Struct({
+  id: Schema.String,
+  query: Schema.String,
+  results: Schema.optional(Schema.Array(Result)),
+  failed: Schema.optional(Schema.Boolean),
+});
+type Search = typeof Search.Type;
+
+const readResults = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Array(Result)));
+const isQuery = Schema.is(Schema.Struct({ query: Schema.String }));
+
+const searchCalls = (tools: ReadonlyArray<{ name: string; input?: unknown } & ({ id: string } | { callId: string })>) =>
+  tools.flatMap((tool): Search[] => {
+    if (tool.name !== "searchDocuments" || !isQuery(tool.input)) return [];
+    return [{ id: "callId" in tool ? tool.callId : tool.id, query: tool.input.query }];
+  });
+
 const Item = Schema.Struct({
   seq: Schema.Number,
+  searches: Schema.Array(Search),
   reasoning: Schema.optional(Schema.String),
   role: Schema.Literals(["user", "assistant"]),
   text: Schema.String,
@@ -131,9 +152,50 @@ const failures = {
   error: "chat.incomplete",
 } as const;
 
-const replyParts = (text: string, reasoning: string | undefined, live: boolean) => {
+const sourceOf = (passage: typeof Passage.Type, reference?: number): ChatPart => ({
+  type: "source-url",
+  url: `/api/documents/${passage.documentId}#page=${passage.page}`,
+  title: `${passage.title}, p. ${passage.page}`,
+  label: `p. ${passage.page}`,
+  description: passage.text.slice(0, 240),
+  ...(reference === undefined
+    ? { marker: `(${passage.title}, p. ${passage.page})` }
+    : { reference, marker: `[${reference}]` }),
+});
+
+const replyParts = (
+  text: string,
+  reasoning: string | undefined,
+  live: boolean,
+  searches: ReadonlyArray<Search>,
+  references: Map<number, typeof ReferencedPassage.Type>,
+) => {
   const parts: ChatPart[] = [];
   if (reasoning) parts.push({ type: "reasoning", text: reasoning, state: live && !text ? "streaming" : "done" });
+  for (const { id, query, results, failed } of searches) {
+    const passages = results?.map(({ title, page, text }) => ({
+      title: `${title} · p. ${page}`,
+      description: text,
+    }));
+    parts.push({
+      type: "tool", name: "searchDocuments", id, input: { query },
+      state: failed ? "output-error" : results ? "output-available" : "input-available",
+      output: passages && { results: passages },
+    });
+
+    for (const passage of results ?? []) {
+      if ("reference" in passage) {
+        references.set(passage.reference, passage);
+      } else if (text.includes(`(${passage.title}, p. ${passage.page})`)) {
+        parts.push(sourceOf(passage));
+      }
+    }
+  }
+
+  for (const [, number] of text.matchAll(/\[([1-9]\d*)\](?!\()/g)) {
+    const passage = references.get(Number(number));
+    if (passage) parts.push(sourceOf(passage, passage.reference));
+  }
   if (text) parts.push({ type: "text", text });
   return parts;
 };
@@ -159,6 +221,7 @@ export const ChatPageNoDeps = Html.component({
     contextOpen: Schema.Boolean,
     open: Schema.Record(Schema.String, Schema.Boolean),
     items: Schema.Array(Item),
+    searches: Schema.Array(Search),
     live: Schema.NullOr(SessionLive),
     tip: Schema.NullOr(Schema.String),
     copied: Schema.NullOr(Schema.String),
@@ -181,6 +244,7 @@ export const ChatPageNoDeps = Html.component({
     contextOpen: false,
     open: {},
     items: [],
+    searches: [],
     live: null,
     tip: null,
     copied: null,
@@ -246,18 +310,33 @@ export const ChatPageNoDeps = Html.component({
           return $.evolve({ live: event });
         case "item": {
           const { item, seq } = event;
-          if (item.type === "tool" || item.text === "") return $.model;
+          if (item.type === "tool") {
+            if (item.name !== "searchDocuments") return $.model;
+            const results = item.isError ? undefined : Option.getOrUndefined(readResults(item.output));
+            return $.evolve({
+              searches: (calls) => calls.map((call) =>
+                call.id === item.callId ? { ...call, results, failed: !results } : call),
+            });
+          }
+
+          // A tool round belongs to the same turn as the answer that follows it.
+          if (item.type === "assistant" && item.toolCalls.length) {
+            return $.evolve({ searches: (previous) => [...previous, ...searchCalls(item.toolCalls)], live: null });
+          }
+          if (!item.text) return $.model;
 
           // A queued follow-up can arrive after more items from the current reply.
           const pending = item.type === "user" ? $.model.pending.indexOf(item.text) : -1;
           const reasoning = item.type === "assistant" ? $.model.live?.reasoning : undefined;
+          const searches = item.type === "assistant" ? $.model.searches : [];
           return $.evolve({
             ...(pending >= 0 && {
               anchorIndex: $.model.items.length,
               pending: $.model.pending.toSpliced(pending, 1),
             }),
-            items: (items) => [...items, { seq, role: item.type, text: item.text, reasoning }],
+            items: (items) => [...items, { seq, role: item.type, text: item.text, reasoning, searches }],
             live: null,
+            searches: [],
           });
         }
       }
@@ -274,13 +353,17 @@ export const ChatPageNoDeps = Html.component({
     const t = textsIn(h.reads.language);
     const current = h.props.chatId;
     const { live, stopReason, usage } = model;
-    const messages: ChatMessage[] = model.items.map(({ seq, role, text, reasoning }) => ({
-      id: String(seq), role, parts: replyParts(text, reasoning, false),
+    // Rebuild in transcript order so later searches cannot change earlier answers.
+    const references = new Map<number, typeof ReferencedPassage.Type>();
+    const messages: ChatMessage[] = model.items.map(({ seq, role, text, reasoning, searches }) => ({
+      id: String(seq), role,
+      parts: role === "user" ? [{ type: "text", text }] : replyParts(text, reasoning, false, searches, references),
     }));
 
-    if (live) {
-      const parts = replyParts(live.text, live.reasoning, true);
-      if (live.compaction) parts.push({ type: "data", name: "compaction", id: "context", data: live.compaction });
+    if (live || model.searches.length) {
+      const pending = searchCalls(live?.tools ?? []).filter((tool) => !model.searches.some(({ id }) => tool.id === id));
+      const parts = replyParts(live?.text ?? "", live?.reasoning, true, [...model.searches, ...pending], references);
+      if (live?.compaction) parts.push({ type: "data", name: "compaction", id: "context", data: live.compaction });
       if (parts.length > 0) messages.push({ id: "live", role: "assistant", parts });
     }
 
@@ -326,7 +409,7 @@ export const ChatPageNoDeps = Html.component({
       ],
       messages,
       anchorIndex: model.anchorIndex,
-      streaming: (message) => !model.offline && message.id === "live",
+      streaming: (message) => model.working && !model.offline && message.id === "live",
       answering: model.working,
       allowQueue: true,
       rows: {

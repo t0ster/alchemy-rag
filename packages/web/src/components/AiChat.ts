@@ -6,11 +6,14 @@ import {
 } from "lucide";
 import { Checkpoint } from "./ui/ai-elements/checkpoint.ts";
 import { Context, type ContextUsage } from "./ui/ai-elements/context.ts";
+import { SearchDocumentsTool } from "./ui/ai-elements/search-documents.tool.ts";
+import { InlineCitation } from "./ui/ai-elements/inline-citation.ts";
 import { AssistantMessage, MessageAction, UserMessage } from "./ui/ai-elements/message.ts";
 import { promptGroupClass, PromptInput, promptTextarea } from "./ui/ai-elements/prompt-input.ts";
 import { Reasoning } from "./ui/ai-elements/reasoning.ts";
+import { Sources, sourcesOf } from "./ui/ai-elements/sources.ts";
 import { Suggestions } from "./ui/ai-elements/suggestion.ts";
-import { type CommandPart, Tool } from "./ui/ai-elements/tool.ts";
+import { RunCommandTool } from "./ui/ai-elements/run-command.tool.ts";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "./ui/alert.ts";
 import { Attachment, AttachmentContent, AttachmentMedia, AttachmentTitle } from "./ui/attachment.ts";
 import { Button } from "./ui/button.ts";
@@ -227,10 +230,10 @@ const EditMessage = <M>(h: Html.H<M>, text: string, actions: EditActions<M>, t: 
   );
 };
 
-/** A command that hasn't finished, or thinking still being written. */
+/** A tool call that hasn't finished, or thinking still being written. */
 const running = (part: ChatPart) => (part.type === "tool" && part.state === "input-available") || (part.type === "reasoning" && part.state === "streaming");
 
-/** What the agent did before it answered: its thinking, and the commands it ran. */
+/** The reasoning and tool calls that preceded the answer. */
 const Steps = <M>(
   h: Html.H<M>,
   message: ChatMessage,
@@ -242,13 +245,18 @@ const Steps = <M>(
     const id = `${message.id}/${index}`;
     if (part.type === "reasoning") return [Reasoning(h, { t, id, text: part.text, running: streaming && part.state === "streaming", rows })];
     if (part.type !== "tool") return [];
-    const command = part as CommandPart;
-    // A command you stopped didn't fail.
-    return [
-      stopped && command.state === "input-available"
-        ? row(h, { icon: Terminal, title: t("ui.command.stopped", { command: command.input.command }) })
-        : Tool(h, { t, id, part: command, streaming, rows }),
-    ];
+
+    switch (part.name) {
+      case "searchDocuments":
+        return [SearchDocumentsTool(h, { id, part, streaming, rows })];
+      case "runCommand":
+        if (stopped && part.state === "input-available") {
+          return [row(h, { icon: Terminal, title: t("ui.command.stopped", { command: part.input.command }) })];
+        }
+        return [RunCommandTool(h, { t, id, part, streaming, rows })];
+      default:
+        return [];
+    }
   });
   return steps.length > 0 && Trace(h).children(steps);
 };
@@ -260,6 +268,8 @@ const Reply = <M>(
 ) => {
   const { actions, streaming, t } = options;
   const text = messageText(message);
+  const sources = sourcesOf(message);
+  const { rows } = options;
   const stopped = dataParts(message, "stopped").length > 0;
   const [compaction] = dataParts<SessionCompaction | { readonly status: "done" }>(message, "compaction");
   const compacting = streaming && compaction?.data.status === "in_progress";
@@ -271,7 +281,32 @@ const Reply = <M>(
       streaming && compaction?.data.status === "failed" &&
         Checkpoint(h, { label: compaction.data.error || t("chat.compactionFailed") }),
       Steps(h, message, { t, streaming, stopped, rows: options.rows }),
-      text !== "" && Markdown(h, { text, id: message.id }),
+      text !== "" && Markdown(h, {
+        text: sources.reduce((answer, source) =>
+          source.marker
+            ? answer.replaceAll(source.marker, `[${source.label}](${source.url})`)
+            : answer, text),
+        id: message.id,
+        renderLink: (href, children, id) => {
+          const source = sources.find((source) => source.url === href);
+          if (!source || !rows) {
+            return href.startsWith("/api/documents/") ? h.span.children(children) : undefined;
+          }
+
+          return InlineCitation(h, {
+            key: id,
+            source: {
+              ...source,
+              ...(source.reference ? { label: `[${source.reference}]` } : {}),
+              title: source.title ?? href,
+              description: source.description ?? "",
+            },
+            open: rows.isOpen(id, false),
+            onOpenChange: (open) => rows.toggle(id, open),
+          });
+        },
+      }),
+      rows && !streaming && sources.length > 0 && Sources(h, { id: `${message.id}/sources`, sources, rows }),
       // Between the steps, before the answer.
       streaming && !compacting && text === "" && !message.parts.some(running) && Working(h, options.waitingLabel),
       stopped && h.p.attr("role", "status").class("text-sm text-muted-foreground").children(t("aiChat.stopped")),

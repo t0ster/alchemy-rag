@@ -25,7 +25,9 @@ it("shows every component", () => {
 
 it("shows every AI element", () => {
   const files = readdirSync(new URL("../src/components/ui/ai-elements", import.meta.url)).map((file) => file.replace(".ts", ""));
-  expect(sections["ai-elements"].entries.map(([name]) => name)).toEqual(files.sort());
+  // Keep the public gallery routes independent of the tool names.
+  const tools: Record<string, string> = { "run-command.tool": "tool", "search-documents.tool": "document-search" };
+  expect(sections["ai-elements"].entries.map(([name]) => name)).toEqual(files.map((file) => tools[file] ?? file).sort());
 });
 
 it("gives each state of a screen or block its own address", () => {
@@ -167,6 +169,25 @@ it.effect("sends your changed message in place of the old one", () =>
   }).pipe(Effect.scoped, Effect.provide(TestHost.layer())),
 );
 
+it.effect("links the document answer to the pages it cites", () =>
+  Effect.gen(function* () {
+    const play = yield* HtmlPlay.make(example("screens/ai-chat: Document search"), {});
+    yield* TestClock.adjust("1 second");
+    yield* play.expect(Locator.text("Searching documents", { exact: false })).toExist();
+    yield* TestClock.adjust("10 seconds");
+    yield* play.click(button("Searched documents for “Hubble optics and pointing accuracy”"));
+    yield* play.expect(Locator.text("Hubble uses reaction wheels to turn and gyroscopes to measure its motion.")).toExist();
+    for (const page of [1, 2]) {
+      yield* play.expect(HtmlLocator.role("link", {
+        name: `[${page}] Hubble Space Telescope – An Overview · p. ${page} (opens in a new tab)`,
+      })).toExist();
+      yield* play.expect(HtmlLocator.role("link", { name: `[${page}]` })).toHaveAttribute(
+        "href", `https://www.nasa.gov/wp-content/uploads/2015/02/hst_overview_fact_sheet.pdf#page=${page}`,
+      );
+    }
+  }).pipe(Effect.scoped, Effect.provide(TestHost.layer())),
+);
+
 it.effect("stops the reply and keeps what the agent did", () =>
   Effect.gen(function* () {
     const play = yield* HtmlPlay.make(example("screens/ai-chat: Answering"), {});
@@ -300,8 +321,8 @@ it.effect("starts a new chat on top of the others", () =>
     yield* play.type(HtmlLocator.role("textbox", { name: "Message" }), "Rename the button component");
     yield* play.click(button("Send"));
     yield* play.expect(button("Rename the button component")).toHaveAttribute("aria-current", "true");
-    // New chat, the four chats there were, and this one.
-    yield* play.expect(HtmlLocator.role("listitem")).toHaveCount(6);
+    // New chat, the five chats there were, and this one.
+    yield* play.expect(HtmlLocator.role("listitem")).toHaveCount(7);
     yield* TestClock.adjust("10 seconds");
     yield* play.expect(Locator.text("This demo only plays the suggested tasks.", { exact: false })).toExist();
   }).pipe(Effect.scoped, Effect.provide(TestHost.layer())),
