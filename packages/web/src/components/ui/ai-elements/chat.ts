@@ -8,7 +8,7 @@ import { Icon } from "../lib/ui.ts";
 import { Markdown } from "../lib/markdown.ts";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../empty.ts";
 import {
-  MessageScroller, MessageScrollerButton, MessageScrollerContent, type MessageScrollerControl, MessageScrollerItem, MessageScrollerViewport,
+  MessageScroller, MessageScrollerButton, MessageScrollerContent, type MessageScrollerControl, MessageScrollerItem, MessageScrollerSpacer, MessageScrollerViewport,
 } from "../message-scroller.ts";
 import { Trace } from "../trace.ts";
 import { AssistantMessage, UserMessage } from "./message.ts";
@@ -62,16 +62,18 @@ export const Chat = <M>(
           const text = messageText(message);
           return message.role === "user"
             ? MessageScrollerItem(h, {
+                messageId: message.id,
                 scrollAnchor: true,
                 class: "animate-in duration-260 ease-[cubic-bezier(0.16,1,0.3,1)] fade-in-0 slide-in-from-bottom-2.5 motion-reduce:animate-none",
               }).key(message.id).children(UserMessage(h, { text }))
-            : MessageScrollerItem(h).key(message.id).children(
+            : MessageScrollerItem(h, { messageId: message.id }).key(message.id).children(
                 AssistantMessage(h, {
                   class: "gap-3",
                   children: [Steps(h, { t, message, streaming: options.streaming(message), rows }), text && Markdown(h, { text, id: message.id })],
                 }),
               );
         }),
+        MessageScrollerSpacer(h),
       ),
     ),
     MessageScrollerButton(h, scroller, { t }),

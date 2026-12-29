@@ -9,9 +9,12 @@ import { ChatWork } from "./ChatWork.policy.ts";
 export const ChatWorkLive = ChatWork.toLayer(
   Effect.gen(function* () {
     const assistant = yield* Assistant;
-    // `send` returns once the message is stored: the answer is written later, in the session.
-    // A policy can run twice for one event; the fixed requestId makes the message arrive once.
-    return ({ source, event }) =>
-      assistant.get(source.id).send(event.text, { requestId: "start" }).pipe(Effect.orDie);
+    return ({ source, event }) => {
+      if (event._tag === "ChatDeleted") return assistant.delete(source.id).pipe(Effect.orDie);
+
+      // `send` returns once the message is stored: the answer is written later, in the session.
+      // A policy can run twice for one event; the fixed requestId makes the message arrive once.
+      return assistant.get(source.id).send(event.text, { requestId: "start" }).pipe(Effect.orDie);
+    };
   }),
 );

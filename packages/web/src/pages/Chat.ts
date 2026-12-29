@@ -28,7 +28,7 @@ const Message = UiSchema.TaggedEnum({
   ClickedSend: {},
   CreatedId: { id: ChatId, text: MessageText },
   Started: { id: ChatId },
-  Sent: { text: Schema.String },
+  SendFailed: { text: Schema.String },
   ClickedStop: {},
   Received: { event: SessionEvent },
   ToggledRow: { id: Schema.String, open: Schema.Boolean },
@@ -79,6 +79,7 @@ const NewId = Command.make("NewChatId", { args: { text: MessageText } }, ({ text
 );
 
 class Send extends Command.Service<Send>()("lad2/Send", {
+  mode: "queue",
   args: { text: MessageText },
   error: Schema.Literal("Failed"),
 }) {
@@ -104,7 +105,7 @@ class Stop extends Command.Service<Stop>()("lad2/Stop", {
 }
 
 const send = (text: string) => Send.make({ text }).pipe(
-  Command.match({ onSuccess: () => Message.Sent({ text }), onFailure: () => Message.Failed() }),
+  Command.match({ onSuccess: () => Component.noop, onFailure: () => Message.SendFailed({ text }) }),
 );
 
 const stop = Stop.make().pipe(
@@ -144,8 +145,10 @@ export const ChatPageNoDeps = Html.component({
   reads: { language: Language },
   model: Schema.Struct({
     scroll: MessageScrollerState,
+    anchorIndex: Schema.NullOr(Schema.Number),
     draft: Schema.String,
-    sending: Schema.Boolean,
+    starting: Schema.Boolean,
+    pending: Schema.Array(Schema.String),
     working: Schema.Boolean,
     failed: Schema.Boolean,
     offline: Schema.Boolean,
@@ -164,8 +167,10 @@ export const ChatPageNoDeps = Html.component({
 }).make({
   init: () => ({
     scroll: { start: false, end: false },
+    anchorIndex: null,
     draft: "",
-    sending: false,
+    starting: false,
+    pending: [],
     working: false,
     failed: false,
     offline: false,
@@ -192,13 +197,17 @@ export const ChatPageNoDeps = Html.component({
 
     // StartChat delivers the first message through ChatWork. Never send it again over the socket.
     ClickedSend: ($) => {
-      const { draft, sending, working, items } = $.model;
-      if ($.model.offline || sending || working || !Schema.is(MessageText)(draft)) return $.model;
-      if ($.props.chatId !== null && items.length === 0) return $.model;
+      const { draft, starting, items } = $.model;
+      if ($.model.offline || starting || !Schema.is(MessageText)(draft)) return $.model;
+      if ($.props.chatId === null) {
+        return $.evolve({ starting: true, failed: false }).run(NewId.make({ text: draft }));
+      }
+      if (items.length === 0) return $.model;
 
-      return $.evolve({ sending: true, failed: false, stopReason: null, error: null }).run(
-        $.props.chatId === null ? NewId.make({ text: draft }) : send(draft),
-      );
+      return $.evolve({
+        draft: "", failed: false, stopReason: null, error: null,
+        pending: (pending) => [...pending, draft],
+      }).run(send(draft));
     },
     CreatedId: ($, { id, text }) => $.run(
       Lad2UI.StartChat.make({ input: { chatId: id, text }, commandId: id }).pipe(
@@ -206,11 +215,18 @@ export const ChatPageNoDeps = Html.component({
       ),
     ),
     Started: ($, { id }) => $.run(goTo(id)),
-    Sent: ($, { text }) => $.evolve({ sending: false, draft: $.model.draft === text ? "" : $.model.draft }),
+    SendFailed: ($, { text }) => $.evolve({
+      failed: true,
+      draft: $.model.draft ? text + "\n" + $.model.draft : text,
+      pending: (pending) => {
+        const index = pending.indexOf(text);
+        return index < 0 ? pending : pending.toSpliced(index, 1);
+      },
+    }),
     ClickedStop: ($) => $.run(stop),
-    Failed: ($) => $.evolve({ sending: false, failed: true }),
+    Failed: ($) => $.evolve({ starting: false, failed: true }),
 
-    Disconnected: ($) => $.evolve({ offline: true, sending: false, working: false })
+    Disconnected: ($) => $.evolve({ offline: true, starting: false, working: false })
       .emit(ChatEvents.ChangedWorking({ working: false })),
     OpeningTimedOut: ($) => $.evolve({ timedOut: true }),
 
@@ -232,9 +248,17 @@ export const ChatPageNoDeps = Html.component({
           const { item, seq } = event;
           if (item.type === "tool" || item.text === "") return $.model;
 
-          // History contains only the answer. Keep its streamed summary while the page is open.
+          // A queued follow-up can arrive after more items from the current reply.
+          const pending = item.type === "user" ? $.model.pending.indexOf(item.text) : -1;
           const reasoning = item.type === "assistant" ? $.model.live?.reasoning : undefined;
-          return $.evolve({ items: (items) => [...items, { seq, role: item.type, text: item.text, reasoning }], live: null });
+          return $.evolve({
+            ...(pending >= 0 && {
+              anchorIndex: $.model.items.length,
+              pending: $.model.pending.toSpliced(pending, 1),
+            }),
+            items: (items) => [...items, { seq, role: item.type, text: item.text, reasoning }],
+            live: null,
+          });
         }
       }
     },
@@ -295,11 +319,16 @@ export const ChatPageNoDeps = Html.component({
       notice: [
         !model.offline && live?.notice && h.p.attr("role", "status").children(live.notice.title),
         (model.offline || model.failed) && h.p.attr("role", "alert").children(t(model.offline ? "chat.offline" : "aiChat.failed")),
+        model.pending.length > 0 && h.p.attr("role", "status").class("text-sm text-muted-foreground").children(
+          t("chat.pending", { total: model.pending.length }),
+        ),
         tooLong && h.p.attr("role", "alert").children(t("chat.tooLong")),
       ],
       messages,
+      anchorIndex: model.anchorIndex,
       streaming: (message) => !model.offline && message.id === "live",
       answering: model.working,
+      allowQueue: true,
       rows: {
         isOpen: (id, initial) => model.open[id] ?? initial,
         toggle: (id, open) => Message.ToggledRow({ id, open }),
@@ -322,7 +351,7 @@ export const ChatPageNoDeps = Html.component({
         onCopy: (message) => Message.ClickedCopy({ id: message.id, text: messageText(message) }),
       },
       draft: model.draft,
-      disabled: model.offline || opening || model.sending || tooLong,
+      disabled: model.offline || opening || model.starting || tooLong,
       placeholder: t("chat.placeholder"),
       waitingLabel: t("chat.generating"),
       onDraft: (draft) => Message.ChangedDraft({ draft }),

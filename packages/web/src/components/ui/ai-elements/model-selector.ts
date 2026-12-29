@@ -1,6 +1,6 @@
 import type { Texts } from "@lad2/texts/texts";
 import type { Html } from "effect/ui/html";
-import { ChevronDown } from "lucide";
+import { ChevronDown, Settings2 } from "lucide";
 import { type Child, Icon, menuEvents } from "../lib/ui.ts";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, dropdownMenuProps, DropdownMenuRadioGroup, DropdownMenuRadioItem,
@@ -52,9 +52,10 @@ export const ModelSelector = <M>(
           DropdownMenuTrigger(h, menu, InputGroupButton(h, { type: "button", size: "sm", variant: "outline", class: className.trigger }))
             .attr("aria-label", `${label}: ${current?.name}`)
             .children(
-              kind === "effort" && h.span.class("text-muted-foreground").children(label),
-              h.span.class("truncate").children(current?.name),
-              Icon(h, ChevronDown),
+              kind === "effort" && h.span.class("text-muted-foreground @max-lg/prompt:hidden").children(label),
+              kind === "effort" && Icon(h, Settings2, { class: "hidden @max-sm/prompt:block" }),
+              h.span.class(kind === "effort" ? "truncate @max-sm/prompt:hidden" : "truncate").children(current?.name),
+              Icon(h, ChevronDown, { class: kind === "effort" ? "@max-2xs/prompt:hidden" : "" }),
             ),
           DropdownMenuContent(h, menu, { class: className.content }).children(
             DropdownMenuRadioGroup(h, menu).children(
@@ -72,7 +73,7 @@ export const ModelSelector = <M>(
   };
   const { t } = options;
   return [
-    menu("model", t("ui.model.model"), { trigger: "ml-auto min-w-0 shrink", content: "w-48" }, options.providers.map(({ models, name }) => ({ name, choices: models }))),
-    menu("effort", t("ui.model.effort"), { content: "w-36" }, [{ name: t("ui.model.effort"), choices: options.efforts }]),
+    menu("model", t("ui.model.model"), { trigger: "ml-auto min-w-22 shrink @max-sm/prompt:gap-1 @max-sm/prompt:px-1.5", content: "w-48" }, options.providers.map(({ models, name }) => ({ name, choices: models }))),
+    menu("effort", t("ui.model.effort"), { trigger: "@max-sm/prompt:gap-1 @max-sm/prompt:px-1.5", content: "w-36" }, [{ name: t("ui.model.effort"), choices: options.efforts }]),
   ];
 };

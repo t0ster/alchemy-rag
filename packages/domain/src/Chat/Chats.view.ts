@@ -17,7 +17,11 @@ export class Chats extends Domain.View(
     from: [Chat],
     // One list per person, filed under whoever started each chat.
     key: UserId,
-    keyOf: { ChatStarted: ({ event }) => event.owner },
+    keyOf: {
+      ChatStarted: ({ event }) => event.owner,
+      ChatRenamed: ({ event }) => event.owner,
+      ChatDeleted: ({ event }) => event.owner,
+    },
     middleware: [Session],
     rejects: [NotYourChats],
     state: Schema.Struct({
@@ -26,6 +30,10 @@ export class Chats extends Domain.View(
     initial: { chats: [] },
     evolve: {
       ChatStarted: (list, e) => ({ chats: [{ chatId: e.chatId, title: titleOf(e.text) }, ...list.chats] }),
+      ChatRenamed: (list, e) => ({
+        chats: list.chats.map((chat) => chat.chatId === e.chatId ? { ...chat, title: e.title } : chat),
+      }),
+      ChatDeleted: (list, e) => ({ chats: list.chats.filter((chat) => chat.chatId !== e.chatId) }),
     },
   },
   { description: "Your chats, newest first: what the sidebar lists." },

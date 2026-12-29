@@ -25,6 +25,10 @@ export interface FrameOptions<M> {
   readonly sidebar: SidebarControl<M>;
   /** Your chats, newest first. */
   readonly chats: ReadonlyArray<ChatSummary>;
+  readonly headerTitle?: Slot<M>;
+  readonly chatAction?: (chat: ChatSummary) => Slot<M>;
+  readonly chatEditor?: (chat: ChatSummary) => Slot<M>;
+  readonly archive?: { readonly toggle: Slot<M>; readonly chats: ReadonlyArray<ChatSummary> };
   /** The open chat, by its id. `null` is a new chat, not sent yet. */
   readonly current: string | null;
   readonly onOpenChat: (id: string) => M;
@@ -39,7 +43,7 @@ export const Frame = <M, R>(h: Html.H<M>, options: FrameOptions<M>, content: Vie
     SidebarInset(h, { class: "h-svh min-w-0" }).children(
       h.header.class("flex h-12 shrink-0 items-center gap-2 px-4").children(
         SidebarTrigger(h, sidebar, { class: "-ml-1", t }),
-        h.h1.class("min-w-0 flex-1 truncate text-sm font-medium").children(options.title),
+        h.h1.attr("aria-label", options.title).class("min-w-0 flex-1 truncate text-sm font-medium").children(options.headerTitle ?? options.title),
         // The sidebar has it, while it is open beside the chat.
         (!sidebar.state.open || sidebar.state.isMobile) &&
           Button(h, { variant: "ghost", size: "icon-sm", onPress: options.onNewChat })
@@ -55,6 +59,30 @@ export const Frame = <M, R>(h: Html.H<M>, options: FrameOptions<M>, content: Vie
 /** The sidebar: New chat, and your chats to switch between. On a phone it opens over the chat. */
 const Chats = <M>(h: Html.H<M>, options: FrameOptions<M>) => {
   const { chats, current, t } = options;
+  const row = (chat: ChatSummary) => {
+    const editor = options.chatEditor?.(chat);
+    const action = options.chatAction?.(chat);
+    // Reclaim the action's space while the hover-only button is hidden.
+    const idle = action && !editor && chat.id !== current
+      ? "md:[&:not(:hover,:focus-within,:has([aria-expanded=true]))]:[--action-width:0rem]"
+      : "";
+    return SidebarMenuItem(h, { class: idle }).key(chat.id).children(
+      editor ?? SidebarMenuButton(h, {
+        isActive: chat.id === current,
+        class: action
+          ? chat.answering ? "pr-[calc(2rem+var(--action-width,1.5rem))]!" : "pr-[calc(0.5rem+var(--action-width,1.5rem))]!"
+          : chat.answering ? "pr-8" : undefined,
+        element: h.button
+          .attrs({ type: "button", "aria-current": chat.id === current ? "true" : undefined })
+          .on("click", options.onOpenChat(chat.id)),
+      }).children(h.span(chat.title)),
+      !editor && chat.answering && SidebarMenuBadge(h, { class: action ? "right-[calc(0.25rem+var(--action-width,1.5rem))]" : "" }).children(
+        Spinner(h, { label: t("aiChat.answering"), class: "size-3.5" }),
+      ),
+      !editor && action,
+    );
+  };
+
   return Sidebar(h, options.sidebar, { t }).children(
     SidebarHeader(h).children(
       SidebarMenu(h).children(
@@ -73,22 +101,12 @@ const Chats = <M>(h: Html.H<M>, options: FrameOptions<M>) => {
         SidebarGroupContent(h).children(
           chats.length === 0
             ? h.p.class("px-2 text-sm text-muted-foreground").children(t("aiChat.noChats"))
-            : SidebarMenu(h).children(
-                chats.map((chat) =>
-                  SidebarMenuItem(h).key(chat.id).children(
-                    SidebarMenuButton(h, {
-                      isActive: chat.id === current,
-                      // Room for the spinner, so a long title ends before it.
-                      class: chat.answering ? "pr-8" : undefined,
-                      element: h.button
-                        .attrs({ type: "button", "aria-current": chat.id === current ? "true" : undefined })
-                        .on("click", options.onOpenChat(chat.id)),
-                    }).children(h.span(chat.title)),
-                    chat.answering && SidebarMenuBadge(h).children(Spinner(h, { label: t("aiChat.answering"), class: "size-3.5" })),
-                  ),
-                ),
-              ),
+            : SidebarMenu(h).children(chats.map(row)),
         ),
+      ),
+      options.archive && SidebarGroup(h).children(
+        options.archive.toggle,
+        options.archive.chats.length > 0 && SidebarMenu(h).children(options.archive.chats.map(row)),
       ),
     ),
   );

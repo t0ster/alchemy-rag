@@ -29,12 +29,12 @@ export const Context = <M>(
       h.div.children(
         HoverCardTrigger(h, card, {
           // The kit's trigger has to be an `<a>`. This one leads nowhere, so it is a button to the reader.
-          element: ButtonLink(h, { variant: "outline", size: "sm", class: "cursor-default" })
-            .attrs({ role: "button", tabindex: "0" })
+          element: ButtonLink(h, { variant: "outline", size: "sm", class: "cursor-default @max-sm/prompt:px-1.5" })
+            .attrs({ role: "button", tabindex: "0", "aria-label": `${label}% ${t("chat.contextLabel")}` })
             .on("click", onOpenChange(true)),
           delay: 10,
           closeDelay: 100,
-        }).children(`${label}% ${t("chat.contextLabel")}`),
+        }).children(`${label}%`, h.span.class("@max-lg/prompt:hidden").children(t("chat.contextLabel"))),
         HoverCardContent(h, card, { class: "flex w-64 flex-col gap-3" })?.children(
           h.div.class("flex items-center justify-between gap-3 text-sm").children(
             h.span.class("font-medium").children(t("chat.context")),

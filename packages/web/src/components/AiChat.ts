@@ -24,7 +24,7 @@ import { MessageFooter } from "./ui/message.ts";
 import { Trace } from "./ui/trace.ts";
 import { Frame, type FrameOptions } from "./Frame.ts";
 import {
-  MessageScroller, MessageScrollerButton, MessageScrollerContent, type MessageScrollerControl, MessageScrollerItem, MessageScrollerViewport,
+  MessageScroller, MessageScrollerButton, MessageScrollerContent, type MessageScrollerControl, MessageScrollerItem, MessageScrollerSpacer, MessageScrollerViewport,
 } from "./ui/message-scroller.ts";
 
 // A reply carries how it ended, as a data part: `stopped` when you stopped it,
@@ -68,8 +68,10 @@ interface ConversationOptions<M> {
   readonly disabled?: boolean;
   readonly current: string | null;
   readonly messages: ReadonlyArray<ChatMessage>;
+  readonly anchorIndex: number | null;
   /** The agent is writing a reply. */
   readonly answering: boolean;
+  readonly allowQueue?: boolean;
   /** `message` is the reply the agent is writing. */
   readonly streaming: (message: ChatMessage) => boolean;
   /** Which of the agent's steps are open. */
@@ -102,7 +104,7 @@ export const AiChat = <M>(h: Html.H<M>, options: FrameOptions<M> & ConversationO
 
 export const Conversation = <M>(h: Html.H<M>, options: ConversationOptions<M>) => {
   const { answering, draft, messages, suggestions, t } = options;
-  const canSend = draft.trim() !== "" && !answering && !options.disabled;
+  const canSend = draft.trim() !== "" && (!answering || options.allowQueue === true) && !options.disabled;
 
   return h.div.class("contents").children(
     h.div.class("min-h-0 flex-1").children(messages.length === 0 ? options.empty ?? NewChat(h, t) : Thread(h, options)),
@@ -148,15 +150,17 @@ const Thread = <M>(h: Html.H<M>, options: ConversationOptions<M>) => {
         messages.map((message, index) =>
           message.role === "user"
             ? MessageScrollerItem(h, {
-                scrollAnchor: true,
+                messageId: message.id,
+                scrollAnchor: index === options.anchorIndex,
                 class: "animate-in duration-260 ease-[cubic-bezier(0.16,1,0.3,1)] fade-in-0 slide-in-from-bottom-2.5 motion-reduce:animate-none",
               }).key(message.id).children(YourMessage(h, message, options.actions, t))
-            : MessageScrollerItem(h).key(message.id).children(
+            : MessageScrollerItem(h, { messageId: message.id }).key(message.id).children(
                 Reply(h, message, { ...options, streaming: options.streaming(message), last: index === messages.length - 1 }),
               ),
         ),
         // Until the reply's first part arrives.
         waiting && MessageScrollerItem(h).key("waiting").children(AssistantMessage(h, { children: Working(h, options.waitingLabel) })),
+        MessageScrollerSpacer(h),
       ),
     ),
     MessageScrollerButton(h, scroller, { t }),

@@ -203,12 +203,78 @@ it.effect("opens another chat from the sidebar", () =>
   Effect.gen(function* () {
     const play = yield* HtmlPlay.make(example("screens/ai-chat: Long chat"), {});
     const thread = HtmlLocator.role("log");
-    yield* play.expect(button("Add a dark mode toggle to the settings page")).toHaveAttribute("aria-current", "true");
-    yield* play.click(button("Find unused dependencies"));
-    yield* play.expect(button("Find unused dependencies")).toHaveAttribute("aria-current", "true");
-    yield* play.expect(HtmlLocator.role("heading", { name: "Find unused dependencies" })).toExist();
+    yield* play.expect(button("Dark mode settings")).toHaveAttribute("aria-current", "true");
+    yield* play.click(button("Unused dependencies"));
+    yield* play.expect(button("Unused dependencies")).toHaveAttribute("aria-current", "true");
+    yield* play.expect(HtmlLocator.role("heading", { name: "Unused dependencies" })).toExist();
     yield* play.expect(Locator.inside(thread, Locator.text("Removed all three, and the build still passes."))).toExist();
     yield* play.expect(Locator.inside(thread, Locator.text("Run the build before I ship it"))).toBeAbsent();
+  }).pipe(Effect.scoped, Effect.provide(TestHost.layer())),
+);
+
+it.effect("renames the open chat from its header and archives it", () =>
+  Effect.gen(function* () {
+    const play = yield* HtmlPlay.make(example("screens/ai-chat: Answered"), {});
+    yield* play.click(button("Chat menu"));
+    yield* play.click(HtmlLocator.role("menuitem", { name: "Rename" }));
+    const title = Locator.inside(HtmlLocator.role("heading"), HtmlLocator.role("textbox", { name: "Chat title" }));
+    yield* play.focus(title);
+    yield* play.type(title, "Cleanup");
+    yield* play.press("Enter");
+    yield* play.expect(button("Cleanup")).toHaveAttribute("aria-current", "true");
+    yield* play.click(button("Chat menu"));
+    yield* play.click(HtmlLocator.role("menuitem", { name: "Archive" }));
+    yield* play.expect(button("Chat menu")).toBeAbsent();
+    yield* play.expect(button("Archived chats")).toExist();
+  }).pipe(Effect.scoped, Effect.provide(TestHost.layer())),
+);
+
+it.effect("keeps a renamed chat and its messages through archive and restore", () =>
+  Effect.gen(function* () {
+    const play = yield* HtmlPlay.make(example("screens/ai-chat: Answered"), {});
+    yield* play.click(button("Actions for Unused dependencies"));
+    yield* play.click(HtmlLocator.role("menuitem", { name: "Rename" }));
+    const title = HtmlLocator.role("textbox", { name: "Chat title" });
+    yield* play.focus(title);
+    yield* play.type(title, "Cleanup");
+    yield* play.press("Enter");
+    yield* play.expect(HtmlLocator.role("heading", { name: "Cleanup" })).toExist();
+
+    yield* play.click(button("Actions for Cleanup"));
+    yield* play.click(HtmlLocator.role("menuitem", { name: "Archive" }));
+    yield* play.expect(button("Cleanup")).toBeAbsent();
+    yield* play.expect(Locator.text("What should we build?")).toExist();
+    yield* play.click(button("Archived chats"));
+    yield* play.click(button("Actions for Cleanup"));
+    yield* play.click(HtmlLocator.role("menuitem", { name: "Unarchive" }));
+    yield* play.expect(button("Archived chats")).toBeAbsent();
+    yield* play.click(button("Cleanup"));
+    yield* play.expect(Locator.text("Find unused dependencies")).toExist();
+  }).pipe(Effect.scoped, Effect.provide(TestHost.layer())),
+);
+
+it.effect("asks before deleting and ignores later reply frames", () =>
+  Effect.gen(function* () {
+    const play = yield* HtmlPlay.make(example("screens/ai-chat: Answering"), {});
+    for (const choice of ["Cancel", "Delete"]) {
+      yield* play.click(button("Actions for Build failure"));
+      yield* play.click(HtmlLocator.role("menuitem", { name: "Delete" }));
+      yield* play.click(button(choice));
+    }
+    yield* TestClock.adjust("10 seconds");
+    yield* play.expect(button("Build failure")).toBeAbsent();
+    yield* play.expect(Locator.text("What should we build?")).toExist();
+  }).pipe(Effect.scoped, Effect.provide(TestHost.layer())),
+);
+
+it.effect("moves a chat to the top only after sending a message", () =>
+  Effect.gen(function* () {
+    const play = yield* HtmlPlay.make(example("screens/ai-chat: Long chat"), {});
+    yield* play.click(button("Unused dependencies"));
+    expect(play.root.model()).toHaveProperty("chats.0.title", "Dark mode settings");
+    yield* play.type(HtmlLocator.role("textbox", { name: "Message" }), "What changed?");
+    yield* play.click(button("Send"));
+    expect(play.root.model()).toHaveProperty("chats.0.title", "Unused dependencies");
   }).pipe(Effect.scoped, Effect.provide(TestHost.layer())),
 );
 
@@ -217,11 +283,11 @@ it.effect("goes on with a reply while another chat is open", () =>
     const play = yield* HtmlPlay.make(example("screens/ai-chat: Answering"), {});
     const answering = HtmlLocator.role("status", { name: "Answering" });
     yield* play.expect(answering).toExist();
-    yield* play.click(button("Write tests for the signup form"));
+    yield* play.click(button("Signup form tests"));
     yield* play.expect(button("Send")).toExist();
     yield* TestClock.adjust("10 seconds");
     yield* play.expect(answering).toBeAbsent();
-    yield* play.click(button("Fix the failing build"));
+    yield* play.click(button("Build failure"));
     yield* play.expect(Locator.text("The build failed on a renamed field.", { exact: false })).toExist();
   }).pipe(Effect.scoped, Effect.provide(TestHost.layer())),
 );

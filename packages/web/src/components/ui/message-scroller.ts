@@ -7,7 +7,12 @@ import { cn, Icon, type Styled, styled } from "./lib/ui.ts";
 import { Button, type ButtonOptions } from "./button.ts";
 
 /** Whether there is more to scroll to at each end. The caller keeps it. */
-export const MessageScrollerState = Schema.Struct({ start: Schema.Boolean, end: Schema.Boolean });
+export const MessageScrollerState = Schema.Struct({
+  start: Schema.Boolean,
+  end: Schema.Boolean,
+  currentAnchorId: Schema.optional(Schema.String),
+  visibleMessageIds: Schema.optional(Schema.Array(Schema.String)),
+});
 export type MessageScrollerState = typeof MessageScrollerState.Type;
 
 export interface MessageScrollerControl<M> {
@@ -35,128 +40,178 @@ export const FollowMessages = Mount.makeStream(
         if (viewport === null || content === null) return;
         let autoScroll = args.autoScroll;
         let peek = args.peek;
-        let following = autoScroll;
-        let settle: ReturnType<typeof setTimeout> | undefined;
-        let reported: MessageScrollerState | undefined;
+        const spacer = content.querySelector<HTMLElement>(slot("spacer"));
+        if (spacer === null) return;
 
-        const toEnd = () => viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop;
+        let mode: "free-scrolling" | "following-bottom" | "anchored-to-message" | "settling-jump" =
+          autoScroll ? "following-bottom" : "free-scrolling";
+        let anchor: HTMLElement | undefined;
+        let frame = 0;
+        let reported: MessageScrollerState | undefined;
+        let reading: { item: HTMLElement; top: number } | undefined;
+        const visible = new Set<Element>();
+        const items = () => Array.from(content.querySelectorAll<HTMLElement>(`:scope > ${slot("item")}`));
+        let messages = items();
+        const isAnchor = (item: HTMLElement) => item.dataset.scrollAnchor === "true";
+        const handled = new WeakSet(messages.filter(isAnchor));
+        const top = (item: HTMLElement) => item.getBoundingClientRect().top - viewport.getBoundingClientRect().top;
+
+        // The spacer lets a short turn reach the top. It isn't part of the conversation.
+        const height = () => {
+          const last = messages.at(-1);
+          if (!last) return 0;
+          const padding = Number.parseFloat(getComputedStyle(content).paddingBottom);
+          return last.getBoundingClientRect().bottom - viewport.getBoundingClientRect().top + viewport.scrollTop + padding;
+        };
+        const gap = () => height() - viewport.clientHeight - viewport.scrollTop;
+        const reserve = (room: number) => {
+          const size = Math.max(0, Math.ceil(room));
+          spacer.hidden = size === 0;
+          spacer.style.height = `${size}px`;
+          spacer.style.marginTop = size ? `-${getComputedStyle(content).rowGap}` : "";
+        };
+
         const report = () => {
-          const state = { start: viewport.scrollTop > threshold, end: toEnd() > threshold };
-          if (state.start === reported?.start && state.end === reported.end) return;
-          reported = state;
-          Queue.offerUnsafe(queue, state);
+          const bounds = viewport.getBoundingClientRect();
+          const ids: string[] = [];
+          let currentAnchorId: string | undefined;
+          reading = undefined;
+          for (const item of messages) {
+            const id = item.dataset.messageId;
+            if (!id) continue;
+            const rect = item.getBoundingClientRect();
+            if (!reading && rect.bottom > bounds.top && rect.top < bounds.bottom) reading = { item, top: rect.top };
+            if (isAnchor(item) && rect.top <= bounds.top + peek + 0.5) currentAnchorId = id;
+            if (visible.has(item)) ids.push(id);
+          }
+          const start = viewport.scrollTop > threshold;
+          const end = mode !== "following-bottom" && gap() > threshold;
+          if (reported?.start === start && reported.end === end && reported.currentAnchorId === currentAnchorId &&
+            reported.visibleMessageIds?.length === ids.length && reported.visibleMessageIds.every((id, index) => id === ids[index])) return;
+          reported = { start, end, currentAnchorId, visibleMessageIds: ids };
+          Queue.offerUnsafe(queue, reported);
         };
-        // A part that folds above the end shortens the content, and the browser
-        // moves the reader up before `reserve` can make up for it.
-        let pinned: HTMLElement | undefined;
-        const pin = () => {
-          if (pinned === undefined || viewport.hasAttribute("data-autoscrolling")) return;
-          const top = offsetOf(pinned) - peek;
-          if (Math.abs(viewport.scrollTop - top) > 1) viewport.scrollTop = top;
+
+        const release = () => {
+          anchor = undefined;
+          mode = "free-scrolling";
+          viewport.removeAttribute("data-autoscrolling");
         };
-        const scroll = (top: number, behavior: ScrollBehavior) => {
-          viewport.toggleAttribute("data-autoscrolling", true);
-          clearTimeout(settle);
-          settle = setTimeout(() => {
-            viewport.toggleAttribute("data-autoscrolling", false);
-            pin();
-          }, 500);
-          viewport.scrollTo({
-            top,
-            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : behavior,
+        const settle = () => {
+          viewport.removeAttribute("data-autoscrolling");
+          if (mode === "settling-jump") mode = autoScroll && gap() <= threshold ? "following-bottom" : "free-scrolling";
+          report();
+        };
+        const scroll = (target: number, smooth: boolean) => {
+          const top = Math.max(0, target);
+          const animate = smooth && Math.abs(viewport.scrollTop - top) > 0.5 && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+          viewport.toggleAttribute("data-autoscrolling", animate);
+          viewport.scrollTo({ top, behavior: animate ? "smooth" : "instant" });
+          if (!animate) settle();
+        };
+        const toEnd = (smooth = false) => {
+          anchor = undefined;
+          mode = smooth ? "settling-jump" : autoScroll ? "following-bottom" : "free-scrolling";
+          reserve(0);
+          scroll(height() - viewport.clientHeight, smooth);
+        };
+        const pin = (item: HTMLElement, smooth: boolean) => {
+          const target = Math.max(0, top(item) + viewport.scrollTop - peek);
+          const room = target + viewport.clientHeight - height();
+          if (!smooth && room <= 0 && autoScroll) return toEnd();
+          anchor = item;
+          mode = "anchored-to-message";
+          reserve(room);
+          scroll(target, smooth);
+        };
+
+        const schedule = () => {
+          if (frame) return;
+          frame = requestAnimationFrame(() => {
+            frame = 0;
+            report();
           });
         };
-        const anchors = () => content.querySelectorAll<HTMLElement>(`${slot("item")}[data-scroll-anchor=true]`);
-        const offsetOf = (item: HTMLElement) =>
-          item.getBoundingClientRect().top - viewport.getBoundingClientRect().top + viewport.scrollTop;
-
-        // Room under the last turn, so that its anchor can reach the top.
-        const reserve = (anchor: HTMLElement) => {
-          const reserved = Number.parseFloat(content.style.paddingBottom) || 0;
-          const end = content.lastElementChild as HTMLElement;
-          const used = end.getBoundingClientRect().bottom - anchor.getBoundingClientRect().top;
-          const room = Math.max(0, Math.ceil(viewport.clientHeight - peek - used));
-          if (Math.abs(room - reserved) > 1) content.style.paddingBottom = `${room}px`;
-          return room;
-        };
-
-        let count = anchors().length;
-        let anchored = false;
+        const intersections = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) visible.add(entry.target);
+            else visible.delete(entry.target);
+          }
+          schedule();
+        }, { root: viewport, rootMargin: `-${peek}px 0px 0px` });
         const changed = () => {
-          const all = anchors();
-          const last = all[all.length - 1];
-          if (last !== undefined && all.length > count) {
-            anchored = true;
-            pinned = last;
-            reserve(last);
-            scroll(offsetOf(last) - peek, "smooth");
-          } else if (last !== undefined && anchored) {
-            const room = reserve(last);
-            if (room === 0 && following && autoScroll) {
-              pinned = undefined;
-              scroll(viewport.scrollHeight, "instant");
-            } else pin();
-          } else if (following && autoScroll) scroll(viewport.scrollHeight, "instant");
-          count = all.length;
-          report();
+          const previous = messages;
+          messages = items();
+          const current = new Set(messages);
+          for (const item of previous) {
+            if (current.has(item)) continue;
+            intersections.unobserve(item);
+            visible.delete(item);
+          }
+          for (const item of messages) intersections.observe(item);
+
+          const prepended = previous[0] && messages.indexOf(previous[0]) > 0;
+          const next = messages.findLast((item) => isAnchor(item) && !handled.has(item));
+          for (const item of messages) if (isAnchor(item)) handled.add(item);
+          if (prepended) {
+            if (reading && current.has(reading.item)) viewport.scrollTop += reading.item.getBoundingClientRect().top - reading.top;
+          } else if (next && previous.length) pin(next, true);
+          else if (mode === "following-bottom") toEnd();
+          schedule();
         };
 
         yield* Effect.acquireRelease(
           Effect.sync(() => {
             const controller = new AbortController();
             const options = { signal: controller.signal, passive: true };
-            viewport.addEventListener(
-              "scroll",
-              () => {
-                if (toEnd() <= threshold) following = true;
-                report();
-              },
-              options,
-            );
-            // Only the reader's own scrolling stops the following.
-            const release = () => {
-              following = false;
-            };
-            const unpin = () => {
-              pinned = undefined;
-            };
-            for (const type of ["wheel", "touchmove", "pointerdown", "keydown"]) viewport.addEventListener(type, unpin, options);
-            viewport.addEventListener("wheel", (event) => event.deltaY < 0 && release(), options);
-            viewport.addEventListener("touchmove", release, options);
-            viewport.addEventListener(
-              "keydown",
-              (event) => ["ArrowUp", "PageUp", "Home"].includes(event.key) && release(),
-              options,
-            );
-            root.addEventListener(
-              "click",
-              (event) => {
-                const button = (event.target as Element).closest(slot("button"));
-                if (button === null) return;
-                const start = button.getAttribute("data-direction") === "start";
-                following = !start;
-                unpin();
-                scroll(start ? 0 : viewport.scrollHeight, "smooth");
-              },
-              options,
-            );
-            const observer = new ResizeObserver(changed);
+            let last = viewport.scrollTop;
+            viewport.addEventListener("scroll", () => {
+              if (mode === "free-scrolling" && autoScroll && viewport.scrollTop > last && gap() <= threshold) mode = "following-bottom";
+              last = viewport.scrollTop;
+              schedule();
+            }, options);
+            viewport.addEventListener("scrollend", settle, options);
+            for (const type of ["wheel", "touchmove", "pointerdown"]) viewport.addEventListener(type, release, options);
+            viewport.addEventListener("keydown", (event) => {
+              if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) release();
+            }, options);
+            root.addEventListener("click", (event) => {
+              const button = (event.target as Element).closest(slot("button"));
+              if (!button) return;
+              if (button.getAttribute("data-direction") === "end") return toEnd(true);
+              release();
+              reserve(0);
+              mode = "settling-jump";
+              scroll(0, true);
+            }, options);
+
+            let resizeFrame = 0;
+            const observer = new ResizeObserver(() => {
+              cancelAnimationFrame(resizeFrame);
+              resizeFrame = requestAnimationFrame(() => {
+                if (mode === "following-bottom") toEnd();
+                else if (anchor?.isConnected && !viewport.hasAttribute("data-autoscrolling")) pin(anchor, false);
+                else report();
+              });
+            });
             observer.observe(viewport);
             observer.observe(content);
             const mutations = new MutationObserver(changed);
-            mutations.observe(content, { childList: true, subtree: true, characterData: true });
-            return { controller, mutations, observer };
-          }),
-          ({ controller, mutations, observer }) =>
-            Effect.sync(() => {
+            mutations.observe(content, { childList: true });
+            for (const item of messages) intersections.observe(item);
+            return () => {
               controller.abort();
               mutations.disconnect();
               observer.disconnect();
-              clearTimeout(settle);
-            }),
+              intersections.disconnect();
+              cancelAnimationFrame(frame);
+              cancelAnimationFrame(resizeFrame);
+            };
+          }),
+          (dispose) => Effect.sync(dispose),
         );
-        if (autoScroll) scroll(viewport.scrollHeight, "instant");
-        report();
+        if (autoScroll) toEnd();
+        else report();
         yield* Stream.runForEach(changes, (next) =>
           Effect.sync(() => {
             autoScroll = next.autoScroll;
@@ -182,11 +237,14 @@ export const MessageScroller = <M>(h: Html.H<M>, scroller: MessageScrollerContro
 export const MessageScrollerViewport = styled("div", "message-scroller-viewport", "size-full min-h-0 min-w-0 scroll-fade-b scrollbar-thin scrollbar-gutter-stable overflow-y-auto overscroll-contain contain-content data-autoscrolling:scrollbar-thumb-transparent data-autoscrolling:scrollbar-track-transparent data-pending-scroll:invisible", { tabindex: "0", role: "region", "aria-label": "Messages" });
 export const MessageScrollerContent = styled("div", "message-scroller-content", "flex h-max min-h-full flex-col gap-6", { role: "log" });
 
+export const MessageScrollerSpacer = <M>(h: Html.H<M>) =>
+  h.div.key("message-scroller-spacer").attrs({ "data-slot": "message-scroller-spacer", "aria-hidden": "true", hidden: "" }).class("shrink-0");
+
 /** A new item with `scrollAnchor` is scrolled to the top, as a chat does with the reader's turn. */
-export const MessageScrollerItem = <M>(h: Html.H<M>, options: Styled & { readonly scrollAnchor?: boolean } = {}) =>
+export const MessageScrollerItem = <M>(h: Html.H<M>, options: Styled & { readonly messageId?: string; readonly scrollAnchor?: boolean } = {}) =>
   h.div
-    .attrs({ "data-slot": "message-scroller-item", "data-scroll-anchor": String(options.scrollAnchor ?? false) })
-    .class(cn("min-w-0 shrink-0 [contain-intrinsic-size:auto_10rem] [content-visibility:auto]", options.class));
+    .attrs({ "data-slot": "message-scroller-item", "data-message-id": options.messageId, "data-scroll-anchor": String(options.scrollAnchor ?? false) })
+    .class(cn("min-w-0 shrink-0", options.class));
 
 export const MessageScrollerButton = <M>(
   h: Html.H<M>,

@@ -2,13 +2,17 @@ import type { SessionEvent } from "@alchemy.run/ai/Session";
 import * as SessionClient from "@alchemy.run/ai/SessionClient";
 import { expect, it } from "@effect/vitest";
 import { ChatId } from "@lad2/domain/Chat/Chat.id";
+import { CurrentUser } from "@lad2/domain/CurrentUser.context";
+import { Lad2Api } from "@lad2/domain/Lad2Api.api";
+import { Session, Unauthorized } from "@lad2/domain/Session.middleware";
+import { Lad2Test } from "@lad2/domain/testing";
 import { UserId } from "@lad2/domain/User.id";
 import { Effect, Layer, Queue, Schema, Stream } from "effect";
 import { TestClock } from "effect/testing";
 import { Component, Router, Subscription } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { HtmlLocator, HtmlPlay, HtmlScene } from "effect/ui/html/testing";
-import { TestHost } from "effect/ui/testing";
+import { Locator, TestHost } from "effect/ui/testing";
 import { Language, SaveLanguage } from "#language/components/Language";
 import { Shell } from "#components/Shell";
 import { FollowMessages } from "#components/ui/message-scroller";
@@ -25,13 +29,14 @@ const log = HtmlLocator.role("log");
 // A parent supplies the account slot, as App does on the site.
 const Page = Html.component({
   name: "Page",
+  props: Schema.Struct({ route: Schema.optional(AppRoute) }),
   model: Schema.Struct({}),
   message: Schema.Never,
 }).make({
   init: () => ({}),
   update: ($) => $.model,
   view: (h) => Shell(h, {
-    props: { userId, route: AppRoute.NewChat() },
+    props: { userId, route: h.props.route ?? AppRoute.NewChat() },
     slots: { account: "Ann" },
   }),
 });
@@ -41,8 +46,8 @@ const App = Component.provide(Page, [
   SaveLanguage.layer,
 ]);
 
-const world = (history = Router.memoryHistory("/chat")) =>
-  Layer.merge(Client, Router.memory({ routes: AppRoute, history })).pipe(Layer.provideMerge(TestHost.layer()));
+const world = (history = Router.memoryHistory("/chat"), client = Client) =>
+  Layer.merge(client, Router.memory({ routes: AppRoute, history })).pipe(Layer.provideMerge(TestHost.layer()));
 
 it.effect("the first message starts a chat and opens its address", () => {
   const history = Router.memoryHistory("/chat");
@@ -55,6 +60,106 @@ it.effect("the first message starts a chat and opens its address", () => {
     yield* play.expect(HtmlLocator.role("button", { name: "Hello" })).toExist();
     expect(history.entries()).toEqual(["/chat", expect.stringMatching(/^\/chat\/[a-f0-9-]{36}$/)]);
   }).pipe(Effect.scoped, Effect.provide(world(history)));
+});
+
+it.effect("renames a sidebar chat through the live Chats view", () =>
+  Effect.gen(function* () {
+    const play = yield* HtmlPlay.make(App, {});
+    yield* play.type(box, "Hello");
+    yield* play.click(send);
+    yield* play.click(HtmlLocator.role("button", { name: "Actions for Hello" }));
+    yield* play.expect(HtmlLocator.role("menuitem", { name: "Archive" })).toBeAbsent();
+    yield* play.click(HtmlLocator.role("menuitem", { name: "Rename" }));
+
+    const title = HtmlLocator.role("textbox", { name: "Chat title" });
+    yield* play.focus(title);
+    yield* play.type(title, "  Greetings  ");
+    yield* play.press("Enter");
+    yield* play.expect(HtmlLocator.role("button", { name: "Greetings" })).toExist();
+    yield* play.expect(HtmlLocator.role("button", { name: "Hello" })).toBeAbsent();
+  }).pipe(Effect.scoped, Effect.provide(world())),
+);
+
+const expiringClient = () => {
+  let expired = false;
+  const client = Lad2Api.layerClientInProcess.pipe(
+    Layer.provide(Lad2Test),
+    Layer.provide(Layer.succeed(Session, (effect) => expired
+      ? Effect.delay(Effect.fail(new Unauthorized()), "1 second")
+      : Effect.provideService(effect, CurrentUser, { userId }))),
+  );
+
+  return { client, expire: () => { expired = true; } };
+};
+
+it.effect("shows the new title immediately and restores the old one if the session expires", () => {
+  const { client, expire } = expiringClient();
+  return Effect.gen(function* () {
+    const play = yield* HtmlPlay.make(App, {});
+    yield* play.type(box, "Hello");
+    yield* play.click(send);
+    yield* play.click(HtmlLocator.role("button", { name: "Actions for Hello" }));
+    yield* play.click(HtmlLocator.role("menuitem", { name: "Rename" }));
+    const title = HtmlLocator.role("textbox", { name: "Chat title" });
+    yield* play.focus(title);
+    yield* play.type(title, "Greetings");
+    expire();
+    yield* play.press("Enter");
+    yield* play.expect(HtmlLocator.role("button", { name: "Greetings" })).toExist();
+
+    yield* TestClock.adjust("1 second");
+    yield* play.expect(HtmlLocator.role("button", { name: "Hello" })).toExist();
+    yield* play.expect(HtmlLocator.role("alert")).toHaveText("Could not rename the chat. Try again.");
+  }).pipe(Effect.scoped, Effect.provide(world(undefined, client)));
+});
+
+it.effect("cancel keeps the chat and deleting from the sidebar preserves a new draft", () => {
+  const history = Router.memoryHistory("/chat");
+  return Effect.gen(function* () {
+    const client = yield* Lad2Api.Client;
+    yield* client.StartChat({ chatId, text: "Hello" });
+    const play = yield* HtmlPlay.make(App, {});
+    yield* play.type(box, "Draft");
+    for (const choice of ["Cancel", "Delete"]) {
+      yield* play.click(HtmlLocator.role("button", { name: "Actions for Hello" }));
+      yield* play.click(HtmlLocator.role("menuitem", { name: "Delete" }));
+      yield* play.click(HtmlLocator.role("button", { name: choice }));
+    }
+    yield* play.expect(HtmlLocator.role("button", { name: "Hello" })).toBeAbsent();
+    yield* play.expect(box).toHaveValue("Draft");
+    expect(history.entries()).toEqual(["/chat"]);
+  }).pipe(Effect.scoped, Effect.provide(world(history)));
+});
+
+it.effect("deleting the open chat replaces its address with New chat", () => {
+  const history = Router.memoryHistory(`/chat/${chatId}`);
+  return Effect.gen(function* () {
+    const client = yield* Lad2Api.Client;
+    yield* client.StartChat({ chatId, text: "Hello" });
+    const play = yield* HtmlPlay.make(App, { route: AppRoute.Chat({ params: { chatId } }) });
+    yield* play.click(HtmlLocator.role("button", { name: "Chat menu" }));
+    yield* play.click(HtmlLocator.role("menuitem", { name: "Delete" }));
+    yield* play.click(HtmlLocator.role("button", { name: "Delete" }));
+    expect(history.entries()).toEqual(["/chat"]);
+  }).pipe(Effect.scoped, Effect.provide(world(history)));
+});
+
+it.effect("restores the sidebar entry when deletion fails", () => {
+  const { client, expire } = expiringClient();
+  return Effect.gen(function* () {
+    const api = yield* Lad2Api.Client;
+    yield* api.StartChat({ chatId, text: "Hello" });
+    const play = yield* HtmlPlay.make(App, {});
+    yield* play.click(HtmlLocator.role("button", { name: "Actions for Hello" }));
+    yield* play.click(HtmlLocator.role("menuitem", { name: "Delete" }));
+    expire();
+    yield* play.click(HtmlLocator.role("button", { name: "Delete" }));
+    yield* play.expect(HtmlLocator.role("button", { name: "Hello" })).toBeAbsent();
+
+    yield* TestClock.adjust("1 second");
+    yield* play.expect(HtmlLocator.role("button", { name: "Hello" })).toExist();
+    yield* play.expect(HtmlLocator.role("alert")).toHaveText("Could not confirm deletion. Try again.");
+  }).pipe(Effect.scoped, Effect.provide(world(undefined, client)));
 });
 
 const openChat = Effect.gen(function* () {
@@ -103,6 +208,51 @@ it.effect("resumes a streamed reply and sends only the follow-up on the socket",
 
     expect(sent).toEqual(["More"]);
     yield* play.expect(box).toHaveValue("");
+  }).pipe(Effect.scoped, Effect.provide(world())),
+);
+
+it.effect("queues follow-ups during a reply and anchors each when it arrives", () =>
+  Effect.gen(function* () {
+    const { play, events, sent } = yield* openChat;
+    yield* Queue.offer(events, { type: "item", seq: 1, item: { type: "user", text: "Hello" } });
+    yield* Queue.offer(events, { type: "status", status: "working", queued: [] });
+
+    for (const text of ["First", "Second"]) {
+      yield* play.type(box, text);
+      yield* play.expect(HtmlLocator.role("button", { name: "Stop" })).toExist();
+      yield* play.click(send);
+      yield* play.expect(box).toHaveValue("");
+    }
+    expect(sent).toEqual(["First", "Second"]);
+    yield* play.expect(Locator.text("Pending messages: 2")).toExist();
+
+    yield* Queue.offer(events, { type: "item", seq: 2, item: { type: "assistant", text: "Welcome", toolCalls: [] } });
+    yield* Queue.offer(events, { type: "item", seq: 3, item: { type: "user", text: "First" } });
+    const anchor = Locator.attr("data-scroll-anchor", "true");
+    yield* play.expect(anchor).toHaveAttribute("data-message-id", "3");
+    yield* play.expect(Locator.text("Pending messages: 1")).toExist();
+    yield* Queue.offer(events, { type: "item", seq: 4, item: { type: "user", text: "Second" } });
+    yield* play.expect(anchor).toHaveAttribute("data-message-id", "4");
+    yield* play.expect(Locator.text("Pending messages: 1")).toBeAbsent();
+  }).pipe(Effect.scoped, Effect.provide(world())),
+);
+
+it.effect("follows replay to the bottom and anchors only the next submitted message", () =>
+  Effect.gen(function* () {
+    const { play, events } = yield* openChat;
+    const anchor = Locator.attr("data-scroll-anchor", "true");
+    yield* Queue.offer(events, { type: "item", seq: 1, item: { type: "user", text: "Hello" } });
+    yield* play.expect(log).toHaveText(/Hello/);
+    yield* Queue.offer(events, { type: "item", seq: 2, item: { type: "assistant", text: "Welcome", toolCalls: [] } });
+    yield* Queue.offer(events, { type: "item", seq: 3, item: { type: "user", text: "More" } });
+    yield* play.expect(log).toHaveText(/More/);
+    yield* play.expect(anchor).toBeAbsent();
+
+    yield* Queue.offer(events, { type: "item", seq: 4, item: { type: "assistant", text: "Sure", toolCalls: [] } });
+    yield* play.type(box, "More");
+    yield* play.click(send);
+    yield* Queue.offer(events, { type: "item", seq: 5, item: { type: "user", text: "More" } });
+    yield* play.expect(anchor).toHaveAttribute("data-message-id", "5");
   }).pipe(Effect.scoped, Effect.provide(world())),
 );
 

@@ -46,7 +46,7 @@ export const promptTextarea = <M>(
 export const PromptInput = <M>(h: Html.H<M>, options: PromptInputOptions<M>) => {
   const { files = [], onRemove, t } = options;
   return h.form.on("submit", options.onSubmit).children(
-    InputGroup(h, { class: promptGroupClass }).children(
+    InputGroup(h, { class: `@container/prompt ${promptGroupClass}` }).children(
       files.length > 0 &&
         InputGroupAddon(h, { align: "block-start", class: "flex-wrap" }).children(
           files.map((file) =>
@@ -62,24 +62,29 @@ export const PromptInput = <M>(h: Html.H<M>, options: PromptInputOptions<M>) => 
           ),
         ),
       promptTextarea(h, options),
-      InputGroupAddon(h, { align: "block-end" }).children(
+      InputGroupAddon(h, { align: "block-end", class: "@max-sm/prompt:gap-1 @max-sm/prompt:px-1.5" }).children(
         options.onAttach !== undefined && InputGroupButton(h, { type: "button", size: "icon-sm", variant: "outline", class: "rounded-full", onPress: options.onAttach })
           .attr("aria-label", t("ui.prompt.attach"))
           .children(Icon(h, Plus)),
         options.children,
-        options.onStop === undefined
-          ? InputGroupButton(h, {
-              type: "submit",
-              size: "icon-sm",
-              variant: "default",
-              class: `ml-auto rounded-full ${options.sendClass ?? ""}`,
-              disabled: !options.canSend,
-            })
-              .attr("aria-label", t("ui.prompt.send"))
-              .children(Icon(h, ArrowUp))
-          : InputGroupButton(h, { type: "button", size: "icon-sm", variant: "default", class: `ml-auto rounded-full ${options.sendClass ?? ""}`, onPress: options.onStop })
-              .attr("aria-label", t("ui.prompt.stop"))
-              .children(Icon(h, Square, { class: "fill-current" })),
+        (options.onStop === undefined || options.canSend) && InputGroupButton(h, {
+          type: "submit",
+          size: "icon-sm",
+          variant: "default",
+          class: `ml-auto rounded-full ${options.sendClass ?? ""}`,
+          disabled: !options.canSend,
+        })
+          .attr("aria-label", t("ui.prompt.send"))
+          .children(Icon(h, ArrowUp)),
+        options.onStop !== undefined && InputGroupButton(h, {
+          type: "button",
+          size: "icon-sm",
+          variant: "default",
+          class: `${options.canSend ? "" : "ml-auto"} rounded-full ${options.sendClass ?? ""}`,
+          onPress: options.onStop,
+        })
+          .attr("aria-label", t("ui.prompt.stop"))
+          .children(Icon(h, Square, { class: "fill-current" })),
       ),
     ),
   );

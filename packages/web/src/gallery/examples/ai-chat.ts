@@ -2,11 +2,15 @@ import { textsIn } from "@lad2/texts/texts";
 import { Effect, Schema } from "effect";
 import { Command, UiSchema } from "effect/ui";
 import { Html, HtmlFiles } from "effect/ui/html";
+import { Archive, ChevronDown, ChevronRight } from "lucide";
+import { Icon } from "#components/ui/lib/ui";
+import { ChatControls, DeleteChatDialog } from "#components/ChatControls";
+import type { FrameOptions } from "#components/Frame";
 import { AiChat } from "#components/AiChat";
 import { type ModelProvider, ModelSelector } from "#components/ui/ai-elements/model-selector";
 import { Chat, type ChatMessage, type ChatPart, dataParts, messageText } from "#components/ui/lib/chat";
 import { MessageScrollerState } from "#components/ui/message-scroller";
-import { SidebarState, sidebarStart } from "#components/ui/sidebar";
+import { SidebarMenuButton, SidebarState, sidebarStart } from "#components/ui/sidebar";
 import type { Demo, Entry } from "../demo.ts";
 
 // The gallery is in English.
@@ -181,6 +185,14 @@ const AiChatMessage = UiSchema.TaggedEnum({
   ClickedStop: {},
   ClickedNewChat: {},
   ClickedChat: { id: Schema.String },
+  ChangedChatMenu: { id: Schema.NullOr(Schema.String) },
+  PickedChatAction: { id: Schema.String, action: Schema.String, header: Schema.Boolean },
+  UpdatedTitle: { title: Schema.String },
+  SavedTitle: {},
+  CanceledRename: {},
+  ToggledArchive: {},
+  CanceledDelete: {},
+  ConfirmedDelete: {},
   ChangedSidebar: { sidebar: SidebarState },
   ClickedAttach: {},
   PickedFiles: { names: Schema.Array(Schema.String) },
@@ -204,6 +216,8 @@ const AiChatMessage = UiSchema.TaggedEnum({
 /** One chat. Its reply plays on while another chat is open. */
 const ChatSession = Schema.Struct({
   id: Schema.String,
+  title: Schema.String,
+  archived: Schema.Boolean,
   /** The task the chat follows, -1 for none. */
   script: Schema.Number,
   messages: Schema.Any,
@@ -222,6 +236,10 @@ const Model = Schema.Struct({
   /** How many replies have started. It names the next. */
   runs: Schema.Number,
   sidebar: SidebarState,
+  chatMenu: Schema.NullOr(Schema.String),
+  renaming: Schema.NullOr(Schema.Struct({ header: Schema.Boolean, id: Schema.String, title: Schema.String })),
+  deleting: Schema.NullOr(Schema.String),
+  archiveOpen: Schema.Boolean,
   draft: Schema.String,
   files: Schema.Array(Schema.Struct({ id: Schema.String, name: Schema.String })),
   /** How many files have been attached. It names the next. */
@@ -243,9 +261,12 @@ type Model = typeof Model.Type;
 
 const messagesOf = (chat: ChatSession | undefined): ReadonlyArray<ChatMessage> => chat?.messages ?? [];
 const openChat = (model: Model) => model.chats.find((chat) => chat.id === model.current);
-/** Puts `chat` in place of the one with its id, or on top for a new chat. */
+// Like the replies, generated titles are scripted in the gallery.
+const titles = ["Build failure", "Unused dependencies", "Dark mode settings", "Signup form tests"];
+const summary = (chat: ChatSession) => ({ id: chat.id, title: chat.title, answering: chat.run !== null });
+
 const put = (chats: ReadonlyArray<ChatSession>, chat: ChatSession) =>
-  chats.some((old) => old.id === chat.id) ? chats.map((old) => (old.id === chat.id ? chat : old)) : [chat, ...chats];
+  chats.map((old) => (old.id === chat.id ? chat : old));
 const noScroll = { start: false, end: false };
 
 const framesOf = (run: Run) => (run.script === -1 ? unknown : scripts[run.script]!).frames(run.turn, true);
@@ -301,8 +322,10 @@ const replyTo = (message: ChatMessage, script: number, token: number): Run => {
 /** `chat` with `message` after `before`, and the reply to it that starts. */
 const asking = (model: Model, chat: ChatSession, before: ReadonlyArray<ChatMessage>, message: ChatMessage, script: number) => {
   const run = replyTo(message, script, model.runs);
-  const asked = { ...chat, script, messages: [...before, message], run };
-  return { run: wait(asked.id, run), fields: { chats: put(model.chats, asked), current: asked.id, runs: model.runs + 1, editing: null } };
+  const title = chat.title || titles[script] || messageText(message).slice(0, 60);
+  const asked = { ...chat, title, archived: false, script, messages: [...before, message], run };
+  const chats = [asked, ...model.chats.filter((old) => old.id !== chat.id)];
+  return { run: wait(asked.id, run), fields: { chats, current: asked.id, runs: model.runs + 1, editing: null } };
 };
 
 const isFile = (part: ChatPart) => part.type === "data" && part.name === "file";
@@ -325,7 +348,7 @@ const stopped: ChatPart = { type: "data", name: "stopped", id: "stopped", data: 
 const failed: ChatPart = { type: "data", name: "error", id: "error", data: { message: "The agent lost its connection before it finished. What it did so far is above." } };
 
 /** The chat as it was when you finished the task. */
-const finished = (script: number): ChatSession => ({ id: `chat-${script + 1}`, script, messages: scripts[script]!.get(), run: null });
+const finished = (script: number): ChatSession => ({ id: `chat-${script + 1}`, script, title: titles[script]!, archived: false, messages: scripts[script]!.get(), run: null });
 
 /** The open chat: its task and messages. The other tasks' chats are under it, finished. */
 interface Start {
@@ -335,15 +358,44 @@ interface Start {
   readonly answering?: boolean;
 }
 
+type Msg = typeof AiChatMessage.Type;
+
+const chatControls = (h: Html.H<Msg>, model: Model): Pick<FrameOptions<Msg>, "headerTitle" | "chatAction" | "chatEditor" | "archive"> => {
+  const archived = model.chats.filter((chat) => chat.archived);
+  const current = openChat(model);
+  return {
+    ...(archived.length > 0 && {
+      archive: {
+        toggle: SidebarMenuButton(h).attr("aria-expanded", model.archiveOpen ? "true" : "false").on("click", AiChatMessage.ToggledArchive()).children(
+          Icon(h, Archive), h.span("Archived chats"), Icon(h, model.archiveOpen ? ChevronDown : ChevronRight, { class: "ml-auto" }),
+        ),
+        chats: model.archiveOpen ? archived.map(summary) : [],
+      },
+    }),
+    ...ChatControls<Msg>(h, {
+      t, current: current && summary(current), menu: model.chatMenu, edit: model.renaming,
+      onMenu: (id) => AiChatMessage.ChangedChatMenu({ id }),
+      onRename: ({ id }, header) => AiChatMessage.PickedChatAction({ id, header, action: "rename" }),
+      onUpdate: (title) => AiChatMessage.UpdatedTitle({ title }),
+      save: AiChatMessage.SavedTitle(),
+      cancel: AiChatMessage.CanceledRename(),
+      archived,
+      onArchive: (id) => AiChatMessage.PickedChatAction({ id, header: false, action: "archive" }),
+      onDelete: (id) => AiChatMessage.PickedChatAction({ id, header: false, action: "delete" }),
+    }),
+  };
+};
+
 const aiChatDemo = (name: string, start?: Start) => {
   const last = start?.messages.at(-1);
   const run = start?.answering && last !== undefined ? replyTo(last, start.script, 0) : null;
-  const open: ReadonlyArray<ChatSession> = start === undefined ? [] : [{ id: "chat-0", script: start.script, messages: start.messages, run }];
+  const open: ReadonlyArray<ChatSession> = start === undefined ? [] : [{ id: "chat-0", script: start.script, title: titles[start.script]!, archived: false, messages: start.messages, run }];
   const others = start === undefined ? [] : scripts.flatMap((_, script) => (script === start.script ? [] : [finished(script)]));
   return Html.component({ name: `AiChat${name}Demo`, model: Model, message: AiChatMessage }).make({
     init: ($) => {
       const step = $.set({
         chats: [...open, ...others], current: open[0]?.id ?? null, started: scripts.length + 1, runs: run === null ? 0 : 1,
+        chatMenu: null, renaming: null, deleting: null, archiveOpen: false,
         sidebar: sidebarStart, draft: "", files: [], picked: 0, model: "gpt-5", effort: "medium", menu: null, scroll: noScroll,
         contextOpen: false, open: {}, tip: null, copied: null, editing: null,
       });
@@ -353,7 +405,7 @@ const aiChatDemo = (name: string, start?: Start) => {
       UpdatedDraft: ($, { draft }) => $.evolve({ draft }),
       // From a new chat it starts one, on top of the others.
       Sent: ($, { text }) => {
-        const chat = openChat($.model) ?? { id: `chat-${$.model.started}`, script: -1, messages: [], run: null };
+        const chat = openChat($.model) ?? { id: `chat-${$.model.started}`, script: -1, title: "", archived: false, messages: [], run: null };
         if (text.trim() === "" || chat.run !== null) return $.model;
         const files = $.model.files.map((file): ChatPart => ({ type: "data", name: "file", id: file.id, data: { name: file.name } }));
         const { message, script } = compose(text, files, messagesOf(chat), chat.script);
@@ -384,6 +436,34 @@ const aiChatDemo = (name: string, start?: Start) => {
       },
       ClickedNewChat: ($) => $.evolve({ current: null, sidebar: { ...$.model.sidebar, openMobile: false }, scroll: noScroll, tip: null, copied: null, editing: null }),
       ClickedChat: ($, { id }) => $.evolve({ current: id, sidebar: { ...$.model.sidebar, openMobile: false }, scroll: noScroll, tip: null, copied: null, editing: null }),
+      ChangedChatMenu: ($, { id }) => $.evolve({ chatMenu: id }),
+      PickedChatAction: ($, { id, action, header }) => {
+        const chat = $.model.chats.find((chat) => chat.id === id);
+        if (!chat) return $.model;
+        if (action === "rename") return $.evolve({ chatMenu: null, renaming: { id, header, title: chat.title } });
+        if (action === "delete") return $.evolve({ chatMenu: null, deleting: id });
+
+        return $.evolve({
+          chatMenu: null,
+          chats: put($.model.chats, { ...chat, archived: !chat.archived }),
+          ...(!chat.archived && $.model.current === id && { current: null, editing: null, scroll: noScroll }),
+        });
+      },
+      UpdatedTitle: ($, { title }) => $.model.renaming ? $.evolve({ renaming: { ...$.model.renaming, title } }) : $.model,
+      SavedTitle: ($) => {
+        const edit = $.model.renaming;
+        const title = edit?.title.trim();
+        const chat = $.model.chats.find((chat) => chat.id === edit?.id);
+        return $.evolve({ renaming: null, chats: chat && title ? put($.model.chats, { ...chat, title }) : $.model.chats });
+      },
+      CanceledRename: ($) => $.evolve({ renaming: null }),
+      ToggledArchive: ($) => $.evolve({ archiveOpen: !$.model.archiveOpen }),
+      CanceledDelete: ($) => $.evolve({ deleting: null }),
+      ConfirmedDelete: ($) => $.evolve({
+        deleting: null,
+        chats: $.model.chats.filter((chat) => chat.id !== $.model.deleting),
+        ...($.model.current === $.model.deleting && { current: null, editing: null, scroll: noScroll }),
+      }),
       ChangedSidebar: ($, { sidebar }) => $.evolve({ sidebar }),
       ClickedAttach: ($) =>
         $.run(HtmlFiles.pick(({ files }) => AiChatMessage.PickedFiles({ names: files.map((file) => file.name) }), { multiple: true })),
@@ -440,15 +520,17 @@ const aiChatDemo = (name: string, start?: Start) => {
       const done = last?.role === "assistant" && dataParts(last, "stopped").length === 0 && dataParts(last, "error").length === 0;
       const next = done ? scripts[chat?.script ?? -1]?.next(messages) : undefined;
       const key = (id: string) => `${model.current}:${id}`;
-      return AiChat(h, {
+      const screen = AiChat(h, {
         t,
         waitingLabel: t("aiChat.working"),
         sidebar: { state: model.sidebar, onChange: (sidebar) => AiChatMessage.ChangedSidebar({ sidebar }) },
-        chats: model.chats.map((chat) => ({ id: chat.id, title: messageText(messagesOf(chat)[0] ?? { id: "", role: "user", parts: [] }), answering: chat.run !== null })),
+        chats: model.chats.filter((chat) => !chat.archived).map(summary),
+        ...chatControls(h, model),
         current: model.current,
         onOpenChat: (id) => AiChatMessage.ClickedChat({ id }),
-        title: messages[0] === undefined ? "New chat" : messageText(messages[0]),
+        title: chat?.title ?? "New chat",
         messages,
+        anchorIndex: messages.findLastIndex((message) => message.role === "user"),
         answering: chat?.run != null,
         streaming: (message) => chat?.run?.id === message.id,
         context: chat && {
@@ -492,6 +574,12 @@ const aiChatDemo = (name: string, start?: Start) => {
           onChange: (picked) => AiChatMessage.PickedModel(picked),
         }),
       });
+      return h.div.class("contents").children(screen, DeleteChatDialog(h, {
+        t,
+        title: model.chats.find((chat) => chat.id === model.deleting)?.title,
+        cancel: AiChatMessage.CanceledDelete(),
+        confirm: AiChatMessage.ConfirmedDelete(),
+      }));
     },
   }) as unknown as Demo;
 };

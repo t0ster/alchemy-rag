@@ -1,6 +1,12 @@
 import { expect, it } from "@effect/vitest";
 import { Assistant } from "@lad2/domain/Assistant.process";
-import { AssistantIdle } from "@lad2/domain/testing";
+import { Chat } from "@lad2/domain/Chat/Chat.aggregate";
+import { ChatId } from "@lad2/domain/Chat/Chat.id";
+import { DeleteChat } from "@lad2/domain/Chat/DeleteChat.command";
+import { StartChat } from "@lad2/domain/Chat/StartChat.command";
+import { CurrentUser } from "@lad2/domain/CurrentUser.context";
+import { UserId } from "@lad2/domain/User.id";
+import { AssistantIdle, Lad2Test } from "@lad2/domain/testing";
 import { RuntimeContext } from "alchemy";
 import * as ConfigProvider from "effect/ConfigProvider";
 import * as Effect from "effect/Effect";
@@ -10,7 +16,7 @@ import * as HttpServerResponse from "effect/http/HttpServerResponse";
 import { Auth } from "../src/Auth.ts";
 import { makeChatRoute } from "../src/ChatRoute.ts";
 
-const chatId = "8f14e45f-ceea-467a-9575-7b0a3d4f1c2e";
+const chatId = ChatId.make("8f14e45f-ceea-467a-9575-7b0a3d4f1c2e");
 const env = { SITE_URL: "https://lad2.test:8443/" };
 
 // The cookie names the user directly. Auth.test.ts covers real login cookies.
@@ -43,7 +49,7 @@ const AssistantTest = Layer.effect(
   }),
 ).pipe(Layer.provide(AssistantIdle));
 
-const World = Layer.mergeAll(AuthTest, AssistantTest, ConfigProvider.layer(ConfigProvider.fromUnknown(env)));
+const World = Layer.mergeAll(Lad2Test, AuthTest, AssistantTest, ConfigProvider.layer(ConfigProvider.fromUnknown(env)));
 
 const connect = Effect.fn(function* (id: string, cookie = "", method = "GET") {
   const chat = yield* makeChatRoute;
@@ -71,10 +77,29 @@ it.live("only GET with a single chat id reaches the assistant", () =>
 
 it.live("two users with the same chat id reach separate sessions", () =>
   Effect.gen(function* () {
+    const chats = yield* Chat;
+    const start = new StartChat({ chatId, text: "Hello" });
+    yield* chats.send(start).pipe(Effect.provideService(CurrentUser, { userId: UserId.make("ann") }));
+    yield* chats.send(start).pipe(Effect.provideService(CurrentUser, { userId: UserId.make("bob") }));
+
     const ann = yield* connect(chatId, "ann");
     const bob = yield* connect(chatId, "bob");
 
     expect(ann.headers["x-chat-key"]).toBe(`ann/${chatId}`);
     expect(bob.headers["x-chat-key"]).toBe(`bob/${chatId}`);
   }).pipe(Effect.scoped, Effect.provide(World)),
+);
+
+it.live("an unknown or deleted chat cannot open an assistant session", () =>
+  Effect.gen(function* () {
+    const chats = yield* Chat;
+    expect((yield* connect(chatId, "ann")).status).toBe(404);
+    yield* chats.send(new StartChat({ chatId, text: "Hello" }));
+    yield* chats.send(new DeleteChat({ chatId }));
+    expect((yield* connect(chatId, "ann")).status).toBe(404);
+  }).pipe(
+    Effect.provideService(CurrentUser, { userId: UserId.make("ann") }),
+    Effect.scoped,
+    Effect.provide(World),
+  ),
 );

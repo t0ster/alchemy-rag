@@ -25,7 +25,7 @@ import { DirectionProvider } from "#components/ui/direction";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "#components/ui/input-group";
 import { Marker, MarkerContent, MarkerIcon } from "#components/ui/marker";
 import {
-  MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerItem, MessageScrollerViewport,
+  MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerItem, MessageScrollerSpacer, MessageScrollerViewport,
 } from "#components/ui/message-scroller";
 import { Message, MessageAvatar, MessageContent, MessageFooter, MessageGroup, MessageHeader } from "#components/ui/message";
 import { type Question, Questionnaire } from "#components/ui/questionnaire";
@@ -455,7 +455,7 @@ export const largerComponents = {
                 MessageScrollerViewport(h).children(
                   MessageScrollerContent(h, { class: "p-4" }).children(
                     model.messages.map(({ mine, text }, index) =>
-                      MessageScrollerItem(h, { scrollAnchor: mine }).key(String(index)).children(
+                      MessageScrollerItem(h, { messageId: String(index), scrollAnchor: mine }).key(String(index)).children(
                         Message(h, { align: mine ? "end" : "start" }).children(
                           MessageContent(h).children(
                             Bubble(h, { variant: mine ? "default" : "ghost", align: mine ? "end" : "start" }).children(BubbleContent(h).children(text)),
@@ -463,6 +463,7 @@ export const largerComponents = {
                         ),
                       ),
                     ),
+                    MessageScrollerSpacer(h),
                   ),
                 ),
                 MessageScrollerButton(h, scroller, { t }),
